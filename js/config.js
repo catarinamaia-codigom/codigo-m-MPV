@@ -25,7 +25,8 @@ GOOGLE.escopos = `${GOOGLE.escopoPlanilha} ${GOOGLE.escopoDrive} ${GOOGLE.escopo
 // Aluna convidada (MVP): entra só com o e-mail. Não recebe a planilha nem o
 // Drive da Catarina; tudo passa pelo portal (script na conta da Catarina).
 GOOGLE.escoposAluna = GOOGLE.escopoEmail;
-// Endereço do portal (o mesmo da caixa de envio, termina em /exec). Pode
-// ficar vazio: o link do convite leva o endereço (?portal=…) e o navegador
-// da aluna guarda.
-GOOGLE.portalUrl = '';
+// Endereço do portal (o mesmo da caixa de envio, termina em /exec): script
+// "Acesso Carol" na conta catarina.tavmaia@gmail.com, implantado em 30/11.
+// Não é segredo: o script confere o login e só deixa entrar quem está na aba
+// Convites. Com ele aqui, a aluna entra pelo site normal, sem link especial.
+GOOGLE.portalUrl = 'https://script.google.com/macros/s/AKfycbzRdBOxH2V48dxvxf08Tyn_CVy46X2U45gI-wwLe6_D-BV61XRAUOglhQKcchXWLuUeIQ/exec';

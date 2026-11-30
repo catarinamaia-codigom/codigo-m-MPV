@@ -2,6 +2,7 @@
 // As regras de privacidade do script são funções puras: carregamos o .gs
 // num contexto isolado e testamos sem Google.
 import { test } from 'node:test';
+import { GOOGLE } from '../js/config.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -137,7 +138,8 @@ test('urlPortal: só aceita app da Web do Apps Script e guarda o do convite', ()
   const arm = memoria();
   assert.equal(urlPortal({ search: `?portal=${encodeURIComponent(URL_OK)}`, armazenamento: arm }), URL_OK);
   assert.equal(urlPortal({ search: '', armazenamento: arm }), URL_OK, 'lembrado depois');
-  assert.equal(urlPortal({ search: '?portal=https://malicioso.com/x', armazenamento: memoria() }), '');
+  assert.equal(urlPortal({ search: '?portal=https://malicioso.com/x', armazenamento: memoria() }), GOOGLE.portalUrl, 'endereço falso é ignorado: vale o do config.js');
+  assert.ok(urlValida(GOOGLE.portalUrl), 'o site já sabe o endereço do portal da Catarina');
 });
 
 test('PortalAdapter: mesma cara do SheetsAdapter, falando com o portal', async () => {

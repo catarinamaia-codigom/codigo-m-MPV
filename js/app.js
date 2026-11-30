@@ -311,6 +311,7 @@ function montarIdeias() {
 
 /** Capa: primeira tela, pede o login com o Google. */
 function mostrarCapa(mensagem = '') {
+  const viaConvite = new URLSearchParams(location.search).has('portal');
   document.body.classList.add('na-capa');
   elCapa.hidden = false;
   const h = new Date().getHours();
@@ -322,14 +323,17 @@ function mostrarCapa(mensagem = '') {
       <p class="capa-texto">${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}. Entre com a sua conta Google para abrir suas aulas, dúvidas, revisões e materiais.</p>
       ${mensagem ? `<p class="capa-aviso">${esc(mensagem)}</p>` : ''}
       <button class="btn btn-principal capa-entrar" id="capa-entrar">${icone('pessoa')} Entrar com Google</button>
-      <p class="capa-nota">Seus dados ficam na sua planilha e no seu Drive. O login vale nesta aba do navegador.</p>
+      <p class="capa-nota">${viaConvite ? 'Você foi convidada: entre com o mesmo e-mail do Google que a Catarina cadastrou.' : 'Seus dados ficam na sua planilha e no seu Drive. O login vale nesta aba do navegador.'}</p>
       <div class="capa-aluna">
-        <button class="link-botao" id="capa-aluna">Sou aluna convidada · entrar só com o e-mail</button>
-        ${urlPortal() ? '' : '<p class="capa-nota">Aluna convidada: abra o link do convite que a Catarina mandou.</p>'}
+        ${viaConvite
+          ? '<button class="link-botao" id="capa-dona">Sou a Catarina (dona do Código M)</button>'
+          : '<button class="link-botao" id="capa-aluna">Sou aluna convidada · entrar só com o e-mail</button>'}
       </div>
     </div>`;
-  document.getElementById('capa-entrar').addEventListener('click', () => entrarComGoogle());
-  document.getElementById('capa-aluna').addEventListener('click', () => entrarComGoogle({ comoAluna: true }));
+  // Pelo link do convite (?portal=…), o botão principal já entra como aluna (pede só o e-mail)
+  document.getElementById('capa-entrar').addEventListener('click', () => entrarComGoogle({ comoAluna: viaConvite }));
+  document.getElementById('capa-aluna')?.addEventListener('click', () => entrarComGoogle({ comoAluna: true }));
+  document.getElementById('capa-dona')?.addEventListener('click', () => entrarComGoogle({ comoAluna: false }));
   google.prepararLogin().catch(() => {});
 }
 
@@ -345,7 +349,7 @@ async function entrarComGoogle({ comoAluna = google.ehAluna() } = {}) {
     return;
   }
   try {
-    await google.entrar({ comoAluna });
+    await google.entrar({ comoAluna, portalDisponivel: Boolean(urlPortal()) });
   } catch (erro) {
     aviso(erro.message);
     return;

@@ -119,19 +119,32 @@ export function renovarNoGesto() {
  * Abre o popup de login do Google. Resolve quando houver token.
  * comoAluna = true: aluna convidada; pede só o e-mail (nada de planilha ou Drive).
  */
-export async function entrar({ comoAluna = false } = {}) {
+/**
+ * Quem entrou pelo botão principal mas não é a dona (sem acesso à planilha):
+ * passa a usar o portal com o mesmo login (o token já traz o e-mail).
+ */
+export function virarAluna() {
+  if (!token) return;
+  aluna = true;
+  comDrive = false;
+  guardar();
+}
+
+export async function entrar({ comoAluna = false, portalDisponivel = false } = {}) {
   await prepararLogin();
   return new Promise((ok, erro) => {
     const cliente = criarCliente(comoAluna);
     cliente.callback = (r) => {
       if (r.error) return erro(new Error(`Login não concluído (${r.error}).`));
-      if (!comoAluna && !window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoPlanilha)) {
+      const semPlanilha = !comoAluna && !window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoPlanilha);
+      // Sem a permissão de planilhas: se há portal, é aluna convidada; senão, falta marcar a permissão
+      if (semPlanilha && !portalDisponivel) {
         return erro(new Error('Para usar a planilha, marque a permissão de ver e editar planilhas no login.'));
       }
       token = r.access_token;
       expira = Date.now() + Number(r.expires_in || 3600) * 1000;
-      aluna = comoAluna;
-      comDrive = !comoAluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
+      aluna = comoAluna || semPlanilha;
+      comDrive = !aluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
       buscarEmail().finally(() => {
         guardar();
         registrarAtividade();

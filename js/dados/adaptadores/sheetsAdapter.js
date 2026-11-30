@@ -119,7 +119,9 @@ export class SheetsAdapter {
       throw new Error('Sua conta tem acesso só de leitura ao Código M: não dá para gravar.');
     }
     if (resp.status === 403 || resp.status === 404) {
-      throw new ErroLogin('Esta conta Google não tem acesso à planilha do Código M. Entre com a conta dona da planilha.');
+      const e = new ErroLogin('Esta conta Google não tem acesso à planilha do Código M. Entre com a conta dona da planilha.');
+      e.semAcesso = true; // quem não é a dona pode entrar como aluna pelo portal
+      throw e;
     }
     if (!resp.ok) {
       let msg = '';

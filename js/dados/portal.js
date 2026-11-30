@@ -18,8 +18,8 @@ export class ErroLoginPortal extends ErroPortal {}
 export const urlValida = (u) => URL_VALIDA.test(String(u ?? '').trim());
 
 /**
- * Endereço do portal: o do config.js ou o que veio no link do convite
- * (?portal=…), guardado neste navegador.
+ * Endereço do portal: o que veio no link do convite (?portal=…, guardado
+ * neste navegador) ou, sem convite, o do config.js.
  */
 export function urlPortal({ search = globalThis.location?.search ?? '', armazenamento = globalThis.localStorage } = {}) {
   const daUrl = new URLSearchParams(search).get('portal');
@@ -31,14 +31,13 @@ export function urlPortal({ search = globalThis.location?.search ?? '', armazena
     }
     return daUrl.trim();
   }
-  if (urlValida(GOOGLE.portalUrl)) return GOOGLE.portalUrl;
   try {
     const salvo = armazenamento?.getItem(CHAVE_URL);
     if (urlValida(salvo)) return salvo;
   } catch {
     /* tudo bem */
   }
-  return '';
+  return urlValida(GOOGLE.portalUrl) ? GOOGLE.portalUrl : '';
 }
 
 /** Chama uma ação do portal. Lança ErroPortal com a mensagem do script. */

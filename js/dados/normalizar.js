@@ -4,6 +4,7 @@
 
 import { normalizarData, normalizarHora } from '../util/datas.js';
 import { lista } from '../util/texto.js';
+import { GOOGLE } from '../config.js';
 
 const txt = (v) => String(v ?? '').trim();
 const bool = (v) => ['true', 'sim', 'verdadeiro', '1', 'x', 'feito'].includes(txt(v).toLowerCase());
@@ -94,7 +95,7 @@ export function lerConfig(linhas = []) {
       ? grupos.motivo_questao.map((i) => i.chave).filter(Boolean)
       : ['Não sabia o conteúdo', 'Confundi conceitos', 'Li errado / desatenção', 'Esqueci', 'Interpretação do enunciado', 'Necessita aprofundamento'],
     origensMaterial: ['Minha', 'Turma', 'Professor', 'Livro', 'IA'],
-    caixaUrl: txt(mapa('caixa').url),
+    caixaUrl: txt(mapa('caixa').url) || GOOGLE.portalUrl || '',
     notas: {
       mediaAprovacao: num(mapa('notas').media_aprovacao, 7),
       mediaFinal: num(mapa('notas').media_final, 5),

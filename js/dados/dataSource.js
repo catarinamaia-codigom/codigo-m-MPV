@@ -17,7 +17,7 @@ import { normalizar } from './normalizar.js';
 import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
-import { PortalAdapter, ErroLoginPortal } from './portal.js';
+import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
 
 const json = new JsonAdapter('data/simulacao.json');
 const planilha = new SheetsAdapter({ planilhaId: GOOGLE.planilhaId, obterToken: google.tokenAtual });
@@ -37,24 +37,31 @@ export async function carregar() {
   avisoCarga = '';
   planilhaPreenchida = false;
   adaptador = json;
-  if (google.configurado() && google.ehAluna()) {
-    try {
-      abas = await portal.lerAbas();
-      adaptador = portal;
-    } catch (erro) {
-      console.error(erro);
-      if (erro instanceof ErroLoginPortal || /convidad/i.test(erro.message)) google.sair({ revogar: false });
-      avisoCarga = erro.message;
-    }
-  } else if (google.configurado() && google.conectado()) {
+  if (google.configurado() && google.conectado() && !google.ehAluna()) {
     try {
       planilhaPreenchida = await planilha.garantirEstrutura(async () => montarSemente(await json.lerOriginal()));
       abas = await planilha.lerAbas();
       adaptador = planilha;
     } catch (erro) {
       console.error(erro);
-      if (erro instanceof ErroLogin) google.sair();
-      avisoCarga = erro.message;
+      // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada
+      if (erro.semAcesso && urlPortal()) google.virarAluna();
+      else {
+        if (erro instanceof ErroLogin) google.sair();
+        avisoCarga = erro.message;
+      }
+    }
+  }
+  if (!abas && google.configurado() && google.ehAluna()) {
+    try {
+      abas = await portal.lerAbas();
+      adaptador = portal;
+    } catch (erro) {
+      console.error(erro);
+      if (erro instanceof ErroLoginPortal || /convidad/i.test(erro.message)) google.sair({ revogar: false });
+      avisoCarga = /convidad/i.test(erro.message)
+        ? `${erro.message} Peça para a Catarina colocar o seu e-mail em Configurações › Convidar pessoas, com o papel Aluna.`
+        : erro.message;
     }
   }
   abas ??= await json.lerAbas();
