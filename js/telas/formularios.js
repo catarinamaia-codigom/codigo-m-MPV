@@ -3,7 +3,8 @@
 // ficam só nesta aba (somem ao recarregar).
 
 import { abrirFormulario } from '../ui/formulario.js';
-import { aviso } from '../ui/componentes.js';
+import { aviso, fecharModal } from '../ui/componentes.js';
+import { icone } from '../ui/icones.js';
 import { adicionar, atualizar, emSimulacao, novoId } from '../dados/dataSource.js';
 import { assuntosDaCadeira, mesmoAssunto } from '../regras/dominio.js';
 import { gravarAtalhos } from '../dados/normalizar.js';
@@ -209,25 +210,46 @@ export function novaPendencia(m, { cadeiraId = '' } = {}) {
 
 // ── Dúvidas ─────────────────────────────────────────────
 
-export function novaDuvida(m, { cadeiraId = '', assunto = '', materialId = '' } = {}) {
+/**
+ * Nova dúvida (uma por vez). "Várias em sequência" troca, a qualquer momento,
+ * para o painel do modo aula levando o que já foi escrito.
+ * pergunta/tentativa/motivo: rascunho vindo do modo aula ("Formulário completo").
+ * aoSalvo(campos): avisa quem abriu (o modo aula conta a dúvida como salva).
+ */
+export function novaDuvida(m, { cadeiraId = '', assunto = '', materialId = '', pergunta = '', tentativa = '', motivo = '', aoSalvo = null } = {}) {
   abrirFormulario({
     titulo: 'Nova dúvida',
     intro: 'Escreva a pergunta agora. A tentativa de resposta e a resposta conferida podem ficar para depois.',
     campos: [
-      { nome: 'pergunta', rotulo: 'Pergunta', tipo: 'textarea', obrigatorio: true, largo: true },
+      { nome: 'pergunta', rotulo: 'Pergunta', tipo: 'textarea', obrigatorio: true, largo: true, valor: pergunta },
       campoCadeira(m, cadeiraId, { vazio: true, textoVazio: '— escolha —' }),
       campoAssunto(m, assunto),
-      { nome: 'motivo', rotulo: 'Motivo', tipo: 'radios', opcoes: ops(m.config.motivosDuvida), largo: true },
-      { nome: 'tentativa', rotulo: 'Minha tentativa (sem consultar)', tipo: 'textarea', largo: true },
+      { nome: 'motivo', rotulo: 'Motivo', tipo: 'radios', opcoes: ops(m.config.motivosDuvida), largo: true, valor: motivo },
+      { nome: 'tentativa', rotulo: 'Minha tentativa (sem consultar)', tipo: 'textarea', largo: true, valor: tentativa },
       campoImagem('imagem', 'Imagem (print, slide, esquema)'),
       ...campoMaterial(m, cadeiraId, assunto, materialId),
       ...campoAtalhos(m, cadeiraId, assunto),
     ],
     previa: (v) => (v.imagem ? previaDestino(m, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida' }) : ''),
+    // Vindo do modo aula, o painel já está aberto: não precisa do botão
+    acaoExtra: aoSalvo ? null : {
+      texto: 'Várias em sequência',
+      icone: icone('questoes', 'ic-mini'),
+      titulo: 'Trocar para o modo de várias dúvidas seguidas (leva o que você já escreveu)',
+      aoClicar: async (v) => {
+        if (v.imagem && !confirm('No modo de várias dúvidas não vai imagem. Trocar mesmo assim (o texto vai junto)?')) return;
+        fecharModal();
+        (await import('../ui/modoAula.js')).abrirModoAula(m, {
+          cadeiraId: v.cadeira_id, assunto: v.assunto,
+          rascunho: { pergunta: v.pergunta, tentativa: v.tentativa, motivo: v.motivo },
+        });
+      },
+    },
     aoSalvar: async (v, progresso) => {
       const { imagem, ...campos } = v;
       const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
       await adicionar('Duvidas', { id: novoId('D'), criada: m.hoje, status: 'Aberta', ...campos, imagem: r?.id ?? '' });
+      aoSalvo?.(campos);
       salvo('Dúvida');
     },
   });

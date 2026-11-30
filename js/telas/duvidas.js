@@ -10,6 +10,7 @@ import { nomeCadeira } from '../dados/consultas.js';
 import { novaDuvida, responderDuvida, novoCartao } from './formularios.js';
 import { mostrarImagens } from '../dados/drive.js';
 import { blocoConvidada, ligarConvidadas } from '../ui/convidadas.js';
+import { abrirModoAula } from '../ui/modoAula.js';
 
 const estado = { status: 'abertas', cadeira: '', busca: '', motivo: '' };
 
@@ -176,7 +177,10 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Uma aba só na planilha</p><h1>Dúvidas</h1></div>
-      <div class="acoes-topo"><button class="btn btn-principal" data-nova>${icone('duvidas', 'ic-mini')} + Dúvida</button></div>
+      <div class="acoes-topo">
+        <button class="btn" data-varias title="Painel para anotar várias dúvidas seguidas (dá para trocar a qualquer momento, inclusive no meio de uma dúvida)">${icone('questoes', 'ic-mini')} Várias em sequência</button>
+        <button class="btn btn-principal" data-nova>${icone('duvidas', 'ic-mini')} + Dúvida</button>
+      </div>
     </header>
     <div class="kpis">
       ${kpi({ rotulo: 'Em aberto', valor: abertas.length, tom: abertas.length ? 'alerta' : 'ok' })}
@@ -200,4 +204,5 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
   ligarDuvidas(el, m);
   mostrarImagens(el);
   el.querySelector('[data-nova]').addEventListener('click', () => novaDuvida(m, { cadeiraId: estado.cadeira }));
+  el.querySelector('[data-varias]').addEventListener('click', () => abrirModoAula(m, { cadeiraId: estado.cadeira }));
 }

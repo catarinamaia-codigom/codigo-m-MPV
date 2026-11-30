@@ -189,7 +189,8 @@ function detalhe(el, m, id) {
           corpo: avs.length ? `<ul class="linha-avaliacoes clicavel">${avs.map((a) => linhaAvaliacao(m, a)).join('')}</ul>` : vazio('Nenhuma avaliação cadastrada.') })}
         ${cartaoRecolhivel({ titulo: 'Atividades e trabalhos', iconeNome: 'trabalho', chave: `atividades-${c.id}`, contagem: atividades.length, extra: botaoMais('atividade', 'Nova atividade'),
           corpo: atividades.length ? `<ul class="lista-estudos">${atividades.map((e) => linhaEstudo(m, e, { mostrarCadeira: false })).join('')}</ul>` : vazio('Escrevendo trabalho, atividade extra, estratégica, foco residência…') })}
-        ${cartaoRecolhivel({ titulo: 'Dúvidas', iconeNome: 'duvidas', chave: `duvidas-${c.id}`, contagem: `${abertas.length} abertas · ${todasDuvidas.filter(respondida).length} respondidas`, extra: botaoMais('duvida', 'Nova dúvida'),
+        ${cartaoRecolhivel({ titulo: 'Dúvidas', iconeNome: 'duvidas', chave: `duvidas-${c.id}`, contagem: `${abertas.length} abertas · ${todasDuvidas.filter(respondida).length} respondidas`,
+          extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `<div class="filtro-motivo">${chips('duvCadeira', [['abertas', `Sem resposta (${todasDuvidas.filter((d) => !respondida(d)).length})`], ['respondidas', `Respondidas (${todasDuvidas.filter(respondida).length})`], ['todas', `Todas (${todasDuvidas.length})`]], filtroDuv)}</div>
             <div class="lista-duvidas compacta">${duvidasVisiveis.slice(0, 30).map((d) => cartaoDuvida(m, d)).join('') || vazio(filtroDuv === 'abertas' ? 'Nenhuma dúvida sem resposta.' : 'Nenhuma dúvida aqui.')}</div>
             ${duvidasVisiveis.length > 30 ? `<p class="meta"><a href="#/duvidas/${encodeURIComponent(c.id)}">Ver as ${duvidasVisiveis.length} na tela Dúvidas</a></p>` : ''}` })}
@@ -198,7 +199,7 @@ function detalhe(el, m, id) {
 
   const ctx = { cadeiraId: c.id };
   const acoes = {
-    duvida: novaDuvida, questao: novaQuestao, material: novoMaterial, avaliacao: novaAvaliacao,
+    duvida: novaDuvida, questao: novaQuestao, material: novoMaterial, avaliacao: novaAvaliacao, modoAula: abrirModoAula,
     assunto: (mm, x) => novoAssunto(mm, x), atividade: (mm, x) => novoEstudo(mm, { ...x, tipo: 'Escrevendo trabalho' }),
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
@@ -309,7 +310,7 @@ function paginaAssunto(el, m, id, assunto) {
       </div>
       <div class="coluna">
         ${cartaoRecolhivel({ titulo: 'Dúvidas', iconeNome: 'duvidas', chave: celular() ? 'assunto-duvidas-cel' : 'assunto-duvidas', aberto: !celular(), contagem: `${todasDuvidas.filter((x) => !x.sanada).length} abertas`,
-          extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Modo aula: anotar várias dúvidas seguidas" aria-label="Modo aula: várias dúvidas">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
+          extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
             <div class="lista-duvidas compacta">${duvidas.map((x) => cartaoDuvida(m, x, { mostrarCadeira: false, atalho: ehAtalho(x) })).join('') || vazio(todasDuvidas.length ? 'Nenhuma dúvida desse tipo.' : 'Nenhuma dúvida registrada.')}</div>` })}
         ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: est.total, extra: botaoMais('questao', 'Registrar questão'),

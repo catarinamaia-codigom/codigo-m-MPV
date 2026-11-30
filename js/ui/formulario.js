@@ -18,8 +18,11 @@ let contador = 0;
  * @param {(valores: object) => Promise<void>} opcoes.aoSalvar
  * @param {string} [opcoes.intro] texto curto acima dos campos
  * @param {(valores: object) => string} [opcoes.previa] HTML atualizado a cada mudança (ex.: destino no Drive)
+ * @param {object} [opcoes.acaoExtra] botão no topo do formulário (à vista desde o início):
+ *   {texto, titulo?, icone? (HTML), aoClicar(valores)}; recebe o que já foi preenchido
+ *   (ex.: trocar para o modo de várias dúvidas levando o rascunho)
  */
-export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar', intro = '', previa = null }) {
+export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar', intro = '', previa = null, acaoExtra = null }) {
   const n = ++contador;
   const arquivos = new Map(); // nome do campo -> File escolhido ou colado
   const listaSugestoes = (c, dep) => {
@@ -72,7 +75,10 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
   abrirModal(
     titulo,
     `<form class="formulario" novalidate>
-      ${intro ? `<p class="formulario-intro">${esc(intro)}</p>` : ''}
+      ${acaoExtra
+        ? `<div class="formulario-topo">${intro ? `<p class="formulario-intro">${esc(intro)}</p>` : ''}
+            <button type="button" class="btn acao-extra" data-acao-extra ${acaoExtra.titulo ? `title="${esc(acaoExtra.titulo)}"` : ''}>${acaoExtra.icone ?? ''}${esc(acaoExtra.texto)}</button></div>`
+        : intro ? `<p class="formulario-intro">${esc(intro)}</p>` : ''}
       <div class="formulario-campos">${campos.map(campo).join('')}</div>
       ${previa ? '<div class="formulario-previa" aria-live="polite"></div>' : ''}
       <p class="formulario-erro" role="alert" hidden></p>
@@ -146,6 +152,7 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
   form.addEventListener('input', atualizarPrevia);
   form.addEventListener('change', atualizarPrevia);
   atualizarPrevia();
+  form.querySelector('[data-acao-extra]')?.addEventListener('click', () => acaoExtra.aoClicar(lerValores()));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

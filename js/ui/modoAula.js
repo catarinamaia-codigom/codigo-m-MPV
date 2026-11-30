@@ -10,21 +10,35 @@ import { adicionar, novoId } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { assuntosDaCadeira } from '../regras/dominio.js';
 
-let sessao = null; // { m, cadeiraId, assunto, salvas: [{pergunta, tentativa, motivo}] }
+let sessao = null; // { m, cadeiraId, assunto, salvas: [{pergunta, tentativa, motivo}], rascunho }
 
-export function abrirModoAula(m, { cadeiraId = '', assunto = '' } = {}) {
+/**
+ * Abre o painel (ou traz para a frente, se já aberto).
+ * rascunho: {pergunta, tentativa, motivo} que veio do formulário de uma dúvida
+ * ("Várias em sequência"): entra nos campos para terminar e salvar daqui.
+ */
+export function abrirModoAula(m, { cadeiraId = '', assunto = '', rascunho = null } = {}) {
   if (sessao) {
     // Já aberto: só atualiza o assunto (se veio de outra página)
     if (cadeiraId) Object.assign(sessao, { m, cadeiraId, assunto: assunto || sessao.assunto });
-    desenhar();
-    document.querySelector('.modo-aula [name="pergunta"]')?.focus();
-    return;
+  } else {
+    sessao = { m, cadeiraId, assunto, salvas: [] };
+    document.body.classList.add('com-modo-aula');
   }
-  sessao = { m, cadeiraId, assunto, salvas: [] };
-  document.body.classList.add('com-modo-aula');
+  sessao.rascunho = rascunho;
+  document.querySelector('.modo-aula')?.classList.remove('recolhido');
   desenhar();
-  document.querySelector('.modo-aula [name="pergunta"]')?.focus();
+  focarPergunta();
 }
+
+function focarPergunta() {
+  const campo = document.querySelector('.modo-aula [name="pergunta"]');
+  campo?.focus();
+  campo?.setSelectionRange(campo.value.length, campo.value.length);
+}
+
+/** Junta o texto que veio do formulário com o que já estava no painel. */
+export const juntarRascunho = (noPainel = '', veio = '') => [noPainel.trim(), veio.trim()].filter(Boolean).join('\n');
 
 function fechar() {
   const p = document.querySelector('.modo-aula');
@@ -45,7 +59,14 @@ function desenhar() {
     document.body.appendChild(p);
   }
   const { m, cadeiraId, assunto, salvas } = sessao;
-  const rascunho = novo ? {} : { pergunta: p.querySelector('[name="pergunta"]')?.value ?? '', tentativa: p.querySelector('[name="tentativa"]')?.value ?? '' };
+  const campo = (nome) => (novo ? '' : p.querySelector(`[name="${nome}"]`)?.value ?? '');
+  const veio = sessao.rascunho ?? {};
+  sessao.rascunho = null;
+  const rascunho = {
+    pergunta: juntarRascunho(campo('pergunta'), veio.pergunta),
+    tentativa: juntarRascunho(campo('tentativa'), veio.tentativa),
+    motivo: veio.motivo || campo('motivo'),
+  };
   p.innerHTML = `
     <header class="ma-topo">
       <h2>${icone('duvidas', 'ic-mini')} Dúvidas da aula <small>${salvas.length ? `${salvas.length} salva${salvas.length > 1 ? 's' : ''}` : ''}</small></h2>
@@ -62,7 +83,8 @@ function desenhar() {
       <textarea name="pergunta" rows="2" placeholder="Dúvida…" aria-label="Dúvida">${esc(rascunho.pergunta ?? '')}</textarea>
       <textarea name="tentativa" rows="2" placeholder="Minha tentativa (opcional)" aria-label="Minha tentativa">${esc(rascunho.tentativa ?? '')}</textarea>
       <div class="ma-acoes">
-        <select name="motivo" aria-label="Tipo de dúvida"><option value="">tipo (opcional)</option>${m.config.motivosDuvida.map((x) => `<option>${esc(x)}</option>`).join('')}</select>
+        <select name="motivo" aria-label="Tipo de dúvida"><option value="">tipo (opcional)</option>${m.config.motivosDuvida.map((x) => `<option ${x === rascunho.motivo ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+        <button class="link-botao ma-completo" type="button" data-ma="completo" title="Abrir esta dúvida no formulário completo (imagem, material, atalhos). O painel continua aberto.">formulário completo</button>
         <span class="meta">Ctrl/⌘ + Enter</span>
         <button class="btn btn-principal" type="submit">Adicionar</button>
       </div>
@@ -77,6 +99,22 @@ function desenhar() {
   });
   p.querySelector('[name="assunto"]').addEventListener('change', (e) => (sessao.assunto = e.target.value.trim()));
   const form = p.querySelector('.ma-nova');
+  // Uma dúvida que precisa de imagem: abre no formulário completo, com o que já foi escrito
+  p.querySelector('[data-ma="completo"]').addEventListener('click', async () => {
+    const { novaDuvida } = await import('../telas/formularios.js');
+    sessao.assunto = p.querySelector('[name="assunto"]').value.trim();
+    novaDuvida(sessao.m, {
+      cadeiraId: sessao.cadeiraId, assunto: sessao.assunto,
+      pergunta: form.pergunta.value.trim(), tentativa: form.tentativa.value.trim(), motivo: form.motivo.value,
+      aoSalvo: (d) => {
+        if (!sessao) return;
+        sessao.salvas.unshift({ pergunta: d.pergunta, tentativa: d.tentativa, motivo: d.motivo });
+        form.pergunta.value = '';
+        form.tentativa.value = '';
+        desenhar();
+      },
+    });
+  });
   form.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
@@ -97,7 +135,7 @@ function desenhar() {
       form.pergunta.value = '';
       form.tentativa.value = '';
       desenhar();
-      document.querySelector('.modo-aula [name="pergunta"]')?.focus();
+      focarPergunta();
     } catch (falha) {
       aviso(falha.message);
       botao.disabled = false;

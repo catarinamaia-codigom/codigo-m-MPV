@@ -471,6 +471,10 @@ a.tag:hover { color: var(--vermelho-escuro); background: var(--vermelho-suave); 
 .formulario .dica { color: var(--texto-3); font-size: 12px; }
 .formulario-erro { margin: 12px 0 0; color: var(--vermelho-escuro); background: var(--vermelho-suave); padding: 8px 10px; border-radius: var(--raio-p); font-size: 13.5px; }
 .formulario-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.formulario-topo { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+.formulario-topo .formulario-intro { flex: 1; margin: 0; }
+.formulario-topo .acao-extra { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+@media (max-width: 600px) { .formulario-topo { flex-direction: column; } }
 .btn-principal { background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
 .btn-principal:hover { background: var(--vermelho-escuro); border-color: var(--vermelho-escuro); color: var(--branco); }
 .btn-principal:disabled { opacity: 0.7; cursor: wait; }
@@ -1420,11 +1424,12 @@ body.com-visualizador .ideias { right: calc(min(560px, 42vw) + 28px); }
 .ma-lista li span:last-child { display: grid; min-width: 0; }
 .ma-lista small { color: var(--texto-3); }
 .ma-ok { color: var(--verde); display: flex; margin-top: 2px; }
-.ma-nova { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ma-nova { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .ma-nova textarea { resize: vertical; min-height: 54px; }
 .ma-acoes { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
-.ma-acoes select { width: auto; flex: 1; }
+.ma-acoes select { width: auto; flex: 1; min-width: 0; }
 .ma-acoes .btn { padding: 6px 14px; }
+.ma-completo { font-size: 12px; white-space: nowrap; }
 .modo-aula.recolhido > :not(.ma-topo) { display: none; }
 .modo-aula.recolhido .ma-topo [data-ma="recolher"] { transform: rotate(180deg); }
 body.com-modo-aula .principal { margin-right: calc(min(560px, 42vw) + 12px); }
@@ -1436,7 +1441,7 @@ body.com-modo-aula .visualizador.vis-youtube { max-height: calc(54vh - 36px); }
 body.com-modo-aula .visualizador.vis-youtube .vis-quadro { aspect-ratio: auto; flex: 1 1 auto; min-height: 120px; }
 @media (max-width: 860px) {
   .modo-aula { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; max-height: 56dvh; }
-  .ma-nova { grid-template-columns: 1fr; }
+  .ma-nova { grid-template-columns: minmax(0, 1fr); }
   body.com-modo-aula .principal { margin-right: 0; padding-bottom: 58vh; }
   body.com-modo-aula .visualizador, body.com-modo-aula .visualizador.largo { top: 8px; bottom: auto; height: 36vh; max-height: none; }
   body.com-modo-aula .gravador { bottom: calc(56vh + 16px); }
