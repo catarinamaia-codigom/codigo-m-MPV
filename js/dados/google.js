@@ -10,6 +10,7 @@ let expira = 0;
 let comDrive = false;
 let email = '';
 let aluna = false; // entrou como aluna convidada (só o e-mail)
+let soDona = false; // entrou por "Sou a Catarina": nunca cai no portal das alunas
 const clientes = {};
 let renovando = false;
 // Sessão: fica conectada enquanto houver uso; 3 horas sem mexer = sai.
@@ -25,7 +26,7 @@ let scriptCarregado = null;
 
 try {
   const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || 'null');
-  if (salvo && salvo.expira > Date.now()) ({ token, expira, comDrive = false, email = '', aluna = false } = salvo);
+  if (salvo && salvo.expira > Date.now()) ({ token, expira, comDrive = false, email = '', aluna = false, soDona = false } = salvo);
 } catch {
   /* sem armazenamento: só pede login de novo */
 }
@@ -39,6 +40,29 @@ export const temDrive = () => conectado() && comDrive;
 export const emailAtual = () => (conectado() ? email : '');
 /** true se entrou pelo botão de aluna convidada (sem planilha nem Drive). */
 export const ehAluna = () => conectado() && aluna;
+/** true se entrou por "Sou a Catarina": sem acesso à planilha, não vira aluna. */
+export const querDona = () => conectado() && soDona;
+
+// Conta dona lembrada NESTE aparelho (só uma conveniência: o login já sugere
+// a conta certa). Não fica no código do site, que é público.
+const CHAVE_DONA = 'codigom.dona';
+/** E-mail da conta que abriu a planilha neste aparelho ('' se nunca abriu). */
+export function donaLembrada(armazenamento = globalThis.localStorage) {
+  try {
+    return String(armazenamento?.getItem(CHAVE_DONA) || '');
+  } catch {
+    return '';
+  }
+}
+/** Guarda neste aparelho a conta que abriu a planilha (chamado depois de abrir). */
+export function lembrarDona(armazenamento = globalThis.localStorage) {
+  if (!email) return;
+  try {
+    armazenamento?.setItem(CHAVE_DONA, email);
+  } catch {
+    /* tudo bem */
+  }
+}
 
 async function buscarEmail() {
   try {
@@ -66,7 +90,7 @@ export function prepararLogin() {
 
 function guardar() {
   try {
-    sessionStorage.setItem(CHAVE, JSON.stringify({ token, expira, comDrive, email, aluna }));
+    sessionStorage.setItem(CHAVE, JSON.stringify({ token, expira, comDrive, email, aluna, soDona }));
   } catch {
     /* tudo bem */
   }
@@ -74,8 +98,11 @@ function guardar() {
 
 function criarCliente(comoAluna = aluna) {
   const chave = comoAluna ? 'aluna' : 'dona';
+  const dona = comoAluna ? '' : donaLembrada();
   clientes[chave] ??= window.google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE.clientId, scope: comoAluna ? GOOGLE.escoposAluna : GOOGLE.escopos, callback: () => {},
+    // Neste aparelho a planilha já abriu com esta conta: o Google já sugere ela
+    ...(dona ? { hint: dona } : {}),
   });
   return clientes[chave];
 }
@@ -116,21 +143,23 @@ export function renovarNoGesto() {
 }
 
 /**
- * Abre o popup de login do Google. Resolve quando houver token.
- * comoAluna = true: aluna convidada; pede só o e-mail (nada de planilha ou Drive).
- */
-/**
  * Quem entrou pelo botão principal mas não é a dona (sem acesso à planilha):
  * passa a usar o portal com o mesmo login (o token já traz o e-mail).
  */
 export function virarAluna() {
-  if (!token) return;
+  if (!token || soDona) return;
   aluna = true;
   comDrive = false;
   guardar();
 }
 
-export async function entrar({ comoAluna = false, portalDisponivel = false } = {}) {
+/**
+ * Abre o popup de login do Google. Resolve quando houver token.
+ * comoAluna = true: aluna convidada; pede só o e-mail (nada de planilha ou Drive).
+ * dona = true ("Sou a Catarina"): mostra a escolha de conta e nunca cai no
+ *   portal das alunas; sem a permissão de planilhas, avisa o que marcar.
+ */
+export async function entrar({ comoAluna = false, portalDisponivel = false, dona = false } = {}) {
   await prepararLogin();
   return new Promise((ok, erro) => {
     const cliente = criarCliente(comoAluna);
@@ -138,12 +167,13 @@ export async function entrar({ comoAluna = false, portalDisponivel = false } = {
       if (r.error) return erro(new Error(`Login não concluído (${r.error}).`));
       const semPlanilha = !comoAluna && !window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoPlanilha);
       // Sem a permissão de planilhas: se há portal, é aluna convidada; senão, falta marcar a permissão
-      if (semPlanilha && !portalDisponivel) {
-        return erro(new Error('Para usar a planilha, marque a permissão de ver e editar planilhas no login.'));
+      if (semPlanilha && (dona || !portalDisponivel)) {
+        return erro(new Error('Faltou marcar a permissão das planilhas. Entre de novo e, na tela do Google, marque todas as caixas (ver e editar planilhas e o Drive).'));
       }
       token = r.access_token;
       expira = Date.now() + Number(r.expires_in || 3600) * 1000;
       aluna = comoAluna || semPlanilha;
+      soDona = !aluna && dona;
       comDrive = !aluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
       buscarEmail().finally(() => {
         guardar();
@@ -153,7 +183,8 @@ export async function entrar({ comoAluna = false, portalDisponivel = false } = {
     };
     cliente.error_callback = (e) =>
       erro(new Error(e?.type === 'popup_closed' ? 'A janela de login foi fechada.' : 'O navegador bloqueou a janela de login.'));
-    cliente.requestAccessToken({ prompt: '' });
+    // "Sou a Catarina": deixa escolher a conta (o navegador pode estar com outra)
+    cliente.requestAccessToken({ prompt: dona ? 'select_account' : '' });
   });
 }
 
@@ -165,6 +196,7 @@ export function sair({ revogar = true } = {}) {
   comDrive = false;
   email = '';
   aluna = false;
+  soDona = false;
   try {
     sessionStorage.removeItem(CHAVE);
   } catch {

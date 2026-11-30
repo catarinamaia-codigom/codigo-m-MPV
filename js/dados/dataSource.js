@@ -27,6 +27,7 @@ let adaptador = json;
 let modelo = null;
 let avisoCarga = ''; // ex.: "o login expirou" — mostrado na faixa do topo
 let planilhaPreenchida = false;
+let faltaDona = false; // o login não abriu a planilha: a capa oferece "Sou a Catarina"
 
 /**
  * Carrega (ou recarrega) todos os dados: da planilha se houver login,
@@ -35,20 +36,27 @@ let planilhaPreenchida = false;
 export async function carregar() {
   let abas;
   avisoCarga = '';
+  faltaDona = false;
   planilhaPreenchida = false;
   adaptador = json;
+  const conta = google.emailAtual();
   if (google.configurado() && google.conectado() && !google.ehAluna()) {
     try {
       planilhaPreenchida = await planilha.garantirEstrutura(async () => montarSemente(await json.lerOriginal()));
       abas = await planilha.lerAbas();
       adaptador = planilha;
+      google.lembrarDona(); // da próxima vez, o login já sugere esta conta
     } catch (erro) {
       console.error(erro);
-      // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada
-      if (erro.semAcesso && urlPortal()) google.virarAluna();
+      // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada.
+      // Quem tocou em "Sou a Catarina" nunca vira aluna: recebe o aviso da conta.
+      if (erro.semAcesso && urlPortal() && !google.querDona()) google.virarAluna();
       else {
         if (erro instanceof ErroLogin) google.sair();
-        avisoCarga = erro.message;
+        faltaDona = Boolean(erro.semAcesso);
+        avisoCarga = erro.semAcesso
+          ? `A conta ${conta || 'que entrou'} não abre a planilha do Código M. Toque em “Sou a Catarina” e escolha a conta dona da planilha.`
+          : erro.message;
       }
     }
   }
@@ -58,10 +66,10 @@ export async function carregar() {
       adaptador = portal;
     } catch (erro) {
       console.error(erro);
-      if (erro instanceof ErroLoginPortal || /convidad/i.test(erro.message)) google.sair({ revogar: false });
-      avisoCarga = /convidad/i.test(erro.message)
-        ? `${erro.message} Peça para a Catarina colocar o seu e-mail em Configurações › Convidar pessoas, com o papel Aluna.`
-        : erro.message;
+      const naoConvidada = /convidad/i.test(erro.message);
+      if (erro instanceof ErroLoginPortal || naoConvidada) google.sair({ revogar: false });
+      faltaDona = naoConvidada;
+      avisoCarga = naoConvidada ? avisoNaoConvidada(conta) : erro.message;
     }
   }
   abas ??= await json.lerAbas();
@@ -72,6 +80,19 @@ export async function carregar() {
   modelo.quem = adaptador === portal ? portal.quem : null;
   modelo.convidadas = adaptador === planilha ? await lerAlunas(abas, modelo) : [];
   return modelo;
+}
+
+/**
+ * Login que não abriu a planilha e não está na aba Convites. Pode ser a
+ * Catarina (outra conta do navegador, ou faltou marcar a permissão das
+ * planilhas) ou alguém ainda não convidado: a mensagem orienta os dois.
+ */
+export function avisoNaoConvidada(conta, dona = google.donaLembrada()) {
+  const quem = conta || 'que entrou';
+  if (conta && conta === dona) {
+    return `A conta ${quem} é a sua, mas o login não abriu a planilha. Toque em “Sou a Catarina”, escolha esta conta e marque todas as permissões (planilhas e Drive).`;
+  }
+  return `A conta ${quem} não abriu a planilha do Código M e não está convidada. Catarina: toque em “Sou a Catarina”, escolha a conta dona da planilha e marque todas as permissões. Aluna: peça para a Catarina colocar este e-mail em Configurações › Convidar pessoas, com o papel Aluna.`;
 }
 
 /**
@@ -110,6 +131,8 @@ export const emSimulacao = () => adaptador.modo === 'simulacao';
 /** true quando quem entrou é aluna convidada (dados pelo portal). */
 export const viaPortal = () => adaptador.modo === 'portal';
 export const mensagemCarga = () => avisoCarga;
+/** true quando o último login não abriu a planilha (a capa oferece "Sou a Catarina"). */
+export const precisaDona = () => faltaDona;
 export const acabouDePreencher = () => planilhaPreenchida;
 export const linkPlanilha = () => (GOOGLE.planilhaId ? planilha.url : '');
 

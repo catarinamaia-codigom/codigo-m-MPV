@@ -197,3 +197,27 @@ test('convidadas: mostrar / recolher / ocultar, lembrado por área', () => {
   assert.match(html, /Dúvidas da Carolaine/);
   assert.doesNotMatch(html, /<p>lista<\/p>/, 'recolhido não mostra a lista');
 });
+
+test('não convidada: a mensagem orienta a Catarina e a aluna', async () => {
+  const { avisoNaoConvidada } = await import('../js/dados/dataSource.js');
+  const dela = avisoNaoConvidada('dona@exemplo.com', 'dona@exemplo.com');
+  assert.match(dela, /é a sua/);
+  assert.match(dela, /Sou a Catarina/);
+  const outra = avisoNaoConvidada('carol@exemplo.com', 'dona@exemplo.com');
+  assert.match(outra, /carol@exemplo\.com/);
+  assert.match(outra, /Sou a Catarina/);
+  assert.match(outra, /Convidar pessoas/);
+  assert.match(avisoNaoConvidada('', ''), /A conta que entrou/);
+});
+
+test('conta dona lembrada só neste aparelho (sem login, não guarda nada)', async () => {
+  const { donaLembrada, lembrarDona } = await import('../js/dados/google.js');
+  const guardado = new Map();
+  const armazenamento = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v) };
+  assert.equal(donaLembrada(armazenamento), '');
+  lembrarDona(armazenamento); // ninguém entrou: não grava
+  assert.equal(guardado.size, 0);
+  guardado.set('codigom.dona', 'dona@exemplo.com');
+  assert.equal(donaLembrada(armazenamento), 'dona@exemplo.com');
+  assert.equal(donaLembrada({ getItem() { throw new Error('bloqueado'); } }), '');
+});

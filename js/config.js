@@ -26,7 +26,7 @@ GOOGLE.escopos = `${GOOGLE.escopoPlanilha} ${GOOGLE.escopoDrive} ${GOOGLE.escopo
 // Drive da Catarina; tudo passa pelo portal (script na conta da Catarina).
 GOOGLE.escoposAluna = GOOGLE.escopoEmail;
 // Endereço do portal (o mesmo da caixa de envio, termina em /exec): script
-// "Acesso Carol" na conta catarina.tavmaia@gmail.com, implantado em 30/11.
+// "Acesso Carol" na conta da Catarina (dona da planilha), implantado em 30/11.
 // Não é segredo: o script confere o login e só deixa entrar quem está na aba
 // Convites. Com ele aqui, a aluna entra pelo site normal, sem link especial.
 GOOGLE.portalUrl = 'https://script.google.com/macros/s/AKfycbzRdBOxH2V48dxvxf08Tyn_CVy46X2U45gI-wwLe6_D-BV61XRAUOglhQKcchXWLuUeIQ/exec';

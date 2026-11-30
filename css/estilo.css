@@ -1473,7 +1473,7 @@ body[data-papel="aluna"] [data-goodnotes],
 body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { display: none !important; }
 
 /* Capa: entrada da aluna convidada */
-.capa-aluna { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); text-align: center; }
+.capa-aluna { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); text-align: center; display: grid; gap: 10px; justify-items: center; }
 .capa-aluna .link-botao { font-size: 13px; font-weight: 600; }
 
 /* Combinado do MVP (primeira entrada da aluna) */

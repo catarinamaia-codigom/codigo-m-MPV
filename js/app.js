@@ -1,6 +1,6 @@
 // Código M — inicialização, menu lateral, barra do topo e navegação.
 
-import { carregar, emSimulacao, mensagemCarga, acabouDePreencher, linkPlanilha, viaPortal } from './dados/dataSource.js';
+import { carregar, emSimulacao, mensagemCarga, precisaDona, acabouDePreencher, linkPlanilha, viaPortal } from './dados/dataSource.js';
 import { chamarPortal, urlPortal } from './dados/portal.js';
 import * as google from './dados/google.js';
 import { aviso, abrirModal, fecharModal } from './ui/componentes.js';
@@ -309,12 +309,18 @@ function montarIdeias() {
   });
 }
 
-/** Capa: primeira tela, pede o login com o Google. */
-function mostrarCapa(mensagem = '') {
+/**
+ * Capa: primeira tela, pede o login com o Google.
+ * dona = true: o último login não abriu a planilha; mostra "Sou a Catarina",
+ * que deixa escolher a conta e nunca cai no portal das alunas.
+ */
+function mostrarCapa(mensagem = '', { dona = false } = {}) {
   const viaConvite = new URLSearchParams(location.search).has('portal');
   document.body.classList.add('na-capa');
   elCapa.hidden = false;
   const h = new Date().getHours();
+  const linkDona = '<button class="link-botao" id="capa-dona">Sou a Catarina (dona do Código M) · escolher a conta</button>';
+  const linkAluna = '<button class="link-botao" id="capa-aluna">Sou aluna convidada · entrar só com o e-mail</button>';
   elCapa.innerHTML = `
     <div class="capa-cartao">
       <span class="capa-marca">M</span>
@@ -325,15 +331,13 @@ function mostrarCapa(mensagem = '') {
       <button class="btn btn-principal capa-entrar" id="capa-entrar">${icone('pessoa')} Entrar com Google</button>
       <p class="capa-nota">${viaConvite ? 'Você foi convidada: entre com o mesmo e-mail do Google que a Catarina cadastrou.' : 'Seus dados ficam na sua planilha e no seu Drive. O login vale nesta aba do navegador.'}</p>
       <div class="capa-aluna">
-        ${viaConvite
-          ? '<button class="link-botao" id="capa-dona">Sou a Catarina (dona do Código M)</button>'
-          : '<button class="link-botao" id="capa-aluna">Sou aluna convidada · entrar só com o e-mail</button>'}
+        ${viaConvite ? linkDona : dona ? `${linkDona}${linkAluna}` : linkAluna}
       </div>
     </div>`;
   // Pelo link do convite (?portal=…), o botão principal já entra como aluna (pede só o e-mail)
   document.getElementById('capa-entrar').addEventListener('click', () => entrarComGoogle({ comoAluna: viaConvite }));
   document.getElementById('capa-aluna')?.addEventListener('click', () => entrarComGoogle({ comoAluna: true }));
-  document.getElementById('capa-dona')?.addEventListener('click', () => entrarComGoogle({ comoAluna: false }));
+  document.getElementById('capa-dona')?.addEventListener('click', () => entrarComGoogle({ comoAluna: false, dona: true }));
   google.prepararLogin().catch(() => {});
 }
 
@@ -343,13 +347,13 @@ function esconderCapa() {
   elCapa.innerHTML = '';
 }
 
-async function entrarComGoogle({ comoAluna = google.ehAluna() } = {}) {
+async function entrarComGoogle({ comoAluna = google.ehAluna(), dona = false } = {}) {
   if (comoAluna && !urlPortal()) {
     aviso('Abra o link do convite que a Catarina mandou (ele traz o endereço do Código M dela).');
     return;
   }
   try {
-    await google.entrar({ comoAluna, portalDisponivel: Boolean(urlPortal()) });
+    await google.entrar({ comoAluna, dona, portalDisponivel: Boolean(urlPortal()) });
   } catch (erro) {
     aviso(erro.message);
     return;
@@ -374,7 +378,11 @@ async function recarregar({ rolarTopo = true } = {}) {
     return;
   }
   if (emSimulacao() && !DEMO) {
-    encerrarSessao();
+    // Login que não abriu os dados: volta para a capa com o motivo (não é inatividade)
+    if (mensagemCarga()) {
+      google.sair({ revogar: false });
+      mostrarCapa(mensagemCarga(), { dona: precisaDona() });
+    } else encerrarSessao();
     return;
   }
   montarAvisos();
@@ -429,7 +437,7 @@ async function comecar() {
   }
   if (emSimulacao() && !DEMO) {
     google.sair({ revogar: false });
-    mostrarCapa(mensagemCarga() || 'Entre com Google para continuar.');
+    mostrarCapa(mensagemCarga() || 'Entre com Google para continuar.', { dona: precisaDona() });
     comecou = false;
     return;
   }
