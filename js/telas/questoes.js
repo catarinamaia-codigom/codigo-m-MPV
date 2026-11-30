@@ -10,7 +10,8 @@ import { nomeCadeira } from '../dados/consultas.js';
 import { estatisticaQuestoes, avaliarQuestao, dominioAssunto, assuntosDaCadeira, mesmoAssunto } from '../regras/dominio.js';
 import { novaQuestao } from './formularios.js';
 import { verImagem } from './cadeiras.js';
-import { bancoVisivel } from './bancoQuestoes.js';
+import { bancoVisivel, painelUso } from './bancoQuestoes.js';
+import { usoDaCota } from '../regras/bancoQuestoes.js';
 
 const estado = { cadeira: '', periodo: 'tudo' };
 const lote = { cadeira: '', assunto: '', fonte: '', confianca: '3', contagem: 0 };
@@ -87,8 +88,10 @@ export function render(el, m) {
       ${kpi({ rotulo: 'Acerto efetivo', valor: pct(est.taxa), tom: est.taxa === null ? '' : est.taxa >= 0.7 ? 'ok' : 'alerta', sub: 'chute com confiança baixa conta como erro' })}
       ${kpi({ rotulo: 'Chutes', valor: est.chutes })}
       ${kpi({ rotulo: 'Pedem aprofundamento', valor: est.aprofundar, tom: est.aprofundar ? 'alerta' : '' })}
-      ${bancoVisivel() || doBancoNoMes ? kpi({ rotulo: 'Banco de questões · este mês', valor: doBancoNoMes, sub: 'resolvidas aqui no Código M' }) : ''}
     </div>
+    ${bancoVisivel() && !emSimulacao() ? `<section class="cartao" data-uso-banco><header class="cartao-topo"><h2>${icone('livro')}<span>Banco de questões · uso do mês</span></h2>
+      <button class="btn-mini" data-uso-atualizar title="Busca o número atual na Mediciner (não gasta questão)">atualizar</button></header>
+      <div class="cartao-corpo" data-uso-corpo><p class="carregando">Conferindo na Mediciner…</p></div></section>` : ''}
     <div class="grade-2">
       <section class="cartao"><header class="cartao-topo"><h2>${icone('cadeiras')}<span>Por cadeira</span></h2></header>
         <div class="cartao-corpo">${linhasCadeira.length ? `<table class="tabela"><thead><tr><th>Cadeira</th><th>Questões</th><th>Acerto</th><th></th></tr></thead><tbody>
@@ -111,6 +114,8 @@ export function render(el, m) {
   el.querySelector('[data-nova]').addEventListener('click', () => novaQuestao(m, { cadeiraId: estado.cadeira }));
   el.querySelector('[data-banco]')?.addEventListener('click', async () => (await import('./bancoQuestoes.js')).abrirBanco(m, { cadeiraId: estado.cadeira }));
   el.querySelectorAll('[data-rever]').forEach((b) => b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestao(m, b.dataset.rever)));
+  mostrarUso(el, doBancoNoMes);
+  el.querySelector('[data-uso-atualizar]')?.addEventListener('click', () => mostrarUso(el, doBancoNoMes, true));
   el.querySelector('[data-detalhada]').addEventListener('click', () => novaQuestao(m, { cadeiraId: lote.cadeira, assunto: lote.assunto, fonte: lote.fonte }));
   const ler = () => {
     lote.cadeira = el.querySelector('#lote-cadeira').value;
@@ -141,4 +146,23 @@ export function render(el, m) {
       }
     })
   );
+}
+
+/** Cartão "uso do mês": números da Mediciner (guardados por 1 minuto, para não gastar consultas). */
+async function mostrarUso(el, localMes, fresco = false) {
+  const corpo = el.querySelector('[data-uso-corpo]');
+  if (!corpo) return;
+  const api = await import('../dados/mediciner.js');
+  if (!api.temScript()) {
+    corpo.innerHTML = '<p class="meta">Falta ligar o script do Google (Configurações › Banco de questões).</p>';
+    return;
+  }
+  try {
+    const r = await api.estado({ fresco });
+    corpo.innerHTML = r.ligado
+      ? painelUso(usoDaCota(r.consumo), { localMes })
+      : '<p class="meta">Falta guardar a chave da Mediciner em Configurações › Banco de questões.</p>';
+  } catch (e) {
+    corpo.innerHTML = `<p class="meta">${esc(e.message)}</p>`;
+  }
 }

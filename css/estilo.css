@@ -1567,3 +1567,12 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
   .bq-coment { margin-left: 0; }
   .bq-acoes .btn { flex: 1 1 auto; }
 }
+/* Contador de uso do banco de questões */
+.bq-uso { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--linha); background: rgba(255, 255, 255, 0.55); }
+.bq-uso p { margin: 0; }
+.bq-uso-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13.5px; }
+.bq-uso-barra { height: 8px; border-radius: 99px; background: var(--fundo); overflow: hidden; }
+.bq-uso-barra span { display: block; height: 100%; border-radius: inherit; background: var(--verde); }
+.bq-uso-pouco .bq-uso-barra span { background: var(--amarelo); }
+.bq-uso-acabou .bq-uso-barra span { background: var(--vermelho); }
+.bq-uso-alerta { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--vermelho-escuro); }

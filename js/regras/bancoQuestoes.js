@@ -309,3 +309,39 @@ export function assuntoTemTema(sugestoes, assunto) {
   const doAssunto = new Set(palavrasDe(assunto));
   return sugestoes.some((s) => s.casou.some((p) => doAssunto.has(p)));
 }
+
+// ── Uso da cota (GET /consumo/resumo) ─────────────────────────────────
+
+/**
+ * Resumo do uso a partir do consumo da Mediciner ({cotas, consumo}).
+ * Só responder gasta questões; ver, listar e abrir contam como consulta
+ * (limite por minuto, sem teto no mês).
+ */
+export function usoDaCota(c) {
+  if (!c?.cotas) return null;
+  const cota = Number(c.cotas.cota_mensal_questoes) || 0;
+  const respondidas = Number(c.consumo?.respostas_no_mes) || 0;
+  const saldo = Number(c.consumo?.saldo_questoes_mes ?? cota - respondidas);
+  return {
+    cota, respondidas, saldo,
+    fracao: cota ? Math.min(1, respondidas / cota) : 0,
+    consultasHoje: Number(c.consumo?.requisicoes_hoje) || 0,
+    consultasMes: Number(c.consumo?.requisicoes_no_mes) || 0,
+    porMinuto: Number(c.cotas.limite_requisicoes_por_minuto) || 30,
+    situacao: saldo <= 0 ? 'acabou' : saldo <= Math.max(5, Math.round(cota * 0.1)) ? 'pouco' : 'ok',
+  };
+}
+
+/** Quanto cada pedido ao script consulta a Mediciner (os temas são 4 listas). */
+export const PESO_CONSULTA = { estado: 1, chave: 1, taxonomia: 4, questoes: 1, questao: 1, responder: 1 };
+
+/**
+ * Freio para não passar do limite por minuto (a Mediciner bloqueia com 429).
+ * janela: horários (ms) das consultas recentes. Deixa 2 de folga.
+ */
+export function podeConsultar(janela, agora, peso = 1, porMinuto = 30) {
+  const recentes = janela.filter((t) => agora - t < 60_000);
+  if (recentes.length + peso <= porMinuto - 2) return { ok: true, recentes };
+  const libera = recentes[Math.max(0, recentes.length + peso - (porMinuto - 2) - 1)];
+  return { ok: false, recentes, esperarS: Math.max(1, Math.ceil((libera + 60_000 - agora) / 1000)) };
+}

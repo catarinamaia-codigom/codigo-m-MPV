@@ -102,3 +102,12 @@ test('taxonomia compacta: [id, nome, índice do pai]', () => {
   assert.equal(JSON.stringify(t.temas), '[["T1","Endocrinologia",0]]');
   assert.equal(JSON.stringify(t.subfocos), '[["S1","Insulinoterapia",0],["S2","Órfão",-1]]');
 });
+
+test('site: script antigo no ar vira instrução de atualizar (não "não está convidado")', async () => {
+  const api = await import('../js/dados/mediciner.js');
+  for (const msg of ['Este e-mail não está convidado como aluna do Código M.', 'Ação desconhecida: mediciner']) {
+    assert.match(api.traduzirErro(new Error(msg)).message, /versão antiga.*Nova versão/s);
+  }
+  const outro = new Error('A Mediciner não aceitou a chave.');
+  assert.equal(api.traduzirErro(outro), outro);
+});

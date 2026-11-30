@@ -18,7 +18,7 @@ import { assuntosDaCadeira } from '../regras/dominio.js';
 import * as api from '../dados/mediciner.js';
 import {
   ORIGENS, CERTEZAS, letra, origemQuestao, achatarTaxonomia, sugerirTemas, procurarTemas, palavrasChave, textosDoAssunto,
-  assuntoTemTema, juntarRepetidas, linhaQuestao, linhaDuvidaDoErro, copiaParaRever, lerCopia, promptTutorQuestao, resultadoDe,
+  assuntoTemTema, juntarRepetidas, linhaQuestao, linhaDuvidaDoErro, copiaParaRever, lerCopia, promptTutorQuestao, resultadoDe, usoDaCota,
 } from '../regras/bancoQuestoes.js';
 
 let s = null; // estado da janela aberta
@@ -30,9 +30,23 @@ const corpo = () => document.querySelector('.modal .bq');
 /** Pode usar? Só a dona, fora do portal das alunas. */
 export const bancoVisivel = () => !viaPortal();
 
+/**
+ * Contador de uso do mês (vem da Mediciner: GET /consumo/resumo).
+ * localMes: quantas o Código M registrou no mês (para conferir).
+ */
+export function painelUso(u, { localMes } = {}) {
+  if (!u) return '';
+  return `<div class="bq-uso bq-uso-${u.situacao}">
+    <div class="bq-uso-linha"><b>Questões respondidas no mês</b><span><b>${u.respondidas}</b> de ${u.cota} · restam <b>${u.saldo}</b></span></div>
+    <div class="bq-uso-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${u.cota}" aria-valuenow="${u.respondidas}" aria-label="Questões respondidas no mês"><span style="width:${Math.round(u.fracao * 100)}%"></span></div>
+    <p class="meta">Só <b>responder</b> gasta questão. Ver, listar e abrir questões contam só como consulta (${u.consultasHoje} hoje · ${u.consultasMes} no mês · limite de ${u.porMinuto} por minuto, sem limite no mês).${localMes !== undefined ? ` O Código M registrou <b>${localMes}</b> neste mês.` : ''}</p>
+    ${u.situacao === 'pouco' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} Restam poucas questões neste mês.</p>` : u.situacao === 'acabou' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} A cota do mês acabou: dá para ver e listar, mas responder só no mês que vem.</p>` : ''}
+  </div>`;
+}
+
 /** Abre o banco de questões. cadeiraId/assunto: de onde vêm as palavras-chave. tema: já escolhido (ex.: "mais deste tema"). */
 export async function abrirBanco(m, { cadeiraId = '', assunto = '', tema = null } = {}) {
-  s = { m, cadeiraId, assunto, nos: [], sugestoes: [], tema, origem: '', lista: [], meta: {}, carregando: false, saldo: null, cota: null, respondidas: new Set(m.questoes.filter((q) => q.bancoId).map((q) => q.bancoId)), vista: 'lista', procura: '' };
+  s = { m, cadeiraId, assunto, nos: [], sugestoes: [], tema, origem: '', lista: [], meta: {}, carregando: false, uso: null, respondidas: new Set(m.questoes.filter((q) => q.bancoId).map((q) => q.bancoId)), vista: 'lista', procura: '' };
   abrirModal('Banco de questões', '<div class="bq"><p class="carregando">Abrindo o banco de questões…</p></div>');
   document.querySelector('.modal')?.classList.add('modal-largo', 'modal-bq');
   if (emSimulacao()) return mensagem('Entre com Google para usar o banco de questões (no modo simulação ele não abre).');
@@ -59,9 +73,17 @@ function mensagem(t, comLink = false) {
 }
 
 function guardarSaldo(c) {
-  if (!c) return;
-  s.cota = c.cotas?.cota_mensal_questoes ?? s.cota;
-  s.saldo = c.consumo?.saldo_questoes_mes ?? s.saldo;
+  s.uso = usoDaCota(c) ?? s.uso;
+}
+
+/** Depois de responder: o contador do mês vem de novo da Mediciner. */
+async function atualizarUso() {
+  try {
+    guardarSaldo((await api.estado({ fresco: true })).consumo);
+    desenhar();
+  } catch {
+    /* fica o número calculado aqui */
+  }
 }
 
 function calcularSugestoes() {
@@ -95,7 +117,8 @@ function desenhar() {
   ligar(el);
 }
 
-const cotaTexto = () => (s.saldo === null ? '' : `<span class="bq-cota" title="Responder gasta 1; ver e listar não gastam">${icone('relogio', 'ic-mini')} restam <b>${s.saldo}</b>${s.cota ? ` de ${s.cota}` : ''} este mês</span>`);
+const cotaTexto = () => (s.uso ? `<span class="bq-cota" title="Responder gasta 1; ver e listar não gastam">${icone('relogio', 'ic-mini')} restam <b>${s.uso.saldo}</b> de ${s.uso.cota} este mês</span>` : '');
+const mesAtual = () => s.m.questoes.filter((q) => q.banco && q.data.startsWith(s.m.hoje.slice(0, 7))).length;
 
 function chipTema(n, ativo) {
   return `<button class="bq-tema ${ativo ? 'ativo' : ''}" data-tema="${esc(n.id)}" data-nivel="${esc(n.nivel)}" title="${esc(n.caminho.join(' › '))}">
@@ -114,8 +137,8 @@ function telaLista() {
         <input data-bq="assunto" list="bq-assuntos" value="${esc(s.assunto)}" placeholder="Assunto" aria-label="Assunto">
         <datalist id="bq-assuntos">${assuntos.map((a) => `<option value="${esc(a)}"></option>`).join('')}</datalist>
       </div>
-      ${cotaTexto()}
     </div>
+    ${painelUso(s.uso, { localMes: mesAtual() })}
     <section class="bq-bloco">
       <h3>Temas parecidos com as suas dúvidas${s.assunto ? ` de <b>${esc(s.assunto)}</b>` : ''}</h3>
       ${semTema ? '<p class="meta bq-nota">O banco é de provas de residência (R1, R3, ENARE/ENAMED e Revalida): não achei um tema com o nome deste assunto. Abaixo, o que mais se parece com as palavras das suas dúvidas — ou procure um tema.</p>' : ''}
@@ -192,8 +215,9 @@ function telaQuestao() {
       <div class="bq-responder">
         <div class="chips" role="group" aria-label="Certeza">${CERTEZAS.map((c) => `<button class="chip ${s.certeza === c.id ? 'ativo' : ''}" data-certeza="${c.id}" aria-pressed="${s.certeza === c.id}">${esc(c.nome)}</button>`).join('')}</div>
         ${cotaTexto()}
-        <button class="btn btn-principal" data-bq="responder" ${!s.escolhida || q.anulada || s.enviando ? 'disabled' : ''}>${s.enviando ? 'Conferindo…' : 'Responder'}</button>
-      </div>`;
+        <button class="btn btn-principal" data-bq="responder" ${!s.escolhida || q.anulada || s.enviando || s.uso?.situacao === 'acabou' ? 'disabled' : ''}>${s.enviando ? 'Conferindo…' : 'Responder'}</button>
+      </div>
+      ${s.uso?.situacao === 'acabou' ? '<p class="bq-uso-alerta">A cota de questões deste mês acabou: responder só no mês que vem.</p>' : ''}`;
   }
   const resultado = resultadoDe(res.esta_correta, s.certeza);
   const titulo = { Acertou: `${icone('checkCirculo', 'ic-mini')} Acertou!`, Errou: `${icone('fechar', 'ic-mini')} Errou`, Chutou: '? Acertou no chute (conta como erro no seu método)' }[resultado];
@@ -296,7 +320,7 @@ async function responderAgora() {
   try {
     s.resolucao = await api.responder(s.questao.id, s.escolhida, s.tempoMs);
     s.respondidas.add(s.questao.id);
-    if (s.saldo !== null) s.saldo = Math.max(0, s.saldo - 1);
+    if (s.uso) s.uso = { ...s.uso, respondidas: s.uso.respondidas + 1, saldo: Math.max(0, s.uso.saldo - 1) };
   } catch (e) {
     s.enviando = false;
     aviso(e.message);
@@ -306,6 +330,7 @@ async function responderAgora() {
   s.enviando = false;
   desenhar();
   await guardar();
+  atualizarUso();
 }
 
 const copiaAtual = () => lerCopia(copiaParaRever({ questao: s.questao, resolucao: s.resolucao, certeza: s.certeza }));

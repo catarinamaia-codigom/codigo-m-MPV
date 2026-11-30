@@ -128,3 +128,23 @@ test('cópia muito grande cabe numa célula da planilha', () => {
   assert.ok(texto.length <= 45000, `${texto.length}`);
   assert.ok(R.lerCopia(texto));
 });
+
+test('uso da cota: só respostas gastam; avisa quando está acabando', () => {
+  const c = (respostas, cota = 100) => ({ cotas: { cota_mensal_questoes: cota, limite_requisicoes_por_minuto: 30 }, consumo: { requisicoes_hoje: 13, requisicoes_no_mes: 40, respostas_no_mes: respostas, saldo_questoes_mes: cota - respostas } });
+  const u = R.usoDaCota(c(2));
+  assert.deepEqual([u.cota, u.respondidas, u.saldo, u.consultasHoje, u.consultasMes, u.porMinuto, u.situacao], [100, 2, 98, 13, 40, 30, 'ok']);
+  assert.equal(R.usoDaCota(c(91)).situacao, 'pouco');
+  assert.equal(R.usoDaCota(c(100)).situacao, 'acabou');
+  assert.equal(R.usoDaCota(null), null);
+});
+
+test('freio de consultas: não passa de 30 por minuto (com folga)', () => {
+  const agora = 100_000;
+  const janela = Array.from({ length: 27 }, (_, i) => agora - 59_000 + i * 1000); // 27 no último minuto
+  assert.equal(R.podeConsultar(janela, agora, 1).ok, true);
+  const cheio = R.podeConsultar([...janela, agora], agora, 1);
+  assert.equal(cheio.ok, false);
+  assert.ok(cheio.esperarS >= 1 && cheio.esperarS <= 60);
+  assert.equal(R.podeConsultar(janela, agora, 4).ok, false, 'os temas pesam 4');
+  assert.equal(R.podeConsultar(janela, agora + 61_000, 4).ok, true, 'um minuto depois libera');
+});

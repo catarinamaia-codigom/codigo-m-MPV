@@ -154,7 +154,7 @@ export function render(el, m) {
       <span class="tag" data-banco-estado>${emSimulacao() ? 'entre com Google' : 'conferindo…'}</span></header>
       <div class="cartao-corpo">
         <p class="meta">Questões de provas de residência (R1, R3, ENARE/ENAMED e Revalida) para resolver no Código M, sugeridas pelos temas das suas dúvidas. <b>Ver e listar não gastam</b> a cota; <b>responder gasta 1</b>. A chave fica guardada só no seu script do Google, nunca no site (que é público). Serviço contratado com a Mediciner.</p>
-        <p class="meta" data-banco-consumo></p>
+        <div data-banco-consumo></div>
         <form class="convite" data-banco-chave><input name="chave" type="password" autocomplete="off" required class="filtro-texto" placeholder="mk_live_…" aria-label="Chave da API da Mediciner"><button class="btn btn-principal" type="submit">Guardar chave</button></form>
         <details class="passos"><summary>Antes de guardar a chave: atualize o script (uma vez)</summary>
           <ol>
@@ -299,10 +299,11 @@ async function ligarBanco(el) {
   const mostrar = (r) => {
     tag.textContent = r.ligado ? 'ligado' : 'falta a chave';
     tag.className = `tag ${r.ligado ? 'tag-ok' : 'tag-alerta'}`;
-    const c = r.consumo;
-    consumo.innerHTML = c ? `Este mês: <b>${c.consumo?.respostas_no_mes ?? 0}</b> respondidas · restam <b>${c.consumo?.saldo_questoes_mes ?? '?'}</b> de ${c.cotas?.cota_mensal_questoes ?? '?'} (a Mediciner zera a contagem todo mês).` : '';
+    consumo.innerHTML = r.consumo ? painelUso(usoDaCota(r.consumo)) : '';
   };
   const mediciner = await import('../dados/mediciner.js');
+  const { painelUso } = await import('./bancoQuestoes.js');
+  const { usoDaCota } = await import('../regras/bancoQuestoes.js');
   if (!mediciner.temScript()) {
     tag.textContent = 'falta o script';
     tag.className = 'tag tag-alerta';
