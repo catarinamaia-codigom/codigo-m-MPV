@@ -82,6 +82,12 @@ export class PortalAdapter {
     return r.abas ?? {};
   }
 
+  /** Abas dela lidas só quando precisa (ex.: BancoErros, para rever uma questão). */
+  async lerAbasLista(lista) {
+    const r = await this.chamar('lerAbas', { abas: lista });
+    return Object.fromEntries(lista.map((a) => [a, r.abas?.[a] ?? []]));
+  }
+
   async adicionarLinha(aba, objeto) {
     await this.chamar('adicionar', { aba, linhas: [objeto] });
   }

@@ -1576,3 +1576,9 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
 .bq-uso-pouco .bq-uso-barra span { background: var(--amarelo); }
 .bq-uso-acabou .bq-uso-barra span { background: var(--vermelho); }
 .bq-uso-alerta { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--vermelho-escuro); }
+.bq-alunas { display: grid; gap: 6px; margin-top: 6px; }
+.bq-alunas h3 { margin: 0; font-size: 13.5px; }
+.bq-alunas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.bq-alunas li > span { display: grid; }
+.bq-limite { display: flex; align-items: center; gap: 6px; }
+.bq-limite input { width: 72px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--neutro-borda); font: inherit; font-size: 13px; text-align: right; }

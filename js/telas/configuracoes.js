@@ -155,6 +155,14 @@ export function render(el, m) {
       <div class="cartao-corpo">
         <p class="meta">Questões de provas de residência (R1, R3, ENARE/ENAMED e Revalida) para resolver no Código M, sugeridas pelos temas das suas dúvidas. <b>Ver e listar não gastam</b> a cota; <b>responder gasta 1</b>. A chave fica guardada só no seu script do Google, nunca no site (que é público). Serviço contratado com a Mediciner.</p>
         <div data-banco-consumo></div>
+        ${alunasDoBanco(m).length ? `<div class="bq-alunas">
+          <h3>Alunas convidadas · questões por mês</h3>
+          <p class="meta">Quantas questões cada aluna pode <b>responder</b> por mês no banco (0 = não usa). Ver e listar não contam. As respostas delas também saem da sua cota na Mediciner. O limite é conferido pelo script, não só pelo site.</p>
+          <ul class="lista-simples">${alunasDoBanco(m).map((c) => `<li>
+            <span><b>${c.sigla ? `<span class="tag tag-sigla">${esc(c.sigla)}</span> ` : ''}${esc(c.nome || c.email)}</b><span class="meta" data-uso-aluna="${esc(c.email)}">uso do mês: conferindo…</span></span>
+            <form class="bq-limite" data-limite-aluna="${esc(c.email)}"><input name="limite" type="number" inputmode="numeric" min="0" max="1000" step="1" required value="${esc(String(c.limiteQuestoes))}" aria-label="Questões por mês de ${esc(c.nome || c.email)}"><span class="meta">por mês</span><button class="btn-mini" type="submit">Salvar</button></form>
+          </li>`).join('')}</ul>
+        </div>` : ''}
         <form class="convite" data-banco-chave><input name="chave" type="password" autocomplete="off" required class="filtro-texto" placeholder="mk_live_…" aria-label="Chave da API da Mediciner"><button class="btn btn-principal" type="submit">Guardar chave</button></form>
         <details class="passos"><summary>Antes de guardar a chave: atualize o script (uma vez)</summary>
           <ol>
@@ -243,7 +251,7 @@ export function render(el, m) {
       aviso(falha.message);
     }
   });
-  ligarBanco(el);
+  ligarBanco(el, m);
   el.querySelectorAll('[data-copiar-script]').forEach((b) => b.addEventListener('click', async () => {
     const codigo = await (await fetch('ferramentas/caixa-de-envio.gs', { cache: 'no-cache' })).text();
     await navigator.clipboard.writeText(codigo);
@@ -290,8 +298,11 @@ export function render(el, m) {
   });
 }
 
+/** Alunas convidadas ativas (as que podem usar o banco de questões). */
+const alunasDoBanco = (m) => m.convites.filter((c) => c.papel === 'aluna' && !/revogad|removid|cancelad/i.test(c.status));
+
 /** Cartão do banco de questões: situação da chave e consumo do mês (vem do script). */
-async function ligarBanco(el) {
+async function ligarBanco(el, m) {
   const cartao = el.querySelector('[data-cartao-banco]');
   if (!cartao || emSimulacao()) return;
   const tag = cartao.querySelector('[data-banco-estado]');
@@ -300,6 +311,12 @@ async function ligarBanco(el) {
     tag.textContent = r.ligado ? 'ligado' : 'falta a chave';
     tag.className = `tag ${r.ligado ? 'tag-ok' : 'tag-alerta'}`;
     consumo.innerHTML = r.consumo ? painelUso(usoDaCota(r.consumo)) : '';
+    for (const a of r.alunas ?? []) {
+      const alvo = cartao.querySelector(`[data-uso-aluna="${CSS.escape(a.email)}"]`);
+      // O limite da planilha (acabou de ser salvo) vale sobre o número guardado há pouco
+      const limite = m.convites.find((c) => c.email === a.email)?.limiteQuestoes ?? a.limite;
+      if (alvo) alvo.textContent = `usou ${a.usadas} de ${limite} neste mês`;
+    }
   };
   const mediciner = await import('../dados/mediciner.js');
   const { painelUso } = await import('./bancoQuestoes.js');
@@ -314,6 +331,20 @@ async function ligarBanco(el) {
       consumo.textContent = e.message;
     });
   }
+  cartao.querySelectorAll('[data-limite-aluna]').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const n = Math.floor(Number(f.elements.limite.value));
+    if (!(n >= 0)) return aviso('Use um número inteiro (0 = não usa o banco).');
+    const botao = f.querySelector('button');
+    botao.disabled = true;
+    try {
+      await atualizarPor('Convites', 'email', f.dataset.limiteAluna, { limite_questoes: String(n) });
+      aviso(n ? `Limite salvo: ${n} questões por mês.` : 'Banco de questões desligado para esta aluna.');
+    } catch (falha) {
+      botao.disabled = false;
+      aviso(falha.message);
+    }
+  }));
   cartao.querySelector('[data-banco-chave]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const botao = e.target.querySelector('button');

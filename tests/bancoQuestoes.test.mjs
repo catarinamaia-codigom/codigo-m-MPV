@@ -148,3 +148,13 @@ test('freio de consultas: não passa de 30 por minuto (com folga)', () => {
   assert.equal(R.podeConsultar(janela, agora, 4).ok, false, 'os temas pesam 4');
   assert.equal(R.podeConsultar(janela, agora + 61_000, 4).ok, true, 'um minuto depois libera');
 });
+
+test('uso da aluna: limite dela, e a cota geral da Catarina quando acaba antes', () => {
+  const u = R.usoDe({ aluna: { limite: 20, usadas: 5, restam: 15 }, saldoGeral: 80 });
+  assert.deepEqual([u.aluna, u.cota, u.respondidas, u.saldo, u.situacao], [true, 20, 5, 15, 'ok']);
+  assert.equal(R.usoDe({ aluna: { limite: 20, usadas: 18 }, saldoGeral: 80 }).situacao, 'pouco');
+  assert.equal(R.usoDe({ aluna: { limite: 20, usadas: 20 }, saldoGeral: 80 }).situacao, 'acabou');
+  const geral = R.usoDe({ aluna: { limite: 20, usadas: 3 }, saldoGeral: 0 });
+  assert.deepEqual([geral.saldo, geral.situacao, geral.geralAcabou], [0, 'acabou', true]);
+  assert.equal(R.usoDe({ consumo: { cotas: { cota_mensal_questoes: 100 }, consumo: { respostas_no_mes: 1, saldo_questoes_mes: 99 } } }).saldo, 99);
+});

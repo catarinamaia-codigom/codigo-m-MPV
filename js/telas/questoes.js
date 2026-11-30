@@ -11,7 +11,7 @@ import { estatisticaQuestoes, avaliarQuestao, dominioAssunto, assuntosDaCadeira,
 import { novaQuestao } from './formularios.js';
 import { verImagem } from './cadeiras.js';
 import { bancoVisivel, painelUso } from './bancoQuestoes.js';
-import { usoDaCota } from '../regras/bancoQuestoes.js';
+import { usoDe } from '../regras/bancoQuestoes.js';
 
 const estado = { cadeira: '', periodo: 'tudo' };
 const lote = { cadeira: '', assunto: '', fonte: '', confianca: '3', contagem: 0 };
@@ -74,8 +74,8 @@ export function render(el, m) {
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Acertou · errou · chutou</p><h1>Questões</h1></div>
       <div class="acoes-topo">
-        ${bancoVisivel() ? `<button class="btn btn-principal" data-banco title="Questões de provas (R1, R3, ENARE/ENAMED, Revalida) para resolver aqui">${icone('livro', 'ic-mini')} Banco de questões</button>` : ''}
-        <button class="btn ${bancoVisivel() ? '' : 'btn-principal'}" data-nova>${icone('questoes', 'ic-mini')} + Questão</button>
+        ${bancoVisivel(m) ? `<button class="btn btn-principal" data-banco title="Questões de provas (R1, R3, ENARE/ENAMED, Revalida) para resolver aqui">${icone('livro', 'ic-mini')} Banco de questões</button>` : ''}
+        <button class="btn ${bancoVisivel(m) ? '' : 'btn-principal'}" data-nova>${icone('questoes', 'ic-mini')} + Questão</button>
       </div>
     </header>
     ${painelLote(m)}
@@ -89,7 +89,7 @@ export function render(el, m) {
       ${kpi({ rotulo: 'Chutes', valor: est.chutes })}
       ${kpi({ rotulo: 'Pedem aprofundamento', valor: est.aprofundar, tom: est.aprofundar ? 'alerta' : '' })}
     </div>
-    ${bancoVisivel() && !emSimulacao() ? `<section class="cartao" data-uso-banco><header class="cartao-topo"><h2>${icone('livro')}<span>Banco de questões · uso do mês</span></h2>
+    ${bancoVisivel(m) && !emSimulacao() ? `<section class="cartao" data-uso-banco><header class="cartao-topo"><h2>${icone('livro')}<span>Banco de questões · uso do mês</span></h2>
       <button class="btn-mini" data-uso-atualizar title="Busca o número atual na Mediciner (não gasta questão)">atualizar</button></header>
       <div class="cartao-corpo" data-uso-corpo><p class="carregando">Conferindo na Mediciner…</p></div></section>` : ''}
     <div class="grade-2">
@@ -160,7 +160,7 @@ async function mostrarUso(el, localMes, fresco = false) {
   try {
     const r = await api.estado({ fresco });
     corpo.innerHTML = r.ligado
-      ? painelUso(usoDaCota(r.consumo), { localMes })
+      ? painelUso(usoDe(r), { localMes })
       : '<p class="meta">Falta guardar a chave da Mediciner em Configurações › Banco de questões.</p>';
   } catch (e) {
     corpo.innerHTML = `<p class="meta">${esc(e.message)}</p>`;

@@ -22,10 +22,13 @@
  *   - os arquivos que ela envia ficam no Drive da Catarina (a dona);
  *   - as ideias dela vão para Pendências › Ideias da Catarina, com a sigla.
  *
- * Banco de questões (Mediciner), SÓ para a Catarina: a chave da API fica
- *   guardada aqui, nas Propriedades do script (nunca no site, que é público).
- *   Listar e ver questões não gasta a cota; responder gasta 1 (é o que traz
- *   o gabarito). A Mediciner é um serviço contratado pela Catarina.
+ * Banco de questões (Mediciner), contratado pela Catarina: a chave da API
+ *   fica guardada aqui, nas Propriedades do script (nunca no site, que é
+ *   público). Listar e ver questões não gasta a cota; responder gasta 1 (é o
+ *   que traz o gabarito). A aluna também usa, com LIMITE DE RESPOSTAS POR MÊS
+ *   (coluna limite_questoes da aba Convites; vazio = 20), contado AQUI — o site
+ *   não consegue passar do limite. Na Mediciner cada uma é um aluno diferente,
+ *   com um código aleatório (sem nome nem e-mail).
  *
  * Gratuito do lado do Google: usa só Drive, Planilhas, UrlFetch e Cache.
  */
@@ -44,8 +47,8 @@ var LIMITE_MB = 35;
 var COLUNAS_DELA = {
   Estudos: ['id', 'data', 'inicio', 'fim', 'cadeira_id', 'assunto', 'atividade', 'feito', 'tipo', 'obs', 'avaliacao_id'],
   Pendencias: ['id', 'descricao', 'cadeira_id', 'prazo', 'status', 'prioridade'],
-  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra'],
-  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem'],
+  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra', 'questao_id'],
+  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
@@ -53,8 +56,10 @@ var COLUNAS_DELA = {
   Ajustes: ['aba', 'id', 'campos', 'atualizado'],
   Compartilhados: ['drive_id', 'em', 'status'],
 };
+// Abas dela lidas só quando precisa (não entram na leitura de toda entrada)
+var SOB_DEMANDA_DELA = { BancoErros: ['id', 'questao_id', 'banco_id', 'criado', 'dados'] };
 // Abas em que a aluna grava linhas novas (na planilha dela)
-var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes'];
+var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes', 'BancoErros'];
 // Abas da Catarina que a aluna lê (sem as pessoais: Estudos, Dúvidas, Notas…)
 var COMPARTILHADAS = ['Config', 'Modulos', 'Cadeiras', 'Aulas', 'Avaliacoes', 'Feriados', 'Materiais', 'Cartoes', 'Assuntos'];
 // Campos pessoais de linhas compartilhadas: cada uma tem o seu (vão para Ajustes)
@@ -92,6 +97,7 @@ function doPost(e) {
     if (acao === 'atualizar') return json_(comTrava_(function () { return atualizar_(pessoa, dados.aba, dados.mudancas || []); }));
     if (acao === 'imagem') return json_(imagem_(pessoa, String(dados.id || '')));
     if (acao === 'aceitar') return json_(aceitar_(pessoa));
+    if (acao === 'lerAbas') return json_(lerAbasDela_(pessoa, dados.abas || []));
     throw new Error('Ação desconhecida: ' + acao);
   } catch (erro) {
     var msg = String((erro && erro.message) || erro);
@@ -130,6 +136,8 @@ function convidada_(email, papeis) {
         planilhaId: String(l.planilha_id || '').trim(),
         aceite: String(l.aceite_em || '').trim(),
         status: String(l.status || '').trim(),
+        limiteQuestoes: limiteQuestoes_(l.limite_questoes),
+        bancoAluno: String(l.banco_aluno || '').trim(),
       };
     }
   }
@@ -209,6 +217,29 @@ function garantirAbas_(ss) {
 
 // ── Ler ──────────────────────────────────────────────────────────────
 
+/** Aba da planilha da aluna (cria com o cabeçalho se for uma aba sob demanda que ainda não existe). */
+function abaDela_(ss, nome) {
+  var aba = ss.getSheetByName(nome);
+  if (aba) return aba;
+  var cols = COLUNAS_DELA[nome] || SOB_DEMANDA_DELA[nome];
+  if (!cols) return null;
+  aba = ss.insertSheet(nome);
+  aba.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+  aba.setFrozenRows(1);
+  return aba;
+}
+
+/** Abas dela lidas só quando precisa (ex.: BancoErros, para rever uma questão). */
+function lerAbasDela_(pessoa, nomes) {
+  var dela = planilhaDela_(pessoa);
+  var abas = {};
+  nomes.forEach(function (n) {
+    if (!SOB_DEMANDA_DELA[n]) throw new Error('Aba não disponível: ' + n);
+    abas[n] = lerAba_(dela.getSheetByName(n));
+  });
+  return { ok: true, abas: abas };
+}
+
 function ler_(pessoa) {
   var inicio = Date.now();
   var v = visaoDe_(pessoa);
@@ -217,7 +248,7 @@ function ler_(pessoa) {
   return {
     ok: true,
     abas: abas,
-    quem: { papel: 'aluna', sigla: pessoa.sigla, nome: pessoa.nome, email: pessoa.email, aceite: pessoa.aceite },
+    quem: { papel: 'aluna', sigla: pessoa.sigla, nome: pessoa.nome, email: pessoa.email, aceite: pessoa.aceite, limiteQuestoes: pessoa.limiteQuestoes },
   };
 }
 
@@ -352,7 +383,7 @@ function adicionar_(pessoa, aba, linhas) {
     var d = decidirAdicao_(aba, linha, pessoa);
     if (d.destino === 'dela') {
       dela = dela || planilhaDela_(pessoa);
-      acrescentar_(dela.getSheetByName(d.aba), [d.linha]);
+      acrescentar_(abaDela_(dela, d.aba), [d.linha]);
     } else {
       acrescentar_(SpreadsheetApp.openById(PLANILHA_ID).getSheetByName(d.aba), [d.linha]);
     }
@@ -635,7 +666,9 @@ var MEDICINER_URL = 'https://api-questoes.mediciner.com.br/v1';
 // Código da Catarina na Mediciner: a API pede um identificador, nunca e-mail ou nome
 var MEDICINER_ALUNO = 'codigo-m-catarina';
 var PROP_CHAVE = 'MEDICINER_CHAVE';
-var PROP_ALUNO_OK = 'MEDICINER_ALUNO_OK';
+var PROP_ALUNO_OK = 'MEDICINER_ALUNO_OK_'; // + código: já registrado na Mediciner
+// Respostas por mês de cada aluna convidada quando a coluna limite_questoes está vazia
+var LIMITE_ALUNA_PADRAO = 20;
 // Filtros aceitos em /questoes (o resto é ignorado)
 var FILTROS_QUESTOES = ['especialidade_id', 'tema_id', 'foco_id', 'subfoco_id', 'dominio', 'ano', 'instituicao_id', 'prova_id', 'apenas_comentadas', 'anuladas', 'limite', 'pagina', 'cursor'];
 
@@ -653,34 +686,122 @@ function ehDona_(email) {
 /**
  * Pedido do site ao banco de questões. dados.op:
  *   estado | chave | taxonomia | questoes | questao | responder
+ * A Catarina usa sem limite (só a cota da Mediciner). A aluna convidada usa
+ * com o limite de respostas por mês dela, contado aqui.
  */
 function mediciner_(email, dados) {
-  if (!ehDona_(email)) throw new Error('O banco de questões é só da conta da Catarina.');
   var op = String(dados.op || '');
   var props = PropertiesService.getScriptProperties();
+  if (!ehDona_(email)) {
+    var pessoa;
+    try {
+      pessoa = aluna_(email);
+    } catch (e) {
+      throw new Error('O banco de questões é só da Catarina e das alunas convidadas.');
+    }
+    return medicinerAluna_(pessoa, op, dados, props);
+  }
   if (op === 'chave') return guardarChaveMediciner_(props, dados.chave);
   var chave = props.getProperty(PROP_CHAVE);
   if (op === 'estado') {
-    if (!chave) return { ok: true, ligado: false };
-    return { ok: true, ligado: true, consumo: chamarMediciner_(chave, 'GET', '/consumo/resumo').data };
+    if (!chave) return { ok: true, ligado: false, alunas: usoDasAlunas_(props) };
+    return { ok: true, ligado: true, consumo: chamarMediciner_(chave, 'GET', '/consumo/resumo').data, alunas: usoDasAlunas_(props) };
   }
   if (!chave) throw new Error('Falta guardar a chave da Mediciner (Configurações › Banco de questões).');
+  return operarMediciner_(chave, props, MEDICINER_ALUNO, op, dados);
+}
+
+/** Aluna: mesmas consultas, mas responder respeita o limite do mês dela. */
+function medicinerAluna_(pessoa, op, dados, props) {
+  if (op === 'chave') throw new Error(SO_A_DONA);
+  var chave = props.getProperty(PROP_CHAVE);
+  if (!chave) throw new Error('A Catarina ainda não ligou o banco de questões.');
+  var limite = pessoa.limiteQuestoes;
+  if (op === 'estado') {
+    var usadas = pessoa.bancoAluno ? usoNoMes_(props, pessoa.bancoAluno) : 0;
+    var geral = chamarMediciner_(chave, 'GET', '/consumo/resumo').data || {};
+    return { ok: true, ligado: true, aluna: { limite: limite, usadas: usadas, restam: Math.max(0, limite - usadas) }, saldoGeral: (geral.consumo || {}).saldo_questoes_mes };
+  }
+  if (limite <= 0) throw new Error('A Catarina não liberou o banco de questões para você.');
+  var alunoId = idDaAluna_(pessoa);
+  if (op !== 'responder') return operarMediciner_(chave, props, alunoId, op, dados);
+  // Responder: confere e soma dentro da trava (duas abas ao mesmo tempo não passam do limite)
+  return comTrava_(function () {
+    var usadas = usoNoMes_(props, alunoId);
+    if (usadas >= limite) {
+      throw new Error('Você já respondeu as ' + limite + ' questões deste mês (o limite combinado com a Catarina). Ver e listar questões continuam liberados.');
+    }
+    var r = operarMediciner_(chave, props, alunoId, op, dados);
+    somarUso_(props, alunoId);
+    r.aluna = { limite: limite, usadas: usadas + 1, restam: Math.max(0, limite - usadas - 1) };
+    return r;
+  });
+}
+
+/** As consultas em si (iguais para a Catarina e para a aluna, cada uma com o seu código). */
+function operarMediciner_(chave, props, alunoId, op, dados) {
   if (op === 'taxonomia') return { ok: true, taxonomia: taxonomiaMediciner_(chave) };
-  garantirAlunoMediciner_(chave, props);
+  garantirAlunoMediciner_(chave, props, alunoId);
   if (op === 'questoes') {
-    var r = chamarMediciner_(chave, 'GET', '/questoes' + consultaMediciner_(dados.filtros || {}), { aluno: true });
+    var r = chamarMediciner_(chave, 'GET', '/questoes' + consultaMediciner_(dados.filtros || {}), { aluno: alunoId });
     return { ok: true, questoes: r.data || [], meta: r.meta || {} };
   }
-  if (op === 'questao') return { ok: true, questao: chamarMediciner_(chave, 'GET', '/questoes/' + idMediciner_(dados.id), { aluno: true }).data };
+  if (op === 'questao') return { ok: true, questao: chamarMediciner_(chave, 'GET', '/questoes/' + idMediciner_(dados.id), { aluno: alunoId }).data };
   if (op === 'responder') {
     var corpo = { alternativa_id: Number(dados.alternativa_id) };
     if (!(corpo.alternativa_id > 0)) throw new Error('Escolha uma alternativa.');
     var tempo = Math.round(Number(dados.tempo_resposta_ms) || 0);
     if (tempo > 0) corpo.tempo_resposta_ms = tempo;
-    var res = chamarMediciner_(chave, 'POST', '/questoes/' + idMediciner_(dados.id) + '/respostas', { aluno: true, corpo: corpo });
+    var res = chamarMediciner_(chave, 'POST', '/questoes/' + idMediciner_(dados.id) + '/respostas', { aluno: alunoId, corpo: corpo });
     return { ok: true, resolucao: res.data };
   }
   throw new Error('Pedido desconhecido ao banco de questões: ' + op);
+}
+
+/** Limite de respostas por mês da aluna (vazio ou inválido = padrão). */
+function limiteQuestoes_(valor) {
+  var t = String(valor === undefined || valor === null ? '' : valor).trim();
+  if (t === '') return LIMITE_ALUNA_PADRAO;
+  var n = Math.floor(Number(t.replace(',', '.')));
+  return isFinite(n) && n >= 0 ? n : LIMITE_ALUNA_PADRAO;
+}
+
+/** Código da aluna na Mediciner: aleatório, criado uma vez e guardado na aba Convites. */
+function idDaAluna_(pessoa) {
+  if (pessoa.bancoAluno) return pessoa.bancoAluno;
+  return comTrava_(function () {
+    var atual = convidada_(pessoa.email, ['aluna']).bancoAluno; // outra aba pode ter criado agora
+    if (atual) return (pessoa.bancoAluno = atual);
+    var id = 'codigo-m-a-' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+    gravarNoConvite_(pessoa, 'banco_aluno', id);
+    return (pessoa.bancoAluno = id);
+  });
+}
+
+function mesAtual_() {
+  return Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM');
+}
+function chaveUso_(alunoId) {
+  return 'MEDICINER_USO_' + alunoId + '_' + mesAtual_();
+}
+/** Respostas da aluna neste mês (contadas aqui, a cada resposta aceita pela Mediciner). */
+function usoNoMes_(props, alunoId) {
+  return Number(props.getProperty(chaveUso_(alunoId))) || 0;
+}
+function somarUso_(props, alunoId) {
+  props.setProperty(chaveUso_(alunoId), String(usoNoMes_(props, alunoId) + 1));
+}
+
+/** Para a Catarina: limite e uso do mês de cada aluna convidada. */
+function usoDasAlunas_(props) {
+  var aba = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Convites');
+  if (!aba) return [];
+  return lerAba_(aba)
+    .filter(function (l) { return String(l.papel).toLowerCase().trim() === 'aluna' && !/revogad|removid|cancelad/i.test(l.status); })
+    .map(function (l) {
+      var id = String(l.banco_aluno || '').trim();
+      return { email: String(l.email).toLowerCase().trim(), nome: String(l.nome || l.email), sigla: String(l.sigla || '').toUpperCase(), limite: limiteQuestoes_(l.limite_questoes), usadas: id ? usoNoMes_(props, id) : 0 };
+    });
 }
 
 /** Confere a chave na Mediciner antes de guardar (chave errada não fica guardada). */
@@ -689,15 +810,14 @@ function guardarChaveMediciner_(props, chave) {
   if (!/^mk_(live|test)_[A-Za-z0-9]{16,}$/.test(chave)) throw new Error('A chave da Mediciner começa com mk_live_ seguida de letras e números.');
   var consumo = chamarMediciner_(chave, 'GET', '/consumo/resumo').data;
   props.setProperty(PROP_CHAVE, chave);
-  props.deleteProperty(PROP_ALUNO_OK);
   return { ok: true, ligado: true, consumo: consumo };
 }
 
-/** Registra a Catarina na Mediciner uma vez (a API aceita repetir sem custo). */
-function garantirAlunoMediciner_(chave, props) {
-  if (props.getProperty(PROP_ALUNO_OK) === MEDICINER_ALUNO) return;
-  chamarMediciner_(chave, 'POST', '/alunos', { corpo: { id_aluno: MEDICINER_ALUNO } });
-  props.setProperty(PROP_ALUNO_OK, MEDICINER_ALUNO);
+/** Registra a aluna (Catarina ou convidada) na Mediciner uma vez (a API aceita repetir sem custo). */
+function garantirAlunoMediciner_(chave, props, alunoId) {
+  if (props.getProperty(PROP_ALUNO_OK + alunoId)) return;
+  chamarMediciner_(chave, 'POST', '/alunos', { corpo: { id_aluno: alunoId } });
+  props.setProperty(PROP_ALUNO_OK + alunoId, '1');
 }
 
 /**
@@ -744,7 +864,7 @@ function idMediciner_(id) {
 function chamarMediciner_(chave, metodo, caminho, opcoes) {
   opcoes = opcoes || {};
   var cab = { Authorization: 'Bearer ' + chave };
-  if (opcoes.aluno) cab['X-Aluno-Id'] = MEDICINER_ALUNO;
+  if (opcoes.aluno) cab['X-Aluno-Id'] = opcoes.aluno === true ? MEDICINER_ALUNO : String(opcoes.aluno);
   var pedido = { method: metodo.toLowerCase(), headers: cab, muteHttpExceptions: true };
   if (opcoes.corpo) {
     pedido.contentType = 'application/json';

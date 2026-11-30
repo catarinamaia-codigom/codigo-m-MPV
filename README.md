@@ -88,7 +88,10 @@ análise (resumo, pontos-chave, pegadinhas, dica). **Toda questão respondida en
 **Errou**: vira dúvida no caderno de dúvidas com **Rever questão** (a cópia fica na aba `BancoErros`), com
 **Estudar com a IA**, **Virar cartão** e **Mais questões deste tema**. A chave da API fica só no script do Google
 (Propriedades do script), nunca no site; o script só atende a conta dona da planilha e se identifica na Mediciner
-como `codigo-m-catarina` (sem e-mail). Regras e testes: `js/regras/bancoQuestoes.js`, `tests/bancoQuestoes.test.mjs`,
+como `codigo-m-catarina` (sem e-mail). **Alunas convidadas** (ex.: Carol) também usam, com **limite de respostas
+por mês** (padrão 20, muda em Configurações › Banco de questões; 0 desliga): o script conta e recusa acima do limite,
+cada aluna é um aluno diferente na Mediciner (código aleatório) e as respostas dela também saem da cota da Catarina.
+Contador de uso do mês (`GET /consumo/resumo`) no topo do banco, em Questões e em Configurações. Regras e testes: `js/regras/bancoQuestoes.js`, `tests/bancoQuestoes.test.mjs`,
 `tests/mediciner.test.mjs`.
 
 **Importar do Anki (26/11):** Método Catarina › **Importar do Anki** aceita o baralho **.apkg** (e o backup

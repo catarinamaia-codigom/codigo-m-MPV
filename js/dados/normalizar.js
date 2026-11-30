@@ -6,6 +6,9 @@ import { normalizarData, normalizarHora } from '../util/datas.js';
 import { lista } from '../util/texto.js';
 import { GOOGLE } from '../config.js';
 
+/** Respostas por mês no banco de questões para cada aluna, se a Catarina não mudar (o mesmo do script). */
+export const LIMITE_ALUNA_PADRAO = 20;
+
 const txt = (v) => String(v ?? '').trim();
 const bool = (v) => ['true', 'sim', 'verdadeiro', '1', 'x', 'feito'].includes(txt(v).toLowerCase());
 const num = (v, padrao = 0) => {
@@ -340,6 +343,8 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .map((c) => ({
       email: txt(c.email).toLowerCase(), nome: txt(c.nome), sigla: txt(c.sigla).toUpperCase(), convidadoEm: normalizarData(c.convidado_em),
       papel: txt(c.papel).toLowerCase() || 'leitura', status: txt(c.status), obs: txt(c.obs), planilhaId: txt(c.planilha_id), aceiteEm: normalizarData(c.aceite_em),
+      // Banco de questões: respostas por mês (vazio = 20, o padrão do script)
+      limiteQuestoes: txt(c.limite_questoes) === '' ? LIMITE_ALUNA_PADRAO : Math.max(0, Math.floor(num(c.limite_questoes, LIMITE_ALUNA_PADRAO))),
     }))
     .filter((c) => c.email);
 

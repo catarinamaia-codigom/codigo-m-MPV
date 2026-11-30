@@ -25,7 +25,8 @@ export const COLUNAS = {
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
   // planilha_id e aceite_em: só para alunas (preenchidos pelo portal)
-  Convites: ['email', 'convidado_em', 'papel', 'status', 'obs', 'nome', 'sigla', 'planilha_id', 'aceite_em'],
+  // limite_questoes: respostas por mês no banco de questões (vazio = 20); banco_aluno: código dela na Mediciner (o script cria)
+  Convites: ['email', 'convidado_em', 'papel', 'status', 'obs', 'nome', 'sigla', 'planilha_id', 'aceite_em', 'limite_questoes', 'banco_aluno'],
   // Assuntos criados à mão e ligação com uma 2ª cadeira (atalho)
   Assuntos: ['id', 'cadeira_id', 'assunto', 'cadeira_secundaria', 'criado', 'obs'],
   // Cópia das questões do banco que ela errou (só depois de resolvidas), para rever sem gastar cota

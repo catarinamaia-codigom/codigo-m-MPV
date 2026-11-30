@@ -153,7 +153,11 @@ com a Mediciner: `dados` guarda em JSON o enunciado, as alternativas com gabarit
 **Rever questão** sem gastar a cota. O site não lê esta aba ao abrir (para não pesar), só quando você revê uma questão.
 
 ### Convites
-`email | convidado_em | papel | status | obs | nome | sigla | planilha_id | aceite_em`
+`email | convidado_em | papel | status | obs | nome | sigla | planilha_id | aceite_em | limite_questoes | banco_aluno`
+
+`limite_questoes` (só alunas): quantas questões do **banco de questões** ela pode responder por mês (vazio = 20; 0 = não usa).
+Muda em Configurações › Banco de questões. O script confere e conta (não dá para passar pelo site). `banco_aluno`: código
+aleatório dela na Mediciner, criado pelo script na primeira vez (sem nome nem e-mail).
 
 `papel`: `leitura` (vê e baixa a planilha e a pasta 20-Medicina), `colaboradora` (idem + envia materiais pela caixa de envio) ou
 `aluna` (MVP: **não** recebe a planilha nem a pasta; usa o Código M pelo portal, com os dados dela). `planilha_id` e `aceite_em`

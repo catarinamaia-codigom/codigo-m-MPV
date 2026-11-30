@@ -18,8 +18,9 @@ import { assuntosDaCadeira } from '../regras/dominio.js';
 import * as api from '../dados/mediciner.js';
 import {
   ORIGENS, CERTEZAS, letra, origemQuestao, achatarTaxonomia, sugerirTemas, procurarTemas, palavrasChave, textosDoAssunto,
-  assuntoTemTema, juntarRepetidas, linhaQuestao, linhaDuvidaDoErro, copiaParaRever, lerCopia, promptTutorQuestao, resultadoDe, usoDaCota,
+  assuntoTemTema, juntarRepetidas, linhaQuestao, linhaDuvidaDoErro, copiaParaRever, lerCopia, promptTutorQuestao, resultadoDe, usoDe,
 } from '../regras/bancoQuestoes.js';
+import { papelAtual } from '../dados/arquivos.js';
 
 let s = null; // estado da janela aberta
 const copias = new Map(); // id da linha em Questões -> cópia (rever sem reler a planilha)
@@ -27,8 +28,17 @@ const copias = new Map(); // id da linha em Questões -> cópia (rever sem reler
 const texto = (t) => esc(String(t ?? '')).replace(/\n/g, '<br>');
 const corpo = () => document.querySelector('.modal .bq');
 
-/** Pode usar? Só a dona, fora do portal das alunas. */
-export const bancoVisivel = () => !viaPortal();
+/**
+ * Pode usar? A Catarina (dona), ou a aluna convidada que tem limite de
+ * questões no mês maior que zero (a Catarina muda em Configurações).
+ */
+export const bancoVisivel = (m) => (viaPortal() ? Number(m?.quem?.limiteQuestoes) > 0 : papelAtual(m).papel === 'dona');
+
+/** Por que não dá para responder (cota acabou), para cada caso. */
+const textoAcabou = (u) =>
+  !u.aluna ? 'A cota de questões deste mês acabou: dá para ver e listar, mas responder só no mês que vem.'
+    : u.geralAcabou ? 'As questões deste mês da conta da Catarina acabaram: responder só no mês que vem. Ver e listar continuam liberados.'
+      : `Você chegou ao limite de ${u.cota} questões deste mês (combinado com a Catarina). Ver e listar continuam liberados.`;
 
 /**
  * Contador de uso do mês (vem da Mediciner: GET /consumo/resumo).
@@ -36,11 +46,14 @@ export const bancoVisivel = () => !viaPortal();
  */
 export function painelUso(u, { localMes } = {}) {
   if (!u) return '';
+  const registrou = localMes !== undefined ? ` O Código M registrou <b>${localMes}</b> neste mês.` : '';
   return `<div class="bq-uso bq-uso-${u.situacao}">
-    <div class="bq-uso-linha"><b>Questões respondidas no mês</b><span><b>${u.respondidas}</b> de ${u.cota} · restam <b>${u.saldo}</b></span></div>
+    <div class="bq-uso-linha"><b>${u.aluna ? 'Suas questões neste mês' : 'Questões respondidas no mês'}</b><span><b>${u.respondidas}</b> de ${u.cota} · restam <b>${u.saldo}</b></span></div>
     <div class="bq-uso-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${u.cota}" aria-valuenow="${u.respondidas}" aria-label="Questões respondidas no mês"><span style="width:${Math.round(u.fracao * 100)}%"></span></div>
-    <p class="meta">Só <b>responder</b> gasta questão. Ver, listar e abrir questões contam só como consulta (${u.consultasHoje} hoje · ${u.consultasMes} no mês · limite de ${u.porMinuto} por minuto, sem limite no mês).${localMes !== undefined ? ` O Código M registrou <b>${localMes}</b> neste mês.` : ''}</p>
-    ${u.situacao === 'pouco' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} Restam poucas questões neste mês.</p>` : u.situacao === 'acabou' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} A cota do mês acabou: dá para ver e listar, mas responder só no mês que vem.</p>` : ''}
+    <p class="meta">${u.aluna
+      ? `Limite combinado com a Catarina. Só <b>responder</b> conta; ver, listar e abrir questões não contam.${registrou}`
+      : `Só <b>responder</b> gasta questão. Ver, listar e abrir questões contam só como consulta (${u.consultasHoje} hoje · ${u.consultasMes} no mês · limite de ${u.porMinuto} por minuto, sem limite no mês).${registrou}`}</p>
+    ${u.situacao === 'pouco' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} Restam poucas questões neste mês.</p>` : u.situacao === 'acabou' ? `<p class="bq-uso-alerta">${icone('alerta', 'ic-mini')} ${esc(textoAcabou(u))}</p>` : ''}
   </div>`;
 }
 
@@ -53,8 +66,8 @@ export async function abrirBanco(m, { cadeiraId = '', assunto = '', tema = null 
   if (!api.temScript()) return mensagem('Falta ligar o script do Google (Configurações › Banco de questões).');
   try {
     const [est, taxonomia] = await Promise.all([api.estado(), api.temas().catch((e) => ({ erro: e }))]);
-    if (!est.ligado) return mensagem('O banco de questões ainda não tem a chave da Mediciner. Guarde a chave em Configurações › Banco de questões.', true);
-    guardarSaldo(est.consumo);
+    if (!est.ligado) return mensagem(viaPortal() ? 'A Catarina ainda não ligou o banco de questões.' : 'O banco de questões ainda não tem a chave da Mediciner. Guarde a chave em Configurações › Banco de questões.', !viaPortal());
+    guardarUso(est);
     if (taxonomia.erro) throw taxonomia.erro;
     s.nos = achatarTaxonomia(taxonomia);
     if (s.tema) s.tema = s.nos.find((n) => n.id === s.tema.id) ?? s.tema; // "mais deste tema": com o caminho
@@ -72,14 +85,14 @@ function mensagem(t, comLink = false) {
   if (el) el.innerHTML = `<p class="bq-mensagem">${esc(t)}</p>${comLink ? '<p><a class="btn" href="#/configuracoes" data-fechar>Ir para Configurações</a></p>' : ''}`;
 }
 
-function guardarSaldo(c) {
-  s.uso = usoDaCota(c) ?? s.uso;
+function guardarUso(r) {
+  s.uso = usoDe(r) ?? s.uso;
 }
 
 /** Depois de responder: o contador do mês vem de novo da Mediciner. */
 async function atualizarUso() {
   try {
-    guardarSaldo((await api.estado({ fresco: true })).consumo);
+    guardarUso(await api.estado({ fresco: true }));
     desenhar();
   } catch {
     /* fica o número calculado aqui */
@@ -217,7 +230,7 @@ function telaQuestao() {
         ${cotaTexto()}
         <button class="btn btn-principal" data-bq="responder" ${!s.escolhida || q.anulada || s.enviando || s.uso?.situacao === 'acabou' ? 'disabled' : ''}>${s.enviando ? 'Conferindo…' : 'Responder'}</button>
       </div>
-      ${s.uso?.situacao === 'acabou' ? '<p class="bq-uso-alerta">A cota de questões deste mês acabou: responder só no mês que vem.</p>' : ''}`;
+      ${s.uso?.situacao === 'acabou' ? `<p class="bq-uso-alerta">${esc(textoAcabou(s.uso))}</p>` : ''}`;
   }
   const resultado = resultadoDe(res.esta_correta, s.certeza);
   const titulo = { Acertou: `${icone('checkCirculo', 'ic-mini')} Acertou!`, Errou: `${icone('fechar', 'ic-mini')} Errou`, Chutou: '? Acertou no chute (conta como erro no seu método)' }[resultado];

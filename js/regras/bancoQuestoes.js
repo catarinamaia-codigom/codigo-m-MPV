@@ -345,3 +345,25 @@ export function podeConsultar(janela, agora, peso = 1, porMinuto = 30) {
   const libera = recentes[Math.max(0, recentes.length + peso - (porMinuto - 2) - 1)];
   return { ok: false, recentes, esperarS: Math.max(1, Math.ceil((libera + 60_000 - agora) / 1000)) };
 }
+
+/**
+ * Uso para a aluna convidada: o limite dela no mês (combinado com a Catarina)
+ * e, se for menor, o que sobra na cota geral da Catarina na Mediciner.
+ */
+export function usoDaAluna(a, saldoGeral) {
+  if (!a) return null;
+  const limite = Number(a.limite) || 0;
+  const usadas = Number(a.usadas) || 0;
+  const delas = Math.max(0, limite - usadas);
+  const geral = saldoGeral === undefined || saldoGeral === null || saldoGeral === '' ? Infinity : Math.max(0, Number(saldoGeral) || 0);
+  const saldo = Math.min(delas, geral);
+  return {
+    aluna: true, cota: limite, respondidas: usadas, saldo,
+    fracao: limite ? Math.min(1, usadas / limite) : 1,
+    geralAcabou: geral === 0 && delas > 0,
+    situacao: saldo <= 0 ? 'acabou' : saldo <= Math.max(2, Math.round(limite * 0.15)) ? 'pouco' : 'ok',
+  };
+}
+
+/** Uso a partir da resposta do script (Catarina: cota da Mediciner; aluna: o limite dela). */
+export const usoDe = (r) => (r?.aluna ? usoDaAluna(r.aluna, r.saldoGeral) : usoDaCota(r?.consumo));
