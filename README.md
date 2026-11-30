@@ -79,6 +79,18 @@ Site estático (HTML, CSS e JavaScript puros, sem build), publicado de graça no
   continua enquanto você navega; salva no Drive como material "Gravação de aula".
 - **Modo aula**: painel fixo para várias dúvidas seguidas (dúvida e tentativa lado a lado, Ctrl/⌘+Enter), junto com o vídeo aberto.
 
+**Banco de questões (30/11):** questões de provas de residência da **Mediciner** (serviço contratado pela
+Catarina: R1, R3, ENARE/ENAMED e Revalida) para resolver dentro do Código M. Na página do assunto (ícone de livro
+no card Questões) ou em Questões › **Banco de questões**: o site sugere temas pelas palavras das suas dúvidas daquele
+assunto (a API só filtra por tema), mostra a origem de cada questão (R1/R3/ENAMED/Revalida, banca, ano, caderno) e
+você responde ali mesmo. Responder gasta 1 da cota do mês e traz o gabarito, o comentário de cada alternativa e a
+análise (resumo, pontos-chave, pegadinhas, dica). **Toda questão respondida entra em Questões** (contador do mês).
+**Errou**: vira dúvida no caderno de dúvidas com **Rever questão** (a cópia fica na aba `BancoErros`), com
+**Estudar com a IA**, **Virar cartão** e **Mais questões deste tema**. A chave da API fica só no script do Google
+(Propriedades do script), nunca no site; o script só atende a conta dona da planilha e se identifica na Mediciner
+como `codigo-m-catarina` (sem e-mail). Regras e testes: `js/regras/bancoQuestoes.js`, `tests/bancoQuestoes.test.mjs`,
+`tests/mediciner.test.mjs`.
+
 **Importar do Anki (26/11):** Método Catarina › **Importar do Anki** aceita o baralho **.apkg** (e o backup
 **.colpkg**) dos formatos novo e antigo do Anki. Pergunta simples, básico com inverso, digitar a resposta,
 **omissão de palavras** (um cartão por lacuna, com dica) e **oclusão de imagem** (nativa e do complemento antigo)

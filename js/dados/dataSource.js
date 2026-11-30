@@ -136,6 +136,12 @@ export const precisaDona = () => faltaDona;
 export const acabouDePreencher = () => planilhaPreenchida;
 export const linkPlanilha = () => (GOOGLE.planilhaId ? planilha.url : '');
 
+/** Linhas de uma aba lida só quando precisa (ex.: BancoErros, para rever uma questão). */
+export async function lerSobDemanda(aba) {
+  if (!adaptador.lerAbasLista) return [];
+  return (await adaptador.lerAbasLista([aba]))[aba] ?? [];
+}
+
 /** Nova linha numa aba (ex.: adicionar('Avaliacoes', {...})). */
 export async function adicionar(aba, objeto, { silencioso = false } = {}) {
   await adaptador.adicionarLinha(aba, objeto);

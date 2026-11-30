@@ -150,6 +150,21 @@ export function render(el, m) {
           </ol>
         </details>
       </div></section>` : ''}
+    ${papelAtual(m).papel === 'dona' && !viaPortal() ? `<section class="cartao" data-cartao-banco><header class="cartao-topo"><h2>${icone('livro')}<span>Banco de questões (Mediciner)</span></h2>
+      <span class="tag" data-banco-estado>${emSimulacao() ? 'entre com Google' : 'conferindo…'}</span></header>
+      <div class="cartao-corpo">
+        <p class="meta">Questões de provas de residência (R1, R3, ENARE/ENAMED e Revalida) para resolver no Código M, sugeridas pelos temas das suas dúvidas. <b>Ver e listar não gastam</b> a cota; <b>responder gasta 1</b>. A chave fica guardada só no seu script do Google, nunca no site (que é público). Serviço contratado com a Mediciner.</p>
+        <p class="meta" data-banco-consumo></p>
+        <form class="convite" data-banco-chave><input name="chave" type="password" autocomplete="off" required class="filtro-texto" placeholder="mk_live_…" aria-label="Chave da API da Mediciner"><button class="btn btn-principal" type="submit">Guardar chave</button></form>
+        <details class="passos"><summary>Antes de guardar a chave: atualize o script (uma vez)</summary>
+          <ol>
+            <li>Abra o projeto do script em <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a> (o mesmo da caixa de envio).</li>
+            <li>Apague o código antigo, clique em <button class="link-botao" data-copiar-script>copiar o código</button> e cole. Salve.</li>
+            <li><b>Implantar › Gerenciar implantações</b> › lápis › Versão: <b>Nova versão</b> › Implantar. O endereço continua o mesmo. Se pedir, autorize de novo (o script passa a falar com a Mediciner).</li>
+            <li>Volte aqui, cole a chave acima e toque em <b>Guardar chave</b>. O script confere a chave na Mediciner antes de guardar.</li>
+          </ol>
+        </details>
+      </div></section>` : ''}
     <section class="cartao"><header class="cartao-topo"><h2>${icone('ia')}<span>Atalhos de IA (aba Config)</span></h2></header>
       <div class="cartao-corpo"><ul class="lista-simples empilhada">${m.config.atalhosIA.map((a) => `<li><b>${esc(a.nome)}</b><span class="meta">${esc(a.prompt.slice(0, 160))}${a.prompt.length > 160 ? '…' : ''}</span></li>`).join('')}</ul></div></section>`;
 
@@ -228,6 +243,7 @@ export function render(el, m) {
       aviso(falha.message);
     }
   });
+  ligarBanco(el);
   el.querySelectorAll('[data-copiar-script]').forEach((b) => b.addEventListener('click', async () => {
     const codigo = await (await fetch('ferramentas/caixa-de-envio.gs', { cache: 'no-cache' })).text();
     await navigator.clipboard.writeText(codigo);
@@ -271,5 +287,43 @@ export function render(el, m) {
         aviso(falha.message);
       }
     });
+  });
+}
+
+/** Cartão do banco de questões: situação da chave e consumo do mês (vem do script). */
+async function ligarBanco(el) {
+  const cartao = el.querySelector('[data-cartao-banco]');
+  if (!cartao || emSimulacao()) return;
+  const tag = cartao.querySelector('[data-banco-estado]');
+  const consumo = cartao.querySelector('[data-banco-consumo]');
+  const mostrar = (r) => {
+    tag.textContent = r.ligado ? 'ligado' : 'falta a chave';
+    tag.className = `tag ${r.ligado ? 'tag-ok' : 'tag-alerta'}`;
+    const c = r.consumo;
+    consumo.innerHTML = c ? `Este mês: <b>${c.consumo?.respostas_no_mes ?? 0}</b> respondidas · restam <b>${c.consumo?.saldo_questoes_mes ?? '?'}</b> de ${c.cotas?.cota_mensal_questoes ?? '?'} (a Mediciner zera a contagem todo mês).` : '';
+  };
+  const mediciner = await import('../dados/mediciner.js');
+  if (!mediciner.temScript()) {
+    tag.textContent = 'falta o script';
+    tag.className = 'tag tag-alerta';
+  } else {
+    mediciner.estado().then(mostrar).catch((e) => {
+      tag.textContent = 'atualize o script';
+      tag.className = 'tag tag-alerta';
+      consumo.textContent = e.message;
+    });
+  }
+  cartao.querySelector('[data-banco-chave]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const botao = e.target.querySelector('button');
+    botao.disabled = true;
+    try {
+      mostrar(await mediciner.guardarChave(e.target.elements.chave.value.trim()));
+      e.target.reset();
+      aviso('Chave conferida e guardada no seu script. O banco de questões está ligado.');
+    } catch (falha) {
+      aviso(falha.message);
+    }
+    botao.disabled = false;
   });
 }

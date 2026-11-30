@@ -43,6 +43,7 @@ export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, some
             ${material ? ` · <button class="link-botao tag tag-material" data-ver-material="${esc(material.id)}" title="Abrir o material ligado">${icone('materiais', 'ic-mini')} ${esc(material.titulo)}</button>` : ''}</p>
         </div>
         ${somenteLeitura ? `<span class="tag tag-convidada" title="Dúvida da aluna convidada">${esc(d.de)}</span>` : `<div class="duvida-acoes">
+          ${d.questaoId ? `<button class="btn-mini btn-rever" data-rever-questao="${esc(d.questaoId)}" title="Abre a questão com o que você marcou, o gabarito e os comentários">${icone('livro', 'ic-mini')} Rever questão</button>` : ''}
           <button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>
           <button class="btn-mini" data-tutor="${esc(d.id)}" title="Copia um prompt de tutor e abre o chat">${icone('ia', 'ic-mini')} Tutor</button>
           <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em cartão do Método Catarina">${icone('flashcard', 'ic-mini')} Cartão</button>
@@ -111,6 +112,9 @@ export function ligarDuvidas(el, m) {
     })
   );
   el.querySelectorAll('[data-responder]').forEach((b) => b.addEventListener('click', () => responderDuvida(m, achar(b.dataset.responder))));
+  el.querySelectorAll('[data-rever-questao]').forEach((b) =>
+    b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestao(m, b.dataset.reverQuestao))
+  );
   el.querySelectorAll('[data-colar-resposta]').forEach((b) => {
     const colar = (e) => {
       if (e.target.closest('a')) return; // link dentro da resposta: só abre o link

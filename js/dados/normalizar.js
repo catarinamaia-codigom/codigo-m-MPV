@@ -226,6 +226,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       imagem: txt(d.imagem),
       materialId: txt(d.material_id),
       assuntosExtra: lerAtalhos(d.assuntos_extra),
+      questaoId: txt(d.questao_id), // nasceu de uma questão errada no banco: "Rever questão"
       de: txt(d._de), // sigla da aluna convidada (visão da Catarina)
     }))
     .filter((d) => d.id && d.pergunta)
@@ -247,6 +248,16 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       motivos: lista(q.motivos),
       obs: txt(q.obs),
       imagem: txt(q.imagem),
+      // Banco de questões (Mediciner): de onde veio e o que marcou
+      banco: txt(q.banco),
+      bancoId: txt(q.banco_id),
+      origem: txt(q.origem),
+      banca: txt(q.banca),
+      ano: txt(q.ano),
+      caderno: txt(q.caderno),
+      marcada: txt(q.marcada),
+      gabarito: txt(q.gabarito),
+      tema: txt(q.tema),
     }))
     .filter((q) => q.id && q.resultado)
     .sort((a, b) => b.data.localeCompare(a.data));

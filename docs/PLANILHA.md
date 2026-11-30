@@ -89,14 +89,19 @@ O site cria estas abas sozinho no próximo login, só com o cabeçalho. Se uma a
 antiga não tiver alguma coluna nova, ela é acrescentada **no fim** do cabeçalho.
 
 ### Duvidas
-`id | criada | cadeira_id | assunto | pergunta | motivo | tentativa | resposta | fonte | link | status | sanada_em | imagem | material_id | assuntos_extra`
+`id | criada | cadeira_id | assunto | pergunta | motivo | tentativa | resposta | fonte | link | status | sanada_em | imagem | material_id | assuntos_extra | questao_id`
+
+`questao_id`: a dúvida nasceu de uma questão errada no banco de questões (id da linha em `Questoes`); mostra **Rever questão**.
 
 `material_id`: material ligado à dúvida. `assuntos_extra`: outros assuntos onde a dúvida aparece como atalho (`cadeira_id::assunto; …`). As mais novas aparecem em cima.
 
 `imagem`: ID do arquivo no Drive. `status`: Aberta / Sanada. `tentativa` = o que você respondeu sem consultar; `resposta` = conferida com fonte.
 
 ### Questoes
-`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem`
+`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem | banco | banco_id | origem | banca | ano | caderno | marcada | gabarito | tempo_s | tema`
+
+`banco` … `tema`: só nas questões resolvidas no **banco de questões** (Mediciner): id da questão na Mediciner, origem
+(R1, R3, ENARE/ENAMED, Revalida), banca, ano, caderno, letra marcada, gabarito, segundos até responder e temas.
 
 `imagem`: ID do print da questão no Drive (caderno de erros).
 
@@ -139,6 +144,13 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 
 Assunto sem aula no cronograma (estudo próprio, pesquisa) e/ou ligação com uma 2ª cadeira, onde o assunto aparece como atalho.
 Renomear ou mudar um assunto de cadeira (botão na página do assunto) atualiza todas as abas e, no Drive, a pasta e os nomes dos arquivos.
+
+### BancoErros (lida só quando precisa)
+`id | questao_id | banco_id | criado | dados`
+
+Cópia das questões do banco que você **errou** (ou levou para o caderno), feita só **depois de resolvida**, como combinado
+com a Mediciner: `dados` guarda em JSON o enunciado, as alternativas com gabarito e comentários e a análise. Serve para
+**Rever questão** sem gastar a cota. O site não lê esta aba ao abrir (para não pesar), só quando você revê uma questão.
 
 ### Convites
 `email | convidado_em | papel | status | obs | nome | sigla | planilha_id | aceite_em`

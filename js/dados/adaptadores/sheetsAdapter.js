@@ -16,8 +16,10 @@ export const COLUNAS = {
   Pendencias: ['id', 'descricao', 'cadeira_id', 'prazo', 'status', 'prioridade'],
   Feriados: ['data', 'nome'],
   // Etapa 3 — estudo ativo
-  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra'],
-  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem'],
+  // questao_id: dúvida criada ao errar uma questão do banco (abre "Rever questão")
+  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra', 'questao_id'],
+  // banco…tema: questões resolvidas no banco de questões (Mediciner)
+  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status'],
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
@@ -26,11 +28,16 @@ export const COLUNAS = {
   Convites: ['email', 'convidado_em', 'papel', 'status', 'obs', 'nome', 'sigla', 'planilha_id', 'aceite_em'],
   // Assuntos criados à mão e ligação com uma 2ª cadeira (atalho)
   Assuntos: ['id', 'cadeira_id', 'assunto', 'cadeira_secundaria', 'criado', 'obs'],
+  // Cópia das questões do banco que ela errou (só depois de resolvidas), para rever sem gastar cota
+  BancoErros: ['id', 'questao_id', 'banco_id', 'criado', 'dados'],
 };
 export const ABAS = Object.keys(COLUNAS);
+/** Abas grandes, lidas só quando precisa (não pesam na abertura do site). */
+export const ABAS_SOB_DEMANDA = ['BancoErros'];
+const ABAS_LIDAS = ABAS.filter((a) => !ABAS_SOB_DEMANDA.includes(a));
 
 /** Abas que NÃO recebem os dados de exemplo do JSON (começam vazias na planilha). */
-const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos'];
+const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros'];
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 
@@ -218,12 +225,12 @@ export class SheetsAdapter {
     return abas;
   }
 
-  /** Lê todas as abas. */
+  /** Lê todas as abas (menos as lidas sob demanda, como BancoErros). */
   async lerAbas() {
-    const ranges = ABAS.map((a) => `ranges=${encodeURIComponent(aspas(a))}`).join('&');
+    const ranges = ABAS_LIDAS.map((a) => `ranges=${encodeURIComponent(aspas(a))}`).join('&');
     const { valueRanges } = await this.req(`/values:batchGet?${ranges}`);
     const abas = {};
-    valueRanges.forEach((vr, i) => (abas[ABAS[i]] = linhasParaObjetos(vr.values)));
+    valueRanges.forEach((vr, i) => (abas[ABAS_LIDAS[i]] = linhasParaObjetos(vr.values)));
     return abas;
   }
 

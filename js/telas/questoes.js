@@ -10,6 +10,7 @@ import { nomeCadeira } from '../dados/consultas.js';
 import { estatisticaQuestoes, avaliarQuestao, dominioAssunto, assuntosDaCadeira, mesmoAssunto } from '../regras/dominio.js';
 import { novaQuestao } from './formularios.js';
 import { verImagem } from './cadeiras.js';
+import { bancoVisivel } from './bancoQuestoes.js';
 
 const estado = { cadeira: '', periodo: 'tudo' };
 const lote = { cadeira: '', assunto: '', fonte: '', confianca: '3', contagem: 0 };
@@ -44,6 +45,8 @@ export function render(el, m) {
   const janela = { semana: 7, mes: 30, tudo: 99999 }[estado.periodo];
   const qs = m.questoes.filter((q) => (!estado.cadeira || q.cadeiraId === estado.cadeira) && diasEntre(q.data || m.hoje, m.hoje) <= janela);
   const est = estatisticaQuestoes(qs);
+  const mes = m.hoje.slice(0, 7);
+  const doBancoNoMes = m.questoes.filter((q) => q.banco && q.data.startsWith(mes)).length;
 
   // Por cadeira
   const cadeirasComQ = m.cadeiras.filter((c) => m.questoes.some((q) => q.cadeiraId === c.id));
@@ -69,7 +72,10 @@ export function render(el, m) {
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Acertou · errou · chutou</p><h1>Questões</h1></div>
-      <div class="acoes-topo"><button class="btn btn-principal" data-nova>${icone('questoes', 'ic-mini')} + Questão</button></div>
+      <div class="acoes-topo">
+        ${bancoVisivel() ? `<button class="btn btn-principal" data-banco title="Questões de provas (R1, R3, ENARE/ENAMED, Revalida) para resolver aqui">${icone('livro', 'ic-mini')} Banco de questões</button>` : ''}
+        <button class="btn ${bancoVisivel() ? '' : 'btn-principal'}" data-nova>${icone('questoes', 'ic-mini')} + Questão</button>
+      </div>
     </header>
     ${painelLote(m)}
     <div class="filtros">
@@ -81,6 +87,7 @@ export function render(el, m) {
       ${kpi({ rotulo: 'Acerto efetivo', valor: pct(est.taxa), tom: est.taxa === null ? '' : est.taxa >= 0.7 ? 'ok' : 'alerta', sub: 'chute com confiança baixa conta como erro' })}
       ${kpi({ rotulo: 'Chutes', valor: est.chutes })}
       ${kpi({ rotulo: 'Pedem aprofundamento', valor: est.aprofundar, tom: est.aprofundar ? 'alerta' : '' })}
+      ${bancoVisivel() || doBancoNoMes ? kpi({ rotulo: 'Banco de questões · este mês', valor: doBancoNoMes, sub: 'resolvidas aqui no Código M' }) : ''}
     </div>
     <div class="grade-2">
       <section class="cartao"><header class="cartao-topo"><h2>${icone('cadeiras')}<span>Por cadeira</span></h2></header>
@@ -96,12 +103,14 @@ export function render(el, m) {
       </tbody></table>` : vazio('Registre questões para ver o desempenho por assunto.')}</div></section>
     <section class="cartao"><header class="cartao-topo"><h2>${icone('relogio')}<span>Últimas registradas</span></h2></header>
       <div class="cartao-corpo">${qs.length ? `<table class="tabela"><thead><tr><th>Data</th><th>Resultado</th><th>Conf.</th><th>Cadeira · assunto</th><th>Motivos</th><th>Fonte</th></tr></thead><tbody>
-        ${qs.slice(0, 40).map((q) => `<tr><td>${q.data ? formatoCurto(q.data) : ''}</td><td><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}" title="Ver print">${icone('imagem', 'ic-mini')}</button>` : ''}</td><td>${q.confianca}</td><td>${esc(nomeCadeira(m, q.cadeiraId))} · ${esc(q.assunto)}</td><td class="meta">${esc(q.motivos.join(', '))}</td><td class="meta">${esc(q.fonte)}</td></tr>`).join('')}
+        ${qs.slice(0, 40).map((q) => `<tr><td>${q.data ? formatoCurto(q.data) : ''}</td><td><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}" title="Ver print">${icone('imagem', 'ic-mini')}</button>` : ''}${q.banco && q.resultado !== 'Acertou' ? ` <button class="btn-mini" data-rever="${esc(q.id)}" title="Rever a questão (enunciado, sua resposta e o gabarito)">Rever</button>` : ''}</td><td>${q.confianca}</td><td>${esc(nomeCadeira(m, q.cadeiraId))} · ${esc(q.assunto)}</td><td class="meta">${esc(q.motivos.join(', '))}</td><td class="meta">${esc(q.fonte)}</td></tr>`).join('')}
       </tbody></table>` : vazio('Nenhuma questão registrada ainda.')}</div></section>`;
 
   ligarFiltros(el, estado, redesenhar);
   el.querySelectorAll('[data-ver-imagem]').forEach((b) => b.addEventListener('click', () => verImagem(b.dataset.verImagem)));
   el.querySelector('[data-nova]').addEventListener('click', () => novaQuestao(m, { cadeiraId: estado.cadeira }));
+  el.querySelector('[data-banco]')?.addEventListener('click', async () => (await import('./bancoQuestoes.js')).abrirBanco(m, { cadeiraId: estado.cadeira }));
+  el.querySelectorAll('[data-rever]').forEach((b) => b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestao(m, b.dataset.rever)));
   el.querySelector('[data-detalhada]').addEventListener('click', () => novaQuestao(m, { cadeiraId: lote.cadeira, assunto: lote.assunto, fonte: lote.fonte }));
   const ler = () => {
     lote.cadeira = el.querySelector('#lote-cadeira').value;

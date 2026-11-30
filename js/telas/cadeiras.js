@@ -19,6 +19,7 @@ import { estudarAssunto, cartoesVencidos } from './metodo.js';
 import { calcularMedia } from '../regras/notas.js';
 import { mostrarImagens } from '../dados/drive.js';
 import { abrirModoAula } from '../ui/modoAula.js';
+import { bancoVisivel } from './bancoQuestoes.js';
 import { gravarAudio } from '../ui/gravador.js';
 
 const dataCurta = (d) => `${DIAS_CURTOS[diaDaSemana(d)]} ${formatoCurto(d)}`;
@@ -313,7 +314,8 @@ function paginaAssunto(el, m, id, assunto) {
           extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
             <div class="lista-duvidas compacta">${duvidas.map((x) => cartaoDuvida(m, x, { mostrarCadeira: false, atalho: ehAtalho(x) })).join('') || vazio(todasDuvidas.length ? 'Nenhuma dúvida desse tipo.' : 'Nenhuma dúvida registrada.')}</div>` })}
-        ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: est.total, extra: botaoMais('questao', 'Registrar questão'),
+        ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: est.total,
+          extra: `${bancoVisivel() ? `<button class="btn-mais btn-banco" data-mais="banco" title="Banco de questões: questões de provas pelos temas das suas dúvidas" aria-label="Banco de questões">${icone('livro', 'ic-mini')}</button>` : ''}${botaoMais('questao', 'Registrar questão')}`,
           corpo: est.total ? `<p><b>${pct(est.taxa)}</b> de acerto efetivo · ${est.chutes} chute(s) · ${est.aprofundar} pedem aprofundamento</p>
             <ul class="lista-simples">${qs.slice(0, 8).map((q) => `<li><span><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}">${icone('imagem', 'ic-mini')} print</button>` : ''}</span><span class="meta">${q.data ? formatoCurto(q.data) : ''} · conf. ${q.confianca}${q.motivos.length ? ` · ${esc(q.motivos.join(', '))}` : ''}</span></li>`).join('')}</ul>` : vazio('Nenhuma questão registrada.') })}
         ${cartaoRecolhivel({ titulo: 'Cartões', iconeNome: 'flashcard', chave: celular() ? 'assunto-cartoes-cel' : 'assunto-cartoes', aberto: !celular(), contagem: cartoes.length, extra: botaoMais('cartao', 'Novo cartão'),
@@ -344,6 +346,7 @@ function paginaAssunto(el, m, id, assunto) {
     aula: (mm, x) => formularioAula(mm, { cadeiraId: x.cadeiraId, assunto: x.assunto }),
     gravar: gravarAudio,
     modoAula: abrirModoAula,
+    banco: async (mm, x) => (await import('./bancoQuestoes.js')).abrirBanco(mm, x),
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
   el.querySelector('[data-revisar]')?.addEventListener('click', () => estudarAssunto(m, id, assunto));

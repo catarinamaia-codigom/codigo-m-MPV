@@ -22,7 +22,12 @@
  *   - os arquivos que ela envia ficam no Drive da Catarina (a dona);
  *   - as ideias dela vão para Pendências › Ideias da Catarina, com a sigla.
  *
- * Gratuito: usa só serviços do Google (Drive, Planilhas, UrlFetch, Cache).
+ * Banco de questões (Mediciner), SÓ para a Catarina: a chave da API fica
+ *   guardada aqui, nas Propriedades do script (nunca no site, que é público).
+ *   Listar e ver questões não gasta a cota; responder gasta 1 (é o que traz
+ *   o gabarito). A Mediciner é um serviço contratado pela Catarina.
+ *
+ * Gratuito do lado do Google: usa só Drive, Planilhas, UrlFetch e Cache.
  */
 
 // ── Ajuste só se mudar de planilha, de pasta ou de login ─────────────
@@ -80,6 +85,7 @@ function doPost(e) {
     var email = conferirLogin_(dados.token);
     var acao = dados.acao || 'enviar';
     if (acao === 'enviar') return json_(enviar_(email, dados));
+    if (acao === 'mediciner') return json_(mediciner_(email, dados));
     var pessoa = aluna_(email);
     if (acao === 'ler') return json_(ler_(pessoa));
     if (acao === 'adicionar') return json_(comTrava_(function () { return adicionar_(pessoa, dados.aba, dados.linhas || []); }));
@@ -621,4 +627,148 @@ function bloco_(t) {
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ── Banco de questões (Mediciner) — só a Catarina ──────────────────────
+
+var MEDICINER_URL = 'https://api-questoes.mediciner.com.br/v1';
+// Código da Catarina na Mediciner: a API pede um identificador, nunca e-mail ou nome
+var MEDICINER_ALUNO = 'codigo-m-catarina';
+var PROP_CHAVE = 'MEDICINER_CHAVE';
+var PROP_ALUNO_OK = 'MEDICINER_ALUNO_OK';
+// Filtros aceitos em /questoes (o resto é ignorado)
+var FILTROS_QUESTOES = ['especialidade_id', 'tema_id', 'foco_id', 'subfoco_id', 'dominio', 'ano', 'instituicao_id', 'prova_id', 'apenas_comentadas', 'anuladas', 'limite', 'pagina', 'cursor'];
+
+/** true se o e-mail é o da dona da planilha (a conta onde este script roda). */
+function ehDona_(email) {
+  var cache = CacheService.getScriptCache();
+  var dona = cache.get('dona');
+  if (!dona) {
+    dona = String(DriveApp.getFileById(PLANILHA_ID).getOwner().getEmail() || '').toLowerCase();
+    cache.put('dona', dona, 21600);
+  }
+  return Boolean(email) && email === dona;
+}
+
+/**
+ * Pedido do site ao banco de questões. dados.op:
+ *   estado | chave | taxonomia | questoes | questao | responder
+ */
+function mediciner_(email, dados) {
+  if (!ehDona_(email)) throw new Error('O banco de questões é só da conta da Catarina.');
+  var op = String(dados.op || '');
+  var props = PropertiesService.getScriptProperties();
+  if (op === 'chave') return guardarChaveMediciner_(props, dados.chave);
+  var chave = props.getProperty(PROP_CHAVE);
+  if (op === 'estado') {
+    if (!chave) return { ok: true, ligado: false };
+    return { ok: true, ligado: true, consumo: chamarMediciner_(chave, 'GET', '/consumo/resumo').data };
+  }
+  if (!chave) throw new Error('Falta guardar a chave da Mediciner (Configurações › Banco de questões).');
+  if (op === 'taxonomia') return { ok: true, taxonomia: taxonomiaMediciner_(chave) };
+  garantirAlunoMediciner_(chave, props);
+  if (op === 'questoes') {
+    var r = chamarMediciner_(chave, 'GET', '/questoes' + consultaMediciner_(dados.filtros || {}), { aluno: true });
+    return { ok: true, questoes: r.data || [], meta: r.meta || {} };
+  }
+  if (op === 'questao') return { ok: true, questao: chamarMediciner_(chave, 'GET', '/questoes/' + idMediciner_(dados.id), { aluno: true }).data };
+  if (op === 'responder') {
+    var corpo = { alternativa_id: Number(dados.alternativa_id) };
+    if (!(corpo.alternativa_id > 0)) throw new Error('Escolha uma alternativa.');
+    var tempo = Math.round(Number(dados.tempo_resposta_ms) || 0);
+    if (tempo > 0) corpo.tempo_resposta_ms = tempo;
+    var res = chamarMediciner_(chave, 'POST', '/questoes/' + idMediciner_(dados.id) + '/respostas', { aluno: true, corpo: corpo });
+    return { ok: true, resolucao: res.data };
+  }
+  throw new Error('Pedido desconhecido ao banco de questões: ' + op);
+}
+
+/** Confere a chave na Mediciner antes de guardar (chave errada não fica guardada). */
+function guardarChaveMediciner_(props, chave) {
+  chave = String(chave || '').trim();
+  if (!/^mk_(live|test)_[A-Za-z0-9]{16,}$/.test(chave)) throw new Error('A chave da Mediciner começa com mk_live_ seguida de letras e números.');
+  var consumo = chamarMediciner_(chave, 'GET', '/consumo/resumo').data;
+  props.setProperty(PROP_CHAVE, chave);
+  props.deleteProperty(PROP_ALUNO_OK);
+  return { ok: true, ligado: true, consumo: consumo };
+}
+
+/** Registra a Catarina na Mediciner uma vez (a API aceita repetir sem custo). */
+function garantirAlunoMediciner_(chave, props) {
+  if (props.getProperty(PROP_ALUNO_OK) === MEDICINER_ALUNO) return;
+  chamarMediciner_(chave, 'POST', '/alunos', { corpo: { id_aluno: MEDICINER_ALUNO } });
+  props.setProperty(PROP_ALUNO_OK, MEDICINER_ALUNO);
+}
+
+/**
+ * Temas da Mediciner em 4 níveis, compactos: [id, nome, índice do pai].
+ * O site guarda no navegador por alguns dias (não muda quase nunca).
+ */
+function taxonomiaMediciner_(chave) {
+  var esp = chamarMediciner_(chave, 'GET', '/filtros/especialidades').data || [];
+  var temas = chamarMediciner_(chave, 'GET', '/filtros/temas').data || [];
+  var focos = chamarMediciner_(chave, 'GET', '/filtros/focos').data || [];
+  var subfocos = chamarMediciner_(chave, 'GET', '/filtros/subfocos').data || [];
+  var indice = function (lista) { var m = {}; lista.forEach(function (x, i) { m[x.id] = i; }); return m; };
+  var iEsp = indice(esp), iTema = indice(temas), iFoco = indice(focos);
+  var pai = function (m, id) { return m[id] === undefined ? -1 : m[id]; };
+  return {
+    especialidades: esp.map(function (x) { return [x.id, x.nome]; }),
+    temas: temas.map(function (x) { return [x.id, x.nome, pai(iEsp, x.especialidade_id)]; }),
+    focos: focos.map(function (x) { return [x.id, x.nome, pai(iTema, x.tema_id)]; }),
+    subfocos: subfocos.map(function (x) { return [x.id, x.nome, pai(iFoco, x.foco_id)]; }),
+  };
+}
+
+/** ?a=1&b=2 só com os filtros conhecidos e valores simples (nada de caminho livre). */
+function consultaMediciner_(filtros) {
+  var partes = [];
+  FILTROS_QUESTOES.forEach(function (k) {
+    var v = filtros[k];
+    if (v === undefined || v === null || v === '') return;
+    v = String(v);
+    if (k === 'limite') v = String(Math.max(1, Math.min(20, Number(v) || 20)));
+    if (!/^[\w.=:-]{1,400}$/.test(v)) throw new Error('Filtro inválido: ' + k);
+    partes.push(k + '=' + encodeURIComponent(v));
+  });
+  return partes.length ? '?' + partes.join('&') : '';
+}
+
+function idMediciner_(id) {
+  id = String(id || '');
+  if (!/^[\w-]{1,64}$/.test(id)) throw new Error('Questão inválida.');
+  return id;
+}
+
+/** Chama a API da Mediciner com a chave guardada. Devolve o JSON ({success, data, meta}). */
+function chamarMediciner_(chave, metodo, caminho, opcoes) {
+  opcoes = opcoes || {};
+  var cab = { Authorization: 'Bearer ' + chave };
+  if (opcoes.aluno) cab['X-Aluno-Id'] = MEDICINER_ALUNO;
+  var pedido = { method: metodo.toLowerCase(), headers: cab, muteHttpExceptions: true };
+  if (opcoes.corpo) {
+    pedido.contentType = 'application/json';
+    pedido.payload = JSON.stringify(opcoes.corpo);
+  }
+  var r = UrlFetchApp.fetch(MEDICINER_URL + caminho, pedido);
+  var status = r.getResponseCode();
+  var corpo = {};
+  try {
+    corpo = JSON.parse(r.getContentText() || '{}');
+  } catch (e) {
+    corpo = {};
+  }
+  if (status >= 200 && status < 300 && corpo.success !== false) return corpo;
+  throw new Error(erroMediciner_(status, corpo));
+}
+
+function erroMediciner_(status, corpo) {
+  var e = (corpo && corpo.error) || {};
+  var detalhe = e.message ? ' (' + e.message + ')' : '';
+  if (e.code === 'QUESTAO_ANULADA') return 'Esta questão foi anulada pela banca e não tem gabarito.' + (e.details && e.details.motivo_anulacao ? ' ' + e.details.motivo_anulacao : '');
+  if (status === 401) return 'A Mediciner não aceitou a chave. Confira em Configurações › Banco de questões.';
+  if (status === 403) return 'A Mediciner recusou: a cota de questões do mês acabou ou o acesso foi bloqueado.' + detalhe;
+  if (status === 404) return 'A Mediciner não encontrou esta questão.' + detalhe;
+  if (status === 429) return 'Muitas consultas seguidas à Mediciner (limite por minuto). Espere um minuto e tente de novo.';
+  return 'A Mediciner respondeu com erro ' + status + detalhe + '.';
 }

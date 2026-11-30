@@ -30,6 +30,12 @@ export class JsonAdapter {
     return structuredClone(this.memoria);
   }
 
+  /** Só algumas abas (as que faltam voltam vazias). */
+  async lerAbasLista(lista) {
+    const abas = await this.lerAbas();
+    return Object.fromEntries(lista.map((a) => [a, abas[a] ?? []]));
+  }
+
   async adicionarLinha(aba, objeto) {
     await this.lerAbas();
     (this.memoria[aba] ??= []).push({ ...objeto });
