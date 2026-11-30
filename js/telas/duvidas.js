@@ -9,6 +9,7 @@ import { atualizar } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { novaDuvida, responderDuvida, novoCartao } from './formularios.js';
 import { mostrarImagens } from '../dados/drive.js';
+import { blocoConvidada, ligarConvidadas } from '../ui/convidadas.js';
 
 const estado = { status: 'abertas', cadeira: '', busca: '', motivo: '' };
 
@@ -19,8 +20,11 @@ export function chipsMotivo(duvidas, atual, nome = 'motivo') {
   return chips(nome, [['', 'Todos os tipos'], ...motivos.map((x) => [x, `${x} (${duvidas.filter((d) => d.motivo === x).length})`])], atual);
 }
 
-/** Cartão de uma dúvida (também usado na página do assunto). */
-export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false } = {}) {
+/**
+ * Cartão de uma dúvida (também usado na página do assunto).
+ * somenteLeitura: dúvida de uma aluna convidada, vista pela Catarina.
+ */
+export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, somenteLeitura = false } = {}) {
   const link = d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${icone('externo', 'ic-mini')} link</a>` : '';
   const material = d.materialId && m.materiais.find((x) => x.id === d.materialId);
   const temResposta = Boolean(d.tentativa || d.resposta);
@@ -28,31 +32,33 @@ export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false } = {
   return `
     <article class="duvida ${d.sanada ? 'sanada' : ''}">
       <div class="duvida-topo">
-        <button class="duvida-marca" data-sanar="${esc(d.id)}" title="${d.sanada ? 'Reabrir' : 'Marcar como sanada'}" aria-label="${d.sanada ? 'Reabrir dúvida' : 'Marcar dúvida como sanada'}">${icone(d.sanada ? 'checkCirculo' : 'circulo')}</button>
+        ${somenteLeitura
+          ? `<span class="duvida-marca" title="${d.sanada ? 'Sanada' : 'Em aberto'}">${icone(d.sanada ? 'checkCirculo' : 'circulo')}</span>`
+          : `<button class="duvida-marca" data-sanar="${esc(d.id)}" title="${d.sanada ? 'Reabrir' : 'Marcar como sanada'}" aria-label="${d.sanada ? 'Reabrir dúvida' : 'Marcar dúvida como sanada'}">${icone(d.sanada ? 'checkCirculo' : 'circulo')}</button>`}
         <div class="duvida-texto">
           <strong>${esc(d.pergunta)}</strong>
           <p class="meta">${mostrarCadeira ? `<a href="#/cadeiras/${encodeURIComponent(d.cadeiraId)}${d.assunto ? `/${encodeURIComponent(d.assunto)}` : ''}">${esc(nomeCadeira(m, d.cadeiraId))}${d.assunto ? ` · ${esc(d.assunto)}` : ''}</a> · ` : ''}${d.criada ? formatoCurto(d.criada) : ''}${d.motivo ? ` · <span class="tag tag-motivo">${esc(d.motivo)}</span>` : ''}${d.sanada && d.sanadaEm ? ` · sanada em ${formatoCurto(d.sanadaEm)}` : ''}
             ${atalho ? ` · <span class="tag tag-atalho">${icone('link', 'ic-mini')} atalho de ${esc(d.assunto)}</span>` : ''}
             ${material ? ` · <button class="link-botao tag tag-material" data-ver-material="${esc(material.id)}" title="Abrir o material ligado">${icone('materiais', 'ic-mini')} ${esc(material.titulo)}</button>` : ''}</p>
         </div>
-        <div class="duvida-acoes">
+        ${somenteLeitura ? `<span class="tag tag-convidada" title="Dúvida da aluna convidada">${esc(d.de)}</span>` : `<div class="duvida-acoes">
           <button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>
           <button class="btn-mini" data-tutor="${esc(d.id)}" title="Copia um prompt de tutor e abre o chat">${icone('ia', 'ic-mini')} Tutor</button>
           <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em cartão do Método Catarina">${icone('flashcard', 'ic-mini')} Cartão</button>
-        </div>
+        </div>`}
       </div>
       ${d.imagem ? `<img class="duvida-imagem" data-imagem-drive="${esc(d.imagem)}" alt="Imagem da dúvida">` : ''}
       ${temResposta || !d.sanada ? `<details class="duvida-resposta">
         <summary>
           <span class="dr-rotulo">${icone('proximo', 'ic-mini seta-recolher')} ${temResposta ? 'Ver resposta' : 'Responder'}</span>
           ${temResposta ? `<span class="dr-previa">${esc(previa)}${(d.resposta || d.tentativa).length > 90 ? '…' : ''}</span>` : ''}
-          ${!d.resposta ? `<button class="colar-verde" data-colar-resposta="${esc(d.id)}" title="Cola o que está copiado como resposta conferida">${icone('colar', 'ic-mini')} colar resposta</button>` : ''}
+          ${!d.resposta && !somenteLeitura ? `<button class="colar-verde" data-colar-resposta="${esc(d.id)}" title="Cola o que está copiado como resposta conferida">${icone('colar', 'ic-mini')} colar resposta</button>` : ''}
         </summary>
         <div class="duvida-lados">
           <div><span class="rotulo-lado">Minha tentativa</span><p>${formatar(d.tentativa) || '<span class="meta">—</span>'}</p></div>
-          <div class="lado-verde" data-colar-resposta="${esc(d.id)}" role="button" tabindex="0" title="Clique para colar a resposta conferida que você copiou">
-            <span class="rotulo-lado">Resposta conferida ${icone('colar', 'ic-mini')}</span>
-            <p>${formatar(d.resposta) || '<span class="meta">clique aqui para colar a resposta que você copiou</span>'}</p>
+          <div class="lado-verde" ${somenteLeitura ? '' : `data-colar-resposta="${esc(d.id)}" role="button" tabindex="0" title="Clique para colar a resposta conferida que você copiou"`}>
+            <span class="rotulo-lado">Resposta conferida ${somenteLeitura ? '' : icone('colar', 'ic-mini')}</span>
+            <p>${formatar(d.resposta) || `<span class="meta">${somenteLeitura ? 'sem resposta ainda' : 'clique aqui para colar a resposta que você copiou'}</span>`}</p>
             ${d.fonte || link ? `<p class="meta">${d.fonte ? `Fonte: ${formatar(d.fonte)} ` : ''}${link}</p>` : ''}</div>
         </div>
       </details>` : ''}
@@ -123,7 +129,7 @@ export function ligarDuvidas(el, m) {
   el.querySelectorAll('[data-cartao]').forEach((b) =>
     b.addEventListener('click', () => {
       const d = achar(b.dataset.cartao);
-      novoCartao(m, { cadeiraId: d.cadeiraId, assunto: d.assunto, frente: d.pergunta, verso: d.resposta || d.tentativa, fonte: d.fonte });
+      novoCartao(m, { cadeiraId: d.cadeiraId, assunto: d.assunto, frente: d.pergunta, verso: d.resposta || d.tentativa, fonte: d.fonte, duvidaId: d.id });
     })
   );
   el.querySelectorAll('[data-tutor]').forEach((b) =>
@@ -147,13 +153,23 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
   }
   const redesenhar = () => render(el, m, [cadeiraDaRota]);
   const abertas = m.duvidas.filter((d) => !d.sanada);
-  const lista = m.duvidas.filter(
-    (d) =>
-      (estado.status === 'todas' || (estado.status === 'abertas') !== d.sanada) &&
-      (!estado.cadeira || d.cadeiraId === estado.cadeira) &&
-      (!estado.motivo || d.motivo === estado.motivo) &&
-      casa(`${d.pergunta} ${d.assunto} ${d.resposta} ${d.tentativa}`, estado.busca)
-  );
+  const passa = (d) =>
+    (estado.status === 'todas' || (estado.status === 'abertas') !== d.sanada) &&
+    (!estado.cadeira || d.cadeiraId === estado.cadeira) &&
+    (!estado.motivo || d.motivo === estado.motivo) &&
+    casa(`${d.pergunta} ${d.assunto} ${d.resposta} ${d.tentativa}`, estado.busca);
+  const lista = m.duvidas.filter(passa);
+  // Dúvidas das alunas convidadas: à parte, com a sigla, sem misturar com as suas
+  const dasAlunas = (m.convidadas ?? [])
+    .filter((a) => a.duvidas.length)
+    .map((a) => {
+      const delas = a.duvidas.filter(passa);
+      return blocoConvidada({
+        aluna: a, area: 'duvidas', titulo: 'Dúvidas', contagem: delas.length,
+        corpo: `<div class="lista-duvidas">${delas.map((d) => cartaoDuvida(m, d, { somenteLeitura: true })).join('') || vazio('Nenhuma com esses filtros.')}</div>`,
+      });
+    })
+    .join('');
   const semTentativa = abertas.filter((d) => !d.tentativa).length;
   const porCadeira = Object.entries(abertas.reduce((a, d) => ((a[d.cadeiraId] = (a[d.cadeiraId] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]);
 
@@ -176,9 +192,11 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
       ${seletorCadeira(m, estado.cadeira)}
       <input class="filtro-texto" type="search" placeholder="Buscar nas dúvidas" data-filtro-texto="busca" value="${esc(estado.busca)}">
     </div>
-    <div class="lista-duvidas">${lista.map((d) => cartaoDuvida(m, d)).join('') || vazio(estado.status === 'abertas' ? 'Nenhuma dúvida em aberto com esses filtros.' : 'Nada por aqui.')}</div>`;
+    <div class="lista-duvidas">${lista.map((d) => cartaoDuvida(m, d)).join('') || vazio(estado.status === 'abertas' ? 'Nenhuma dúvida em aberto com esses filtros.' : 'Nada por aqui.')}</div>
+    ${dasAlunas}`;
 
   ligarFiltros(el, estado, redesenhar);
+  ligarConvidadas(el, redesenhar);
   ligarDuvidas(el, m);
   mostrarImagens(el);
   el.querySelector('[data-nova]').addEventListener('click', () => novaDuvida(m, { cadeiraId: estado.cadeira }));

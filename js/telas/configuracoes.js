@@ -5,11 +5,12 @@
 import { esc } from '../util/texto.js';
 import { formatoLongo } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
-import { aviso } from '../ui/componentes.js';
-import { emSimulacao, linkPlanilha, adicionarVarias, mensagemCarga } from '../dados/dataSource.js';
+import { aviso, copiar } from '../ui/componentes.js';
+import { emSimulacao, linkPlanilha, adicionarVarias, mensagemCarga, viaPortal, atualizarPor } from '../dados/dataSource.js';
 import * as google from '../dados/google.js';
 import { converterBackup } from '../regras/importarAntigo.js';
-import { testar as testarDrive, compartilhar } from '../dados/drive.js';
+import { testar as testarDrive, compartilhar, removerAcesso } from '../dados/drive.js';
+import { urlValida } from '../dados/portal.js';
 import { GOOGLE } from '../config.js';
 import { adicionar } from '../dados/dataSource.js';
 import { papelAtual } from '../dados/arquivos.js';
@@ -27,7 +28,40 @@ const INTEGRACOES = (m) => [
 
 const COR = { ligada: 'ok', manual: '', pendente: 'alerta', desligada: 'alerta', falha: 'ruim', 'falta permissão': 'alerta', 'não usar': '' };
 
+const PAPEIS = {
+  leitura: 'Só ver e baixar',
+  colaboradora: 'Colaboradora: ver, baixar e enviar materiais',
+  aluna: 'Aluna (MVP): usa o Código M com os dados dela',
+};
+
+/** Link do convite da aluna: leva o endereço do portal (?portal=…). */
+const linkAluna = (m) => `${location.origin}${location.pathname}?portal=${encodeURIComponent(m.config.caixaUrl)}`;
+const mensagemAluna = (m, nome) =>
+  `Oi, ${nome}! Você foi convidada para testar o Código M, meu painel de estudo de Medicina. Abra este link e toque em "Sou aluna convidada · entrar só com o e-mail", com este mesmo e-mail do Google: ${linkAluna(m)}\n\nNa primeira entrada o Google avisa que o app não foi verificado: clique em "Avançado › Acessar". Seus registros ficam guardados no meu Drive; você vê as cadeiras, aulas e materiais compartilhados, com a sua própria agenda, dúvidas e cartões.`;
+
+/** Tela da aluna convidada: só a conta dela e o combinado. */
+function renderAluna(el, m) {
+  const quem = papelAtual(m);
+  el.innerHTML = `
+    <header class="cabecalho"><p class="sobretitulo">Aluna convidada · ${esc(m.config.periodo)} · Turma ${esc(m.config.turma)}</p><h1>Sua conta</h1></header>
+    <div class="grade-2">
+      <section class="cartao"><header class="cartao-topo"><h2>${icone('pessoa')}<span>${esc(quem.nome)}</span><span class="tag tag-sigla">${esc(quem.sigla)}</span></h2></header>
+        <div class="cartao-corpo">
+          <p>${esc(google.emailAtual())}</p>
+          <ul class="lista-simples empilhada">
+            <li><b>Seu</b><span class="meta">agenda e estudos, dúvidas, cartões e progresso, questões, notas e pendências</span></li>
+            <li><b>Compartilhado pela Catarina</b><span class="meta">cadeiras, aulas, datas de avaliação, materiais e os baralhos dela (com o seu próprio progresso)</span></li>
+            <li><b>Não existe</b><span class="meta">excluir: nada some do Código M</span></li>
+          </ul>
+          <p class="nota">Combinado do MVP${m.quem?.aceite ? ` (aceito em ${esc(String(m.quem.aceite).split('-').reverse().join('/'))})` : ''}: tudo o que você registra fica no Drive da Catarina, dona do Código M, que pode ver e usar esses dados para melhorar o sistema. A caixinha <b>Ideia</b> manda sugestões direto para ela.</p>
+        </div></section>
+      <section class="cartao"><header class="cartao-topo"><h2>${icone('ia')}<span>Atalhos de IA</span></h2></header>
+        <div class="cartao-corpo"><ul class="lista-simples empilhada">${m.config.atalhosIA.map((a) => `<li><b>${esc(a.nome)}</b><span class="meta">${esc(a.prompt.slice(0, 160))}${a.prompt.length > 160 ? '…' : ''}</span></li>`).join('')}</ul></div></section>
+    </div>`;
+}
+
 export function render(el, m) {
+  if (viaPortal()) return renderAluna(el, m);
   el.innerHTML = `
     <header class="cabecalho"><p class="sobretitulo">${esc(m.config.periodo)} · ${esc(m.config.semestre)} · Turma ${esc(m.config.turma)} (vê ${esc(m.config.turmasVisiveis.join(', '))})</p><h1>Configurações</h1></header>
     <div class="grade-2">
@@ -71,22 +105,25 @@ export function render(el, m) {
       </div></section>
     <section class="cartao"><header class="cartao-topo"><h2>${icone('pessoa')}<span>Convidar pessoas</span></h2></header>
       <div class="cartao-corpo">
-        <p class="meta">A pessoa recebe um e-mail do Google e passa a <b>ver e baixar</b> a sua planilha e a pasta 20-Medicina. Ela não consegue editar nem excluir arquivos. No Código M, entra com o próprio Google e vê os seus dados só para leitura.</p>
+        <p class="meta"><b>Só ver</b> e <b>colaboradora</b>: a pessoa recebe um e-mail do Google e passa a ver e baixar a sua planilha e a pasta 20-Medicina (vê os seus dados só para leitura).</p>
+        <p class="meta"><b>Aluna (MVP)</b>: <b>não</b> recebe a planilha nem a pasta. Usa o Código M pela caixa de envio (precisa estar ligada), com a agenda, as dúvidas, os cartões e as notas dela numa planilha só dela, no <b>seu</b> Drive. Não vê suas dúvidas, seus estudos nem suas notas, e não exclui nada. O que ela registra aparece para você com a sigla dela.</p>
         <form class="convite" data-convite>
           <input type="email" name="email" required placeholder="email@exemplo.com" aria-label="E-mail da pessoa" class="filtro-texto">
           <input name="nome" required placeholder="Nome (ex.: Carolaine)" aria-label="Nome" class="filtro-texto convite-nome">
           <input name="sigla" placeholder="Sigla (ex.: L)" maxlength="3" aria-label="Sigla nos arquivos" class="filtro-texto convite-sigla">
-          <select name="papel" class="filtro-select" aria-label="Acesso"><option value="leitura">Só ver e baixar</option><option value="colaboradora">Colaboradora: ver, baixar e enviar materiais</option></select>
+          <select name="papel" class="filtro-select" aria-label="Acesso">${Object.entries(PAPEIS).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
           <button class="btn btn-principal" type="submit" ${google.temDrive() ? '' : 'disabled title="Precisa da permissão do Drive"'}>Enviar convite</button>
         </form>
         <p class="meta" id="convite-resultado"></p>
-        ${m.convites.length ? `<ul class="lista-simples">${m.convites.map((c) => `<li><b>${c.sigla ? `<span class="tag tag-sigla">${esc(c.sigla)}</span> ` : ''}${esc(c.nome || c.email)}</b><span class="meta">${esc(c.email)} · ${esc(c.papel)} · ${c.convidadoEm ? esc(c.convidadoEm.split('-').reverse().join('/')) : ''}</span></li>`).join('')}</ul>` : ''}
+        ${m.convites.length ? `<ul class="lista-simples lista-convites">${m.convites.map((c) => `<li><b>${c.sigla ? `<span class="tag tag-sigla">${esc(c.sigla)}</span> ` : ''}${esc(c.nome || c.email)}</b><span class="meta">${esc(c.email)} · ${esc(c.papel)}${c.papel === 'aluna' ? ` · ${c.planilhaId ? (c.aceiteEm ? 'usando' : 'entrou, falta aceitar') : 'ainda não entrou'}` : ''} · ${c.convidadoEm ? esc(c.convidadoEm.split('-').reverse().join('/')) : ''}</span>
+          ${c.papel === 'aluna' ? `<button class="btn-mini" data-copiar-convite="${esc(c.email)}">Copiar convite</button>` : `<button class="btn-mini" data-tornar-aluna="${esc(c.email)}" title="Tira o acesso dela à sua planilha e à pasta 20-Medicina e passa a usar o portal">Tornar aluna</button>`}</li>`).join('')}</ul>` : ''}
         <details class="passos"><summary>Etapa manual no Google Cloud (para cada convidado)</summary>
           <ol>
             <li>Abra <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Google Cloud › Google Auth Platform › Público-alvo</a> no projeto do Código M.</li>
             <li>Em <b>Usuários de teste</b>, clique em <b>Adicionar usuários</b>, cole o e-mail convidado e salve. Sem isso, o Google não deixa a pessoa entrar enquanto o app está “Em teste” (limite de 100 pessoas).</li>
             <li>Pronto: o convite enviado aqui já dá a ela acesso de leitura à planilha e à pasta. Na primeira entrada ela verá o aviso “o Google não verificou este app” e clica em <b>Avançado › Acessar</b>.</li>
-            <li>Para tirar o acesso: no Drive, em <b>Compartilhar</b> da planilha e da pasta 20-Medicina, remova o e-mail; e tire-o dos usuários de teste.</li>
+            <li><b>Aluna:</b> mande a mensagem do convite (botão <b>Copiar convite</b>) por WhatsApp ou e-mail. Conta da UPE: se a UPE bloquear apps não verificados, convide o Gmail dela.</li>
+            <li>Para tirar o acesso: no Drive, em <b>Compartilhar</b> da planilha e da pasta 20-Medicina, remova o e-mail; e tire-o dos usuários de teste. Aluna: na aba Convites, escreva <code>Revogado</code> na coluna status.</li>
           </ol>
         </details>
       </div></section>
@@ -102,6 +139,14 @@ export function render(el, m) {
             <li>Clique em <b>Implantar › Nova implantação</b>, tipo <b>App da Web</b>. Em “Executar como” escolha <b>Eu</b>; em “Quem pode acessar”, <b>Qualquer pessoa</b> (o site precisa disso para falar com o script; quem entra é conferido pelo login do Google e pela aba Convites). Implantar.</li>
             <li>Autorize o acesso (é a sua conta acessando o seu Drive e a sua planilha). Se aparecer “app não verificado”, clique em <b>Avançado › Acessar</b>.</li>
             <li>Copie o <b>URL do app da Web</b> (termina em <code>/exec</code>), cole acima e salve.</li>
+          </ol>
+        </details>
+        <details class="passos"><summary>Já tinha a caixa ligada? Atualize o script (para as alunas convidadas)</summary>
+          <ol>
+            <li>Abra o projeto “Código M - Caixa de envio” em <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a>.</li>
+            <li>Apague o código antigo, clique em <button class="link-botao" data-copiar-script>copiar o código</button> e cole. Salve.</li>
+            <li><b>Implantar › Gerenciar implantações</b> › lápis › Versão: <b>Nova versão</b> › Implantar. O endereço continua o mesmo. Se pedir, autorize de novo.</li>
+            <li>Opcional: no editor, escolha a função <code>compartilharTudoComAlunas</code> e clique em <b>Executar</b> para liberar de uma vez os arquivos de material para as alunas (sem isso, eles vão sendo liberados aos poucos, a cada entrada delas).</li>
           </ol>
         </details>
       </div></section>` : ''}
@@ -123,6 +168,21 @@ export function render(el, m) {
       return;
     }
     botao.disabled = true;
+    if (papel === 'aluna') {
+      if (!urlValida(m.config.caixaUrl)) {
+        r.innerHTML = '<b class="alerta-texto">Ligue a caixa de envio primeiro</b> (cartão abaixo): é por ela que a aluna usa o Código M sem receber a sua planilha.';
+        botao.disabled = false;
+        return;
+      }
+      try {
+        await adicionar('Convites', { email, nome, sigla, convidado_em: m.hoje, papel, status: 'Convidada', obs: 'Aluna (MVP). Falta adicionar nos usuários de teste do Google Cloud' });
+        await copiar(mensagemAluna(m, nome.split(' ')[0]), 'Convite copiado: cole no WhatsApp ou no e-mail dela.');
+      } catch (falha) {
+        r.innerHTML = `<b class="alerta-texto">Não registrou:</b> ${esc(falha.message)}`;
+        botao.disabled = false;
+      }
+      return;
+    }
     r.textContent = 'Enviando convite…';
     const site = location.origin + location.pathname;
     const msg = `Catarina convidou você para o Código M (estúdio de Medicina). Acesse ${site} e entre com este e-mail do Google. Você pode ver e baixar os materiais${papel === 'colaboradora' ? ' e enviar novos materiais pelo botão "+ Registrar › Material"' : ''}, sem editar nem excluir.`;
@@ -136,6 +196,29 @@ export function render(el, m) {
       botao.disabled = false;
     }
   });
+  el.querySelectorAll('[data-copiar-convite]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const c = m.convites.find((x) => x.email === b.dataset.copiarConvite);
+      if (!urlValida(m.config.caixaUrl)) return aviso('Ligue a caixa de envio primeiro (cartão abaixo).');
+      copiar(mensagemAluna(m, (c?.nome || '').split(' ')[0]), 'Convite copiado: cole no WhatsApp ou no e-mail dela.');
+    })
+  );
+  el.querySelectorAll('[data-tornar-aluna]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const email = b.dataset.tornarAluna;
+      if (!urlValida(m.config.caixaUrl)) return aviso('Ligue a caixa de envio primeiro (cartão abaixo).');
+      if (!confirm(`Tornar ${email} aluna?\n\nEla perde o acesso à sua planilha e à pasta 20-Medicina (para não ver suas dúvidas e seus estudos) e passa a usar o Código M pelo portal, com os dados dela.`)) return;
+      b.disabled = true;
+      try {
+        const tirados = (await removerAcesso(GOOGLE.planilhaId, email)) + (await removerAcesso(GOOGLE.pastas.medicina, email));
+        await atualizarPor('Convites', 'email', email, { papel: 'aluna', status: 'Convidada', obs: `Virou aluna em ${m.hoje} (${tirados} acesso(s) retirado(s))` });
+        aviso(`Pronto: ${email} agora é aluna. Copie o convite e mande para ela.`);
+      } catch (falha) {
+        b.disabled = false;
+        aviso(falha.message);
+      }
+    })
+  );
   el.querySelector('[data-caixa]')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -145,11 +228,11 @@ export function render(el, m) {
       aviso(falha.message);
     }
   });
-  el.querySelector('[data-copiar-script]')?.addEventListener('click', async () => {
+  el.querySelectorAll('[data-copiar-script]').forEach((b) => b.addEventListener('click', async () => {
     const codigo = await (await fetch('ferramentas/caixa-de-envio.gs', { cache: 'no-cache' })).text();
     await navigator.clipboard.writeText(codigo);
     aviso('Código copiado. Cole no editor do Apps Script.');
-  });
+  }));
   el.querySelector('[data-testar-drive]')?.addEventListener('click', async (e) => {
     const r = el.querySelector('#drive-resultado');
     e.target.disabled = true;

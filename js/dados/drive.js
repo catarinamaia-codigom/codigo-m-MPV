@@ -12,6 +12,7 @@
 
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
+import { chamarPortal } from './portal.js';
 import { semAcentos } from '../util/texto.js';
 
 const API = 'https://www.googleapis.com/drive/v3/files';
@@ -161,7 +162,14 @@ export async function urlImagem(id) {
   if (!id) return '';
   if (/^(blob:|data:|https?:)/.test(id)) return id;
   if (!imagens.has(id)) {
-    imagens.set(id, req(`${API}/${id}?alt=media`, { bruto: true }).then(async (r) => URL.createObjectURL(await r.blob())));
+    // Aluna convidada não tem o Drive da Catarina: a imagem vem pelo portal
+    const lendo = google.ehAluna()
+      ? chamarPortal('imagem', { id }).then((r) => `data:${r.tipo};base64,${r.base64}`)
+      : req(`${API}/${id}?alt=media`, { bruto: true }).then(async (r) => URL.createObjectURL(await r.blob()));
+    imagens.set(id, lendo.catch((e) => {
+      imagens.delete(id);
+      throw e;
+    }));
   }
   return imagens.get(id);
 }
@@ -187,6 +195,17 @@ export function mostrarImagens(el) {
 export async function compartilhar(id, email, mensagem) {
   const url = `${API}/${id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(mensagem)}&fields=id`;
   return req(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
+}
+
+/**
+ * Tira o acesso de um e-mail a um arquivo ou pasta (ex.: convidada que
+ * virou aluna e não pode mais abrir a planilha). Devolve quantos tirou.
+ */
+export async function removerAcesso(id, email) {
+  const { permissions = [] } = await req(`${API}/${id}/permissions?fields=permissions(id,emailAddress,role)`);
+  const dela = permissions.filter((p) => String(p.emailAddress || '').toLowerCase() === email.toLowerCase() && p.role !== 'owner');
+  for (const p of dela) await req(`${API}/${id}/permissions/${p.id}`, { method: 'DELETE', bruto: true });
+  return dela.length;
 }
 
 // ── Ver, baixar, excluir e renomear (etapa das ideias de 25/11) ─────────
@@ -222,6 +241,11 @@ export function formaDeVer(material) {
  * Arquivos grandes (gravações) vão pelo link de download do Google.
  */
 export async function baixar(id, nomeSugerido = '') {
+  if (google.ehAluna()) {
+    // Sem o Drive no login: o próprio Google baixa (ela tem acesso de leitura ao arquivo)
+    window.open(`https://drive.google.com/uc?export=download&id=${id}`, '_blank', 'noopener');
+    return;
+  }
   const meta = await req(`${API}/${id}?fields=name,size,mimeType`);
   if (/^application\/vnd\.google-apps/.test(meta.mimeType) || Number(meta.size) > 150 * 1024 * 1024) {
     window.open(`https://drive.google.com/uc?export=download&id=${id}`, '_blank', 'noopener');

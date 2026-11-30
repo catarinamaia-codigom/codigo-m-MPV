@@ -16,7 +16,8 @@ import { nomeCadeira, cadeiraPorId, moduloPorId, feriadoDoDia } from '../dados/c
 import { formatoCurto } from '../util/datas.js';
 
 const CHAVE_VISAO = 'codigom.calendario.visao'; // só preferência de exibição
-const estado = { visao: lerVisao(), ref: null, busca: '' };
+// agenda: '' = a sua; sigla = agenda de uma aluna convidada (só leitura)
+const estado = { visao: lerVisao(), ref: null, busca: '', agenda: '' };
 
 function lerVisao() {
   try {
@@ -199,17 +200,47 @@ function lateralSemData(m) {
   </aside>`;
 }
 
+/** Seletor "Agenda: minha | da aluna" (só para a Catarina, se houver alunas). */
+function seletorAgenda(m) {
+  const alunas = (m.convidadas ?? []).filter((a) => !a.erro);
+  if (!alunas.length) return '';
+  const botao = (valor, rotulo) => `<button role="tab" aria-selected="${estado.agenda === valor}" data-agenda="${valor}">${rotulo}</button>`;
+  return `<div class="alternador alternador-agenda" role="tablist" aria-label="De quem é a agenda">
+    ${botao('', 'Minha')}${alunas.map((a) => botao(a.sigla, `${esc(String(a.nome).split(/[\s@]/)[0])} <span class="tag tag-convidada">${esc(a.sigla)}</span>`)).join('')}
+  </div>`;
+}
+
+/** Estudo de uma aluna: só mostra (a agenda dela é dela). */
+function detalheEstudoAluna(m, aluna, e) {
+  if (!e) return;
+  const quando = e.data ? `${esc(formatoLongo(e.data))}${e.inicio ? `, ${esc(e.inicio)}${e.fim ? `–${esc(e.fim)}` : ''}` : ''}` : 'sem data';
+  abrirModal(e.atividade, `
+    <dl class="detalhe">
+      <div><dt>De</dt><dd>${esc(aluna.nome)} <span class="tag tag-convidada">${esc(aluna.sigla)}</span></dd></div>
+      <div><dt>Quando</dt><dd>${quando}</dd></div>
+      <div><dt>Cadeira</dt><dd>${esc(nomeCadeira(m, e.cadeiraId))}${e.assunto ? ` · ${esc(e.assunto)}` : ''}</dd></div>
+      <div><dt>Situação</dt><dd>${e.feito ? 'feito' : 'a fazer'}</dd></div>
+      ${e.obs ? `<div><dt>Obs.</dt><dd>${esc(e.obs)}</dd></div>` : ''}
+    </dl>
+    <p class="meta">Agenda da aluna convidada: só leitura.</p>`);
+}
+
 export function render(el, m) {
   estado.ref ??= m.hoje;
 
   const desenhar = () => {
+    const aluna = estado.agenda ? (m.convidadas ?? []).find((a) => a.sigla === estado.agenda) : null;
+    if (estado.agenda && !aluna) estado.agenda = '';
+    // Agenda da aluna: aulas e avaliações da turma + os estudos DELA (os seus ficam de fora)
+    const mv = aluna ? { ...m, estudos: aluna.estudos } : m;
     el.innerHTML = `
       <header class="cabecalho cabecalho-linha">
         <div>
-          <p class="sobretitulo">Calendário · Turma ${esc(m.config.turma)} (${esc(m.config.turmasVisiveis.join(', '))})</p>
+          <p class="sobretitulo">Calendário · Turma ${esc(m.config.turma)} (${esc(m.config.turmasVisiveis.join(', '))})${aluna ? ` · agenda de ${esc(aluna.nome)}` : ''}</p>
           <h1>${esc(tituloPeriodo())}</h1>
         </div>
         <div class="cal-controles">
+          ${seletorAgenda(m)}
           <div class="grupo-btn">
             <button class="btn-icone" data-nav="-1" aria-label="Anterior">${icone('anterior')}</button>
             <button class="btn" data-nav="0">Hoje</button>
@@ -222,15 +253,15 @@ export function render(el, m) {
         </div>
       </header>
       <div class="cal-busca"><input class="filtro-texto" type="search" id="cal-busca" placeholder="Buscar no calendário: cadeira, aula, avaliação…" value="${esc(estado.busca)}" aria-label="Buscar no calendário"></div>
-      ${resultadosBusca(m)}
+      ${resultadosBusca(mv)}
       <ul class="legenda">
         <li><span class="amostra ev-aula"></span>Aula</li>
         <li><span class="amostra ev-estudo"></span>Estudo</li>
         <li><span class="amostra ev-avaliacao"></span>${icone('alerta', 'ic-mini')}Avaliação</li>
       </ul>
-      <div class="cal-layout">
-        <div class="cal-principal">${estado.visao === 'mes' ? visaoMes(m) : visaoSemana(m)}</div>
-        ${lateralSemData(m)}
+      <div class="cal-layout ${aluna ? 'cal-somente-leitura' : ''}">
+        <div class="cal-principal">${estado.visao === 'mes' ? visaoMes(mv) : visaoSemana(mv)}</div>
+        ${lateralSemData(mv)}
       </div>`;
 
     el.querySelectorAll('[data-nav]').forEach((b) =>
@@ -259,11 +290,22 @@ export function render(el, m) {
         desenhar();
       })
     );
-    el.querySelectorAll('[data-tipo][data-id]').forEach((b) =>
-      b.addEventListener('click', () => detalhe(m, b.dataset.tipo, b.dataset.id))
+    el.querySelectorAll('[data-agenda]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.agenda = b.dataset.agenda;
+        desenhar();
+      })
     );
-    ligarEstudos(el, m);
-    el.querySelector('[data-novo-estudo]').addEventListener('click', () => novoEstudo(m, { data: '' }));
+    el.querySelectorAll('[data-tipo][data-id]').forEach((b) =>
+      b.addEventListener('click', () =>
+        aluna && b.dataset.tipo === 'estudo'
+          ? detalheEstudoAluna(m, aluna, aluna.estudos.find((x) => x.id === b.dataset.id))
+          : detalhe(m, b.dataset.tipo, b.dataset.id))
+    );
+    if (!aluna) {
+      ligarEstudos(el, m);
+      el.querySelector('[data-novo-estudo]').addEventListener('click', () => novoEstudo(m, { data: '' }));
+    }
     const busca = el.querySelector('#cal-busca');
     let t;
     busca.addEventListener('input', () => {

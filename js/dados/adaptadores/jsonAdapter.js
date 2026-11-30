@@ -39,9 +39,9 @@ export class JsonAdapter {
     for (const o of objetos) await this.adicionarLinha(aba, o);
   }
 
-  async atualizarLinha(aba, id, campos) {
+  async atualizarLinha(aba, id, campos, { chave = 'id' } = {}) {
     await this.lerAbas();
-    const linha = (this.memoria[aba] ?? []).find((l) => String(l.id) === String(id));
+    const linha = (this.memoria[aba] ?? []).find((l) => String(l[chave]) === String(id));
     if (!linha) throw new Error(`Não encontrei "${id}" na aba ${aba}.`);
     Object.assign(linha, campos);
   }

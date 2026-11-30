@@ -121,9 +121,11 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 `tipo`: um dos `tipo_material` da Config. `origem`: Minha / Turma / Professor / Livro / IA. `copiado`: TRUE/FALSE (material da turma já copiado para a sua pasta).
 
 ### Cartoes (Método Catarina)
-`id | criado | cadeira_id | assunto | frente | verso | fonte | origem | vence | estabilidade | dificuldade | revisoes | lapsos | ultima | imagem_frente | imagem_verso | anki_id`
+`id | criado | cadeira_id | assunto | frente | verso | fonte | origem | vence | estabilidade | dificuldade | revisoes | lapsos | ultima | imagem_frente | imagem_verso | anki_id | duvida_id`
 
 `anki_id`: identificação do cartão no Anki (nota + número do cartão) — reimportar o mesmo baralho não duplica.
+
+`duvida_id`: preenchido quando o cartão nasce de uma dúvida (botão **Cartão** na dúvida). Esses cartões **não** são mostrados às alunas convidadas.
 
 `origem`: Validado (escritos por você, têm prioridade) / Anki / IA. As colunas `vence` a `ultima` são do agendamento FSRS: o site preenche.
 
@@ -137,6 +139,34 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 
 Assunto sem aula no cronograma (estudo próprio, pesquisa) e/ou ligação com uma 2ª cadeira, onde o assunto aparece como atalho.
 Renomear ou mudar um assunto de cadeira (botão na página do assunto) atualiza todas as abas e, no Drive, a pasta e os nomes dos arquivos.
+
+### Convites
+`email | convidado_em | papel | status | obs | nome | sigla | planilha_id | aceite_em`
+
+`papel`: `leitura` (vê e baixa a planilha e a pasta 20-Medicina), `colaboradora` (idem + envia materiais pela caixa de envio) ou
+`aluna` (MVP: **não** recebe a planilha nem a pasta; usa o Código M pelo portal, com os dados dela). `planilha_id` e `aceite_em`
+são preenchidos pelo portal na primeira entrada da aluna. Para tirar o acesso de uma aluna, escreva `Revogado` em `status`.
+
+## Alunas convidadas (MVP)
+
+A Catarina é a dona de tudo. Cada aluna tem uma planilha própria, **no Drive da Catarina** (`Código M - <nome> (aluna)`, na mesma
+pasta da planilha principal, sem compartilhar com a aluna). O script `ferramentas/caixa-de-envio.gs` é o único caminho dela:
+
+| | Para a aluna | Onde fica |
+|---|---|---|
+| Cadeiras, módulos, aulas, feriados, assuntos, Config | vê (não altera) | planilha da Catarina |
+| Avaliações | vê as datas; **nota, entrega e observação são dela** | planilha da Catarina + aba `Ajustes` dela |
+| Materiais | vê e abre (arquivos liberados só para leitura); envia novos com a sigla | planilha e Drive da Catarina |
+| Cartões da Catarina | estuda os que **não** vieram de dúvidas, com progresso próprio | aba `Ajustes` dela |
+| Estudos, pendências, dúvidas, questões, notas, cartões, revisões, avaliações que ela cria | só dela | planilha dela |
+| Dúvidas, estudos, notas, pendências e questões da Catarina | **não recebe** | — |
+| Ideias (caixinha) | vão para Pendências › Ideias da Catarina, com `[sigla]` | planilha da Catarina |
+| Excluir | não existe | — |
+
+Abas da planilha da aluna: `Estudos`, `Pendencias`, `Duvidas`, `Questoes`, `Notas`, `Cartoes`, `Revisoes`, `Avaliacoes` (mesmas colunas
+daqui), `Ajustes` (`aba | id | campos | atualizado`: campos pessoais em linhas compartilhadas, em JSON) e `Compartilhados`
+(`drive_id | em | status`: arquivos de material já liberados para ela). Prints de dúvidas, cartões e questões dela ficam em
+`20-Medicina/Convidadas/[sigla] [Nome]/`.
 
 ## Onde o site guarda arquivos no Drive
 

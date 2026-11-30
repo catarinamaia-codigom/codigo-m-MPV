@@ -20,23 +20,25 @@ export function aviso(texto) {
   timerAviso = setTimeout(() => el.classList.remove('visivel'), 3200);
 }
 
-export function abrirModal(titulo, corpoHtml) {
-  fecharModal();
+/** fechavel = false: só sai pelos botões do próprio conteúdo (ex.: combinado da aluna). */
+export function abrirModal(titulo, corpoHtml, { fechavel = true } = {}) {
+  document.querySelector('.modal-fundo')?.remove();
   const fundo = document.createElement('div');
   fundo.className = 'modal-fundo';
+  if (!fechavel) fundo.dataset.fixo = '';
   fundo.innerHTML = `
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
       <div class="modal-topo">
         <h2 id="modal-titulo">${esc(titulo)}</h2>
-        <button class="btn-icone" data-fechar aria-label="Fechar">${icone('fechar')}</button>
+        ${fechavel ? `<button class="btn-icone" data-fechar aria-label="Fechar">${icone('fechar')}</button>` : ''}
       </div>
       <div class="modal-corpo">${corpoHtml}</div>
     </div>`;
   fundo.addEventListener('click', (e) => {
-    if (e.target === fundo || e.target.closest('[data-fechar]')) fecharModal();
+    if (fechavel && (e.target === fundo || e.target.closest('[data-fechar]'))) fecharModal();
   });
   document.body.appendChild(fundo);
-  fundo.querySelector('[data-fechar]').focus();
+  (fundo.querySelector('[data-fechar]') ?? fundo.querySelector('button'))?.focus();
 }
 
 export function fecharModal() {
@@ -44,7 +46,7 @@ export function fecharModal() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') fecharModal();
+  if (e.key === 'Escape' && !document.querySelector('.modal-fundo[data-fixo]')) fecharModal();
 });
 
 export function cartao({ titulo, iconeNome, extra = '', corpo, classe = '' }) {

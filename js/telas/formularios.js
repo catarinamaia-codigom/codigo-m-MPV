@@ -109,6 +109,26 @@ function formularioEstudo(m, e) {
 
 // ── Avaliações ──────────────────────────────────────────
 
+/**
+ * Aluna convidada numa avaliação compartilhada pela Catarina: a data e o
+ * conteúdo são da turma; nota, entrega e observação são só dela.
+ */
+function minhaNotaNaAvaliacao(m, a) {
+  abrirFormulario({
+    titulo: a.titulo,
+    intro: `${nomeCadeira(m, a.cadeiraId)} · ${a.tipo} · ${a.data.split('-').reverse().join('/')}${a.conteudo ? `\nConteúdo: ${a.conteudo}` : ''}\nData e conteúdo são da turma. Nota, entrega e observação são só suas.`,
+    campos: [
+      { nome: 'nota', rotulo: 'Quanto tirei', tipo: 'number', valor: a.nota ?? '', min: 0, dica: `Vale ${a.vale ?? '—'} · em branco = ainda não saiu` },
+      { nome: 'entrega', rotulo: 'Entrega no Classroom', tipo: 'radios', opcoes: ops(SITUACOES_ENTREGA), valor: a.entrega || 'Pendente', largo: true },
+      { nome: 'obs', rotulo: 'Minha observação', tipo: 'textarea', valor: a.obs, largo: true },
+    ],
+    aoSalvar: async (v) => {
+      await atualizar('Avaliacoes', a.id, { nota: numero(v.nota), entrega: v.entrega, obs: v.obs });
+      salvo('Avaliação');
+    },
+  });
+}
+
 export const SITUACOES_ENTREGA = ['Pendente', 'Enviado no Classroom', 'Não precisa'];
 
 export function novaAvaliacao(m, { cadeiraId = '' } = {}) {
@@ -135,6 +155,7 @@ export function novaAvaliacao(m, { cadeiraId = '' } = {}) {
 
 /** Abre uma avaliação para mudar data, link, observação, nota e entrega. */
 export function editarAvaliacao(m, a) {
+  if (a.de === 'dona') return minhaNotaNaAvaliacao(m, a);
   abrirFormulario({
     titulo: a.titulo,
     intro: `${nomeCadeira(m, a.cadeiraId)} · ${a.tipo}${a.conteudo ? `\nConteúdo: ${a.conteudo}` : ''}`,
@@ -280,6 +301,10 @@ function formularioMaterial(m, x) {
   const editar = Boolean(x.id);
   const quem = papelAtual(m);
   if (quem.papel === 'colaboradora') return formularioColaboradora(m, x, quem);
+  if (quem.papel === 'aluna') {
+    if (!editar) return formularioColaboradora(m, x, quem);
+    if (x.de === 'dona') return aviso('Este material é da Catarina: só ela altera.');
+  }
   const tipos = m.config.tiposMaterial.map((t) => t.nome);
   abrirFormulario({
     titulo: editar ? 'Material' : 'Adicionar material',
@@ -357,7 +382,7 @@ function formularioColaboradora(m, x, quem) {
 
 // ── Cartões ─────────────────────────────────────────────
 
-export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso = '', fonte = '' } = {}) {
+export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso = '', fonte = '', duvidaId = '' } = {}) {
   abrirFormulario({
     titulo: 'Novo cartão (Método Catarina)',
     intro: 'Uma pergunta por cartão. Cartões que você escreve contam como validados e entram primeiro. Dá para colar um print na frente e outro no verso.',
@@ -377,7 +402,8 @@ export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso
       const opc = { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'cartao', progresso };
       const rf = f && (await guardarArquivo(m, f, { ...opc, tipo: 'Cartao frente', sufixo: id }));
       const rv = t && (await guardarArquivo(m, t, { ...opc, tipo: 'Cartao verso', sufixo: id }));
-      await adicionar('Cartoes', { id, criado: m.hoje, origem: 'Validado', vence: m.hoje, revisoes: 0, lapsos: 0, ...campos, imagem_frente: rf?.id ?? '', imagem_verso: rv?.id ?? '' });
+      // duvida_id: cartão que nasceu de uma dúvida não é compartilhado com alunas convidadas
+      await adicionar('Cartoes', { id, criado: m.hoje, origem: 'Validado', vence: m.hoje, revisoes: 0, lapsos: 0, ...campos, imagem_frente: rf?.id ?? '', imagem_verso: rv?.id ?? '', duvida_id: duvidaId });
       salvo('Cartão');
     },
   });

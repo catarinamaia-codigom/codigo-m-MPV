@@ -20,9 +20,10 @@ export const COLUNAS = {
   Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status'],
-  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id'],
+  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
-  Convites: ['email', 'convidado_em', 'papel', 'status', 'obs', 'nome', 'sigla'],
+  // planilha_id e aceite_em: só para alunas (preenchidos pelo portal)
+  Convites: ['email', 'convidado_em', 'papel', 'status', 'obs', 'nome', 'sigla', 'planilha_id', 'aceite_em'],
   // Assuntos criados à mão e ligação com uma 2ª cadeira (atalho)
   Assuntos: ['id', 'cadeira_id', 'assunto', 'cadeira_secundaria', 'criado', 'obs'],
 };
@@ -202,6 +203,19 @@ export class SheetsAdapter {
     return primeiraVez;
   }
 
+  /** Lê só algumas abas (ex.: a planilha de uma aluna convidada). Abas que não existem voltam vazias. */
+  async lerAbasLista(lista) {
+    const meta = await this.req('?fields=sheets.properties(title)');
+    const existentes = new Set(meta.sheets.map((x) => x.properties.title));
+    const presentes = lista.filter((a) => existentes.has(a));
+    const abas = Object.fromEntries(lista.map((a) => [a, []]));
+    if (!presentes.length) return abas;
+    const ranges = presentes.map((a) => `ranges=${encodeURIComponent(aspas(a))}`).join('&');
+    const { valueRanges } = await this.req(`/values:batchGet?${ranges}`);
+    valueRanges.forEach((vr, i) => (abas[presentes[i]] = linhasParaObjetos(vr.values)));
+    return abas;
+  }
+
   /** Lê todas as abas. */
   async lerAbas() {
     const ranges = ABAS.map((a) => `ranges=${encodeURIComponent(aspas(a))}`).join('&');
@@ -231,11 +245,11 @@ export class SheetsAdapter {
     );
   }
 
-  /** Altera campos da linha cujo "id" é o informado. */
-  async atualizarLinha(aba, id, campos) {
+  /** Altera campos da linha cujo "id" (ou outra coluna-chave, ex.: email) é o informado. */
+  async atualizarLinha(aba, id, campos, { chave = 'id' } = {}) {
     const { values = [] } = await this.req(`/values/${encodeURIComponent(aspas(aba))}`);
     const [cab = [], ...linhas] = values;
-    const colId = cab.indexOf('id');
+    const colId = cab.indexOf(chave);
     const idx = linhas.findIndex((l) => String(l[colId] ?? '') === String(id));
     if (colId < 0 || idx < 0) throw new Error(`Não encontrei "${id}" na aba ${aba}. Recarregue a página.`);
     const linhaPlanilha = idx + 2; // +1 do cabeçalho, +1 porque começa em 1

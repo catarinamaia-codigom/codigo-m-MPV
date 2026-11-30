@@ -4,6 +4,10 @@
 // • Sem login: MODO SIMULAÇÃO (data/simulacao.json, nada é gravado).
 // • Com login Google: PLANILHA "Código M - Dados" no Drive da Catarina.
 //   No primeiro login a planilha é criada/preenchida com o JSON.
+// • Aluna convidada (MVP): PORTAL (script na conta da Catarina). Ela não
+//   recebe a planilha; vê o compartilhado e grava só na planilha dela.
+// • A Catarina também lê a planilha de cada aluna (dúvidas, cartões e
+//   estudos), que aparecem com a sigla e podem ser recolhidos ou ocultados.
 // As telas só usam as funções daqui e de consultas.js.
 // ─────────────────────────────────────────────────────────────
 
@@ -13,9 +17,11 @@ import { normalizar } from './normalizar.js';
 import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
+import { PortalAdapter, ErroLoginPortal } from './portal.js';
 
 const json = new JsonAdapter('data/simulacao.json');
 const planilha = new SheetsAdapter({ planilhaId: GOOGLE.planilhaId, obterToken: google.tokenAtual });
+const portal = new PortalAdapter();
 
 let adaptador = json;
 let modelo = null;
@@ -31,7 +37,16 @@ export async function carregar() {
   avisoCarga = '';
   planilhaPreenchida = false;
   adaptador = json;
-  if (google.configurado() && google.conectado()) {
+  if (google.configurado() && google.ehAluna()) {
+    try {
+      abas = await portal.lerAbas();
+      adaptador = portal;
+    } catch (erro) {
+      console.error(erro);
+      if (erro instanceof ErroLoginPortal || /convidad/i.test(erro.message)) google.sair({ revogar: false });
+      avisoCarga = erro.message;
+    }
+  } else if (google.configurado() && google.conectado()) {
     try {
       planilhaPreenchida = await planilha.garantirEstrutura(async () => montarSemente(await json.lerOriginal()));
       abas = await planilha.lerAbas();
@@ -47,7 +62,35 @@ export async function carregar() {
   const hojeUrl = normalizarData(new URLSearchParams(location.search).get('hoje'));
   modelo = normalizar(abas, { modo: adaptador.modo, hojeReal: paraISO(new Date()) });
   if (hojeUrl) modelo.hoje = hojeUrl;
+  modelo.quem = adaptador === portal ? portal.quem : null;
+  modelo.convidadas = adaptador === planilha ? await lerAlunas(abas, modelo) : [];
   return modelo;
+}
+
+/**
+ * Visão da Catarina: lê a planilha de cada aluna convidada (só dúvidas,
+ * cartões, revisões e estudos). Uma planilha com problema não impede o resto.
+ */
+async function lerAlunas(abas, m) {
+  const alunas = m.convites.filter((c) => c.papel === 'aluna' && c.planilhaId && !/revogad|removid/i.test(c.status));
+  const lidas = await Promise.all(alunas.map(async (c) => {
+    try {
+      const dela = await new SheetsAdapter({ planilhaId: c.planilhaId, obterToken: google.tokenAtual }).lerAbasLista(['Estudos', 'Duvidas', 'Cartoes', 'Revisoes']);
+      return montarConvidada(abas, dela, c);
+    } catch (erro) {
+      console.warn(`Planilha de ${c.nome} indisponível:`, erro.message);
+      return { ...montarConvidada(abas, {}, c), erro: erro.message };
+    }
+  }));
+  return lidas;
+}
+
+/** Dados de uma aluna, já normalizados e marcados com a sigla dela. */
+export function montarConvidada(abasDona, dela, convite) {
+  const sigla = convite.sigla || convite.nome.charAt(0).toUpperCase();
+  const marcar = (linhas = []) => linhas.map((l) => ({ ...l, _de: sigla }));
+  const n = normalizar({ ...abasDona, Estudos: marcar(dela.Estudos), Duvidas: marcar(dela.Duvidas), Cartoes: marcar(dela.Cartoes), Revisoes: dela.Revisoes ?? [] }, {});
+  return { sigla, nome: convite.nome || convite.email, email: convite.email, estudos: n.estudos, duvidas: n.duvidas, cartoes: n.cartoes, revisoes: n.revisoes };
 }
 
 /** Modelo já carregado (as telas chamam depois de carregar()). */
@@ -57,6 +100,8 @@ export function dados() {
 }
 
 export const emSimulacao = () => adaptador.modo === 'simulacao';
+/** true quando quem entrou é aluna convidada (dados pelo portal). */
+export const viaPortal = () => adaptador.modo === 'portal';
 export const mensagemCarga = () => avisoCarga;
 export const acabouDePreencher = () => planilhaPreenchida;
 export const linkPlanilha = () => (GOOGLE.planilhaId ? planilha.url : '');
@@ -76,6 +121,12 @@ export async function adicionarVarias(aba, objetos, { silencioso = false } = {})
 /** Altera campos de uma linha pelo id (ex.: atualizar('Estudos', 'E003', {feito: true})). */
 export async function atualizar(aba, id, campos, { silencioso = false } = {}) {
   await adaptador.atualizarLinha(aba, id, campos);
+  if (!silencioso) avisarMudanca();
+}
+
+/** Altera a linha achada por outra coluna (ex.: atualizarPor('Convites', 'email', 'x@y', {papel: 'aluna'})). */
+export async function atualizarPor(aba, chave, valor, campos, { silencioso = false } = {}) {
+  await adaptador.atualizarLinha(aba, valor, campos, { chave });
   if (!silencioso) avisarMudanca();
 }
 

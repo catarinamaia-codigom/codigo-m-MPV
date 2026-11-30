@@ -19,6 +19,13 @@ export const GOOGLE = {
     caixa: '17_NUvR4MrzjWHOpzvZNRY2hxBs7GfOgu', // 90-Entrada/Caixa
   },
 };
-// E-mail do login: identifica convidadas (leitura ou colaboradora)
+// E-mail do login: identifica convidadas (leitura, colaboradora ou aluna)
 GOOGLE.escopoEmail = 'https://www.googleapis.com/auth/userinfo.email';
 GOOGLE.escopos = `${GOOGLE.escopoPlanilha} ${GOOGLE.escopoDrive} ${GOOGLE.escopoEmail}`;
+// Aluna convidada (MVP): entra só com o e-mail. Não recebe a planilha nem o
+// Drive da Catarina; tudo passa pelo portal (script na conta da Catarina).
+GOOGLE.escoposAluna = GOOGLE.escopoEmail;
+// Endereço do portal (o mesmo da caixa de envio, termina em /exec). Pode
+// ficar vazio: o link do convite leva o endereço (?portal=…) e o navegador
+// da aluna guarda.
+GOOGLE.portalUrl = '';

@@ -170,6 +170,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       vale: txt(a.vale) === '' ? null : num(a.vale, 10),
       nota: txt(a.nota) === '' ? null : num(a.nota, 0),
       entrega: txt(a.entrega),
+      de: txt(a._de), // 'dona' = avaliação compartilhada pela Catarina (visão da aluna)
     }))
     .filter((a) => a.data)
     .sort(porDataHora);
@@ -187,6 +188,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       tipo: txt(e.tipo) || 'Estudo',
       obs: txt(e.obs),
       avaliacaoId: txt(e.avaliacao_id),
+      de: txt(e._de), // sigla da aluna convidada (visão da Catarina)
     }))
     .filter((e) => e.id && e.atividade)
     .sort((a, b) => (a.data ? 0 : 1) - (b.data ? 0 : 1) || porDataHora(a, b));
@@ -223,6 +225,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       imagem: txt(d.imagem),
       materialId: txt(d.material_id),
       assuntosExtra: lerAtalhos(d.assuntos_extra),
+      de: txt(d._de), // sigla da aluna convidada (visão da Catarina)
     }))
     .filter((d) => d.id && d.pergunta)
     // Mais novas em cima: pela data e, no mesmo dia, pela ordem em que foram escritas (o id carrega o horário)
@@ -286,6 +289,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
         avaliacaoId: txt(x.avaliacao_id),
         assuntosExtra: lerAtalhos(x.assuntos_extra),
         status: txt(x.status), // '' | 'A excluir' | 'Excluído'
+        de: txt(x._de), // 'dona' = material da Catarina (visão da aluna)
       };
     })
     .filter((x) => x.id && (x.titulo || x.link))
@@ -311,6 +315,8 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       imagemFrente: txt(c.imagem_frente),
       imagemVerso: txt(c.imagem_verso),
       ankiId: txt(c.anki_id),
+      duvidaId: txt(c.duvida_id),
+      de: txt(c._de), // 'dona' (visão da aluna) ou sigla da aluna (visão da Catarina)
     }))
     .filter((c) => c.id && c.frente);
 
@@ -319,7 +325,10 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .filter((r) => r.data && r.cartaoId && r.nota >= 1);
 
   const convites = (abas.Convites ?? [])
-    .map((c) => ({ email: txt(c.email).toLowerCase(), nome: txt(c.nome), sigla: txt(c.sigla), convidadoEm: normalizarData(c.convidado_em), papel: txt(c.papel).toLowerCase() || 'leitura', status: txt(c.status), obs: txt(c.obs) }))
+    .map((c) => ({
+      email: txt(c.email).toLowerCase(), nome: txt(c.nome), sigla: txt(c.sigla).toUpperCase(), convidadoEm: normalizarData(c.convidado_em),
+      papel: txt(c.papel).toLowerCase() || 'leitura', status: txt(c.status), obs: txt(c.obs), planilhaId: txt(c.planilha_id), aceiteEm: normalizarData(c.aceite_em),
+    }))
     .filter((c) => c.email);
 
   const assuntos = (abas.Assuntos ?? [])

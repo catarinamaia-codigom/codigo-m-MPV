@@ -1,72 +1,99 @@
 /**
- * Código M — Caixa de envio para colaboradoras.
+ * Código M — Caixa de envio das colaboradoras e PORTAL DAS ALUNAS.
  *
  * Roda na conta da Catarina (Implantar › App da Web › Executar como: eu;
  * Quem pode acessar: Qualquer pessoa — o login é conferido aqui dentro).
- * A colaboradora envia o arquivo pelo site; este script confere quem ela é,
- * grava o arquivo NO DRIVE DA CATARINA (dona do arquivo) na pasta certa,
- * com a sigla dela no início do nome, e registra na aba Materiais.
- * A colaboradora continua só com acesso de leitura.
  *
- * Gratuito: usa só serviços do Google (Drive, Planilhas, UrlFetch).
+ * Colaboradora (aba Convites, papel "colaboradora"): só envia arquivos.
+ *   O arquivo nasce NO DRIVE DA CATARINA (dona), com a sigla no nome, e
+ *   entra na aba Materiais. Ela continua só com acesso de leitura.
+ *
+ * Aluna (papel "aluna", ex.: Carol no MVP): usa o Código M inteiro, mas
+ *   NUNCA recebe a planilha da Catarina. Tudo passa por aqui:
+ *   - lê o que é compartilhado (cadeiras, aulas, avaliações sem notas,
+ *     materiais e os cartões que não vieram de dúvidas);
+ *   - lê e grava os próprios dados numa planilha só dela, que fica no
+ *     Drive da Catarina ("Código M - <nome> (aluna)"): estudos, pendências,
+ *     dúvidas, questões, notas, cartões, revisões e as avaliações que criar;
+ *   - nas linhas compartilhadas, só guarda campos pessoais (nota, entrega,
+ *     presença, progresso dos cartões, "copiado") na aba Ajustes dela;
+ *   - não existe ação de excluir: materiais não vão para a lixeira e a
+ *     Catarina não perde nada;
+ *   - os arquivos que ela envia ficam no Drive da Catarina (a dona);
+ *   - as ideias dela vão para Pendências › Ideias da Catarina, com a sigla.
+ *
+ * Gratuito: usa só serviços do Google (Drive, Planilhas, UrlFetch, Cache).
  */
 
 // ── Ajuste só se mudar de planilha, de pasta ou de login ─────────────
-var PLANILHA_ID = '1GvvNTCEW-EBs0ViZJPJxZrvWPVik08xB4xARQN3JgAg';   // Código M - Dados
-var PASTA_CONHECIMENTO_ID = '1TvtWESRwK3WOz2CjzZYpp22pm5MFKDrF';    // 20-Medicina/Conhecimento
-var CLIENT_ID = '942435104265-868tju9qfakp1fbhdb4j9ljd61beejvd.apps.googleusercontent.com';  // ID do cliente OAuth do Código M (o mesmo do js/config.js do site)
+var PLANILHA_ID = '1GvvNTCEW-EBs0ViZJPJxZrvWPVik08xB4xARQN3JgAg'; // Código M - Dados
+var PASTAS = {
+  medicina: '1pO7v9XIET7K9eKSQQ-1pH3lDfYgJ0aXg', // 20-Medicina
+  conhecimento: '1TvtWESRwK3WOz2CjzZYpp22pm5MFKDrF', // 20-Medicina/Conhecimento
+  periodos: '1Q2FFI57HqJ6bAxGdg37c2TZvXOC1O5RZ', // 20-Medicina/Periodos
+};
+var CLIENT_ID = '942435104265-868tju9qfakp1fbhdb4j9ljd61beejvd.apps.googleusercontent.com'; // o mesmo do js/config.js
 var LIMITE_MB = 35;
 
+// Abas da planilha de cada aluna (mesmas colunas da planilha da Catarina)
+var COLUNAS_DELA = {
+  Estudos: ['id', 'data', 'inicio', 'fim', 'cadeira_id', 'assunto', 'atividade', 'feito', 'tipo', 'obs', 'avaliacao_id'],
+  Pendencias: ['id', 'descricao', 'cadeira_id', 'prazo', 'status', 'prioridade'],
+  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra'],
+  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem'],
+  Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
+  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
+  Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
+  Avaliacoes: ['id', 'data', 'hora', 'fim', 'cadeira_id', 'titulo', 'tipo', 'conteudo', 'turma', 'local', 'obs', 'link', 'vale', 'nota', 'entrega'],
+  Ajustes: ['aba', 'id', 'campos', 'atualizado'],
+  Compartilhados: ['drive_id', 'em', 'status'],
+};
+// Abas em que a aluna grava linhas novas (na planilha dela)
+var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes'];
+// Abas da Catarina que a aluna lê (sem as pessoais: Estudos, Dúvidas, Notas…)
+var COMPARTILHADAS = ['Config', 'Modulos', 'Cadeiras', 'Aulas', 'Avaliacoes', 'Feriados', 'Materiais', 'Cartoes', 'Assuntos'];
+// Campos pessoais de linhas compartilhadas: cada uma tem o seu (vão para Ajustes)
+var PESSOAIS = {
+  Aulas: ['aconteceu', 'presente'],
+  Avaliacoes: ['nota', 'entrega', 'obs'],
+  Materiais: ['copiado'],
+  Cartoes: ['vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima'],
+};
+// O que a aluna vê nesses campos antes de preencher os dela (nada da Catarina)
+var EM_BRANCO = {
+  Aulas: { presente: '' },
+  Avaliacoes: { nota: '', entrega: 'Pendente', obs: '' },
+  Materiais: { copiado: '' },
+  Cartoes: { vence: '', estabilidade: '', dificuldade: '', revisoes: '0', lapsos: '0', ultima: '' },
+};
+var SO_A_DONA = 'Só a Catarina pode alterar isso no Código M.';
+
+// ─────────────────────────────────────────────────────────────────────
+
 function doGet() {
-  return json_({ ok: true, servico: 'Código M · caixa de envio' });
+  return json_({ ok: true, servico: 'Código M · caixa de envio e portal das alunas' });
 }
 
 function doPost(e) {
   try {
     var dados = JSON.parse(e.postData.contents);
     var email = conferirLogin_(dados.token);
-    var pessoa = colaboradora_(email);
-
-    if (!dados.arquivo || !dados.nomeArquivo) throw new Error('Arquivo não recebido.');
-    var bytes = Utilities.base64Decode(dados.arquivo);
-    if (bytes.length > LIMITE_MB * 1024 * 1024) throw new Error('Arquivo maior que ' + LIMITE_MB + ' MB.');
-
-    var aba = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Materiais');
-    var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
-    var colHash = cab.indexOf('hash');
-
-    // Mesmo arquivo de novo? Não duplica.
-    var hash = String(dados.hash || '');
-    if (hash && colHash >= 0 && aba.getLastRow() > 1) {
-      var hashes = aba.getRange(2, colHash + 1, aba.getLastRow() - 1, 1).getValues();
-      for (var i = 0; i < hashes.length; i++) {
-        if (String(hashes[i][0]) === hash) return json_({ ok: true, jaExistia: true });
-      }
-    }
-
-    // Pasta: Conhecimento/[Cadeira]/[Assunto]/  (sem assunto: [_A-classificar])
-    var pasta = garantirPasta_(DriveApp.getFolderById(PASTA_CONHECIMENTO_ID), bloco_(dados.cadeira || 'Sem cadeira'));
-    pasta = garantirPasta_(pasta, dados.assunto ? bloco_(dados.assunto) : '[_A-classificar]');
-
-    var nome = '[' + pessoa.sigla + '] ' + String(dados.nomeArquivo).replace(/[\\/:*?"<>|]/g, ' ');
-    var blob = Utilities.newBlob(bytes, dados.tipoMime || 'application/octet-stream', nome);
-    var arquivo = pasta.createFile(blob);
-    arquivo.setDescription('Código M · enviado por ' + pessoa.nome + ' (' + email + ')');
-
-    var linha = {
-      id: 'M-' + new Date().getTime().toString(36),
-      criado: Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd'),
-      cadeira_id: dados.cadeiraId || '', assunto: dados.assunto || '', tipo: dados.tipo || 'Arquivo',
-      titulo: '[' + pessoa.sigla + '] ' + (dados.titulo || dados.nomeOriginal || nome),
-      link: arquivo.getUrl(), origem: 'Colaboradora', copiado: '', obs: dados.obs || '',
-      drive_id: arquivo.getId(), hash: hash, nome_original: dados.nomeOriginal || '', autor: pessoa.sigla,
-    };
-    aba.appendRow(cab.map(function (c) { return linha[c] !== undefined ? linha[c] : ''; }));
-    return json_({ ok: true, id: arquivo.getId(), link: arquivo.getUrl(), nome: nome });
+    var acao = dados.acao || 'enviar';
+    if (acao === 'enviar') return json_(enviar_(email, dados));
+    var pessoa = aluna_(email);
+    if (acao === 'ler') return json_(ler_(pessoa));
+    if (acao === 'adicionar') return json_(comTrava_(function () { return adicionar_(pessoa, dados.aba, dados.linhas || []); }));
+    if (acao === 'atualizar') return json_(comTrava_(function () { return atualizar_(pessoa, dados.aba, dados.mudancas || []); }));
+    if (acao === 'imagem') return json_(imagem_(pessoa, String(dados.id || '')));
+    if (acao === 'aceitar') return json_(aceitar_(pessoa));
+    throw new Error('Ação desconhecida: ' + acao);
   } catch (erro) {
-    return json_({ ok: false, erro: String(erro.message || erro) });
+    var msg = String((erro && erro.message) || erro);
+    return json_({ ok: false, erro: msg, login: /login|Entre com Google/i.test(msg) });
   }
 }
+
+// ── Quem é ───────────────────────────────────────────────────────────
 
 /** Confere o login do Google enviado pelo site e devolve o e-mail. */
 function conferirLogin_(token) {
@@ -79,20 +106,507 @@ function conferirLogin_(token) {
   return String(info.email).toLowerCase();
 }
 
-/** A pessoa precisa estar na aba Convites como colaboradora. */
-function colaboradora_(email) {
+/** Linha da pessoa na aba Convites (com os papéis aceitos). */
+function convidada_(email, papeis) {
   var aba = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Convites');
   if (!aba) throw new Error('Nenhum convite registrado.');
-  var valores = aba.getDataRange().getValues();
-  var cab = valores[0];
-  var col = function (n) { return cab.indexOf(n); };
+  var valores = aba.getDataRange().getDisplayValues();
+  var cab = valores[0].map(function (c) { return String(c).trim(); });
   for (var i = 1; i < valores.length; i++) {
-    var l = valores[i];
-    if (String(l[col('email')]).toLowerCase().trim() === email && String(l[col('papel')]).toLowerCase() === 'colaboradora') {
-      return { sigla: String(l[col('sigla')] || 'C').trim(), nome: String(l[col('nome')] || email) };
+    var l = objeto_(cab, valores[i]);
+    var papel = String(l.papel).toLowerCase().trim();
+    var revogado = /revogad|removid|cancelad/i.test(l.status);
+    if (String(l.email).toLowerCase().trim() === email && papeis.indexOf(papel) >= 0 && !revogado) {
+      return {
+        email: email, papel: papel, linha: i + 1, cabecalho: cab,
+        sigla: String(l.sigla || 'C').trim().toUpperCase(),
+        nome: String(l.nome || email).trim(),
+        planilhaId: String(l.planilha_id || '').trim(),
+        aceite: String(l.aceite_em || '').trim(),
+        status: String(l.status || '').trim(),
+      };
     }
   }
-  throw new Error('Este e-mail não está convidado como colaboradora.');
+  throw new Error(papeis.length === 1 && papeis[0] === 'aluna'
+    ? 'Este e-mail não está convidado como aluna do Código M.'
+    : 'Este e-mail não está convidado como colaboradora.');
+}
+
+function aluna_(email) {
+  return convidada_(email, ['aluna']);
+}
+
+/** Grava um valor na linha do convite (cria a coluna se faltar). */
+function gravarNoConvite_(pessoa, coluna, valor) {
+  var aba = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Convites');
+  var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0].map(function (c) { return String(c).trim(); });
+  var c = cab.indexOf(coluna);
+  if (c < 0) {
+    c = cab.length;
+    aba.getRange(1, c + 1).setValue(coluna);
+  }
+  aba.getRange(pessoa.linha, c + 1).setValue(valor);
+}
+
+// ── Planilha da aluna ────────────────────────────────────────────────
+
+/** Abre (ou cria, no Drive da Catarina) a planilha só da aluna. */
+function planilhaDela_(pessoa) {
+  var ss = null;
+  if (pessoa.planilhaId) {
+    try {
+      ss = SpreadsheetApp.openById(pessoa.planilhaId);
+    } catch (e) {
+      ss = null; // apagada ou sem acesso: cria outra
+    }
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Código M - ' + pessoa.nome + ' (aluna)');
+    ss.setSpreadsheetLocale('pt_BR');
+    ss.setSpreadsheetTimeZone('America/Recife');
+    var arquivo = DriveApp.getFileById(ss.getId());
+    var pais = DriveApp.getFileById(PLANILHA_ID).getParents();
+    if (pais.hasNext()) arquivo.moveTo(pais.next());
+    arquivo.setDescription('Código M · dados de ' + pessoa.nome + ' (' + pessoa.email + '). Dona: Catarina. Não compartilhar com a aluna.');
+    pessoa.planilhaId = ss.getId();
+    gravarNoConvite_(pessoa, 'planilha_id', ss.getId());
+    CacheService.getScriptCache().remove('estrutura_' + ss.getId());
+  }
+  garantirAbas_(ss);
+  return ss;
+}
+
+/** Cria as abas que faltam e acrescenta colunas novas no fim do cabeçalho. */
+function garantirAbas_(ss) {
+  var cache = CacheService.getScriptCache();
+  var chave = 'estrutura_' + ss.getId();
+  if (cache.get(chave)) return;
+  var nomes = Object.keys(COLUNAS_DELA);
+  nomes.forEach(function (nome, i) {
+    var aba = ss.getSheetByName(nome);
+    if (!aba) {
+      var primeira = ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0 && i === 0;
+      aba = primeira ? ss.getSheets()[0].setName(nome) : ss.insertSheet(nome);
+    }
+    var cols = COLUNAS_DELA[nome];
+    if (aba.getLastRow() === 0) {
+      aba.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+      aba.setFrozenRows(1);
+    } else {
+      var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0].map(function (c) { return String(c).trim(); });
+      var faltam = cols.filter(function (c) { return cab.indexOf(c) < 0; });
+      if (faltam.length) aba.getRange(1, cab.length + 1, 1, faltam.length).setValues([faltam]);
+    }
+  });
+  cache.put(chave, '1', 21600);
+}
+
+// ── Ler ──────────────────────────────────────────────────────────────
+
+function ler_(pessoa) {
+  var inicio = Date.now();
+  var v = visaoDe_(pessoa);
+  var abas = v.abas;
+  compartilharPendentes_(pessoa, abas.Materiais, v.dela, v.minhas.Compartilhados, 8000 - (Date.now() - inicio));
+  return {
+    ok: true,
+    abas: abas,
+    quem: { papel: 'aluna', sigla: pessoa.sigla, nome: pessoa.nome, email: pessoa.email, aceite: pessoa.aceite },
+  };
+}
+
+/** Lê as duas planilhas e monta o que a aluna pode ver. */
+function visaoDe_(pessoa) {
+  var principal = SpreadsheetApp.openById(PLANILHA_ID);
+  var dela = planilhaDela_(pessoa);
+  var daDona = {};
+  COMPARTILHADAS.concat(['Duvidas']).forEach(function (n) { daDona[n] = lerAba_(principal.getSheetByName(n)); });
+  var minhas = {};
+  Object.keys(COLUNAS_DELA).forEach(function (n) { minhas[n] = lerAba_(dela.getSheetByName(n)); });
+  return { abas: montarVisaoAluna_(daDona, minhas, pessoa), dela: dela, minhas: minhas };
+}
+
+/**
+ * Junta o que é compartilhado (sem nada pessoal da Catarina) com os dados
+ * da aluna. Função pura: testada no site (tests/portal.test.mjs).
+ * @param daDona  {Aba: [linhas]} da planilha da Catarina (inclui Duvidas,
+ *                usada só para esconder cartões que nasceram de dúvidas)
+ * @param minhas  {Aba: [linhas]} da planilha da aluna (inclui Ajustes)
+ */
+function montarVisaoAluna_(daDona, minhas, pessoa) {
+  var abas = {};
+  COMPARTILHADAS.forEach(function (n) { abas[n] = (daDona[n] || []).slice(); });
+  var perguntas = {};
+  (daDona.Duvidas || []).forEach(function (d) { if (d.pergunta) perguntas[chaveTexto_(d.pergunta)] = true; });
+
+  abas.Materiais = abas.Materiais
+    .filter(function (x) { return !/^(a excluir|exclu[ií]do)$/i.test(String(x.status || '').trim()); })
+    .map(function (x) { return marcar_(x, String(x.autor || '').toUpperCase() === pessoa.sigla ? '' : 'dona'); });
+  abas.Cartoes = abas.Cartoes
+    .filter(function (c) { return cartaoCompartilhavel_(c, perguntas); })
+    .map(function (c) { return marcar_(limpar_(c, EM_BRANCO.Cartoes), 'dona'); });
+  abas.Avaliacoes = abas.Avaliacoes.map(function (a) { return marcar_(limpar_(a, EM_BRANCO.Avaliacoes), 'dona'); });
+  abas.Aulas = abas.Aulas.map(function (a) { return limpar_(a, EM_BRANCO.Aulas); });
+
+  ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
+  abas.Cartoes = abas.Cartoes.concat(minhas.Cartoes || []);
+  abas.Avaliacoes = abas.Avaliacoes.concat(minhas.Avaliacoes || []);
+  abas.Convites = [{ email: pessoa.email, nome: pessoa.nome, sigla: pessoa.sigla, papel: 'aluna', status: pessoa.status, aceite_em: pessoa.aceite }];
+  aplicarAjustes_(abas, minhas.Ajustes || []);
+  return abas;
+}
+
+/** Cartões da Catarina que a aluna pode estudar: os que não nasceram de dúvidas. */
+function cartaoCompartilhavel_(c, perguntas) {
+  if (String(c.duvida_id || '').trim()) return false;
+  if (/^(autom[aá]tico|d[uú]vida)$/i.test(String(c.origem || '').trim())) return false;
+  return !perguntas[chaveTexto_(c.frente)];
+}
+
+function chaveTexto_(t) {
+  return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80);
+}
+
+/** Aplica os campos pessoais guardados na aba Ajustes da aluna. */
+function aplicarAjustes_(abas, ajustes) {
+  ajustes.forEach(function (aj) {
+    var lista = abas[aj.aba];
+    if (!lista) return;
+    var campos;
+    try {
+      campos = JSON.parse(aj.campos || '{}');
+    } catch (e) {
+      return;
+    }
+    var permitidos = PESSOAIS[aj.aba] || [];
+    lista.forEach(function (linha) {
+      if (String(linha.id) !== String(aj.id)) return;
+      Object.keys(campos).forEach(function (k) { if (permitidos.indexOf(k) >= 0) linha[k] = campos[k]; });
+    });
+  });
+}
+
+function limpar_(linha, campos) {
+  var o = {};
+  Object.keys(linha).forEach(function (k) { o[k] = linha[k]; });
+  Object.keys(campos).forEach(function (k) { o[k] = campos[k]; });
+  return o;
+}
+
+function marcar_(linha, de) {
+  if (de) linha._de = de;
+  return linha;
+}
+
+// ── Gravar (sem excluir) ─────────────────────────────────────────────
+
+/**
+ * Decide onde cada gravação vai. Função pura (testada no site):
+ * devolve {destino: 'dela'|'dona'|'ajuste', ...} ou lança erro.
+ */
+function decidirAdicao_(aba, linha, pessoa) {
+  if (aba === 'Pendencias' && /^IDEIA/.test(String(linha.id || ''))) {
+    var ideia = limpar_(linha, {});
+    ideia.descricao = '[' + pessoa.sigla + '] ' + String(linha.descricao || '');
+    return { destino: 'dona', aba: 'Pendencias', linha: ideia };
+  }
+  if (DELA.indexOf(aba) >= 0) return { destino: 'dela', aba: aba, linha: linha };
+  if (aba === 'Materiais') {
+    var mat = limpar_(linha, { autor: pessoa.sigla, origem: 'Colaboradora', status: '' });
+    var titulo = String(linha.titulo || '');
+    if (titulo.indexOf('[' + pessoa.sigla + ']') !== 0) mat.titulo = '[' + pessoa.sigla + '] ' + titulo;
+    return { destino: 'dona', aba: 'Materiais', linha: mat };
+  }
+  throw new Error(SO_A_DONA);
+}
+
+/**
+ * Mudança numa linha que NÃO é da aluna: só campos pessoais, que viram
+ * ajuste. Materiais que ela mesma enviou podem ser corrigidos, mas nunca
+ * excluídos. Função pura (testada no site).
+ */
+function decidirMudancaCompartilhada_(aba, linhaDona, campos, pessoa) {
+  if (!linhaDona) throw new Error('Não encontrei esse registro. Recarregue a página.');
+  if (aba === 'Materiais' && /exclu/i.test(String(campos.status || ''))) throw new Error('No Código M você não pode excluir materiais.');
+  var permitidos = PESSOAIS[aba] || [];
+  var pessoais = {};
+  Object.keys(campos).forEach(function (k) { if (permitidos.indexOf(k) >= 0) pessoais[k] = campos[k]; });
+  if (Object.keys(pessoais).length) return { destino: 'ajuste', campos: pessoais };
+  if (aba === 'Materiais' && String(linhaDona.autor || '').toUpperCase() === pessoa.sigla) {
+    var livres = {};
+    Object.keys(campos).forEach(function (k) { if (['autor', 'origem', 'status', 'id', 'drive_id', 'hash'].indexOf(k) < 0) livres[k] = campos[k]; });
+    return { destino: 'dona', campos: livres };
+  }
+  throw new Error(SO_A_DONA);
+}
+
+function adicionar_(pessoa, aba, linhas) {
+  var dela = null;
+  linhas.forEach(function (linha) {
+    var d = decidirAdicao_(aba, linha, pessoa);
+    if (d.destino === 'dela') {
+      dela = dela || planilhaDela_(pessoa);
+      acrescentar_(dela.getSheetByName(d.aba), [d.linha]);
+    } else {
+      acrescentar_(SpreadsheetApp.openById(PLANILHA_ID).getSheetByName(d.aba), [d.linha]);
+    }
+  });
+  return { ok: true };
+}
+
+function atualizar_(pessoa, aba, mudancas) {
+  var dela = DELA.indexOf(aba) >= 0 ? planilhaDela_(pessoa) : null;
+  mudancas.forEach(function (mud) {
+    var id = String(mud.id || '');
+    var campos = mud.campos || {};
+    delete campos.id;
+    if (dela && mudarLinha_(dela.getSheetByName(aba), id, campos)) return; // linha dela
+    var abaDona = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName(aba);
+    var linhaDona = abaDona ? acharLinha_(abaDona, id) : null;
+    var d = decidirMudancaCompartilhada_(aba, linhaDona && linhaDona.objeto, campos, pessoa);
+    if (d.destino === 'ajuste') guardarAjuste_(planilhaDela_(pessoa), aba, id, d.campos);
+    else mudarLinha_(abaDona, id, d.campos);
+  });
+  return { ok: true };
+}
+
+function guardarAjuste_(dela, aba, id, campos) {
+  var folha = dela.getSheetByName('Ajustes');
+  var valores = folha.getDataRange().getValues();
+  var agora = Utilities.formatDate(new Date(), 'America/Recife', "yyyy-MM-dd'T'HH:mm");
+  for (var i = 1; i < valores.length; i++) {
+    if (String(valores[i][0]) === aba && String(valores[i][1]) === id) {
+      var atual = {};
+      try {
+        atual = JSON.parse(valores[i][2] || '{}');
+      } catch (e) {
+        atual = {};
+      }
+      Object.keys(campos).forEach(function (k) { atual[k] = campos[k]; });
+      folha.getRange(i + 1, 3, 1, 2).setValues([[JSON.stringify(atual), agora]]);
+      return;
+    }
+  }
+  folha.appendRow([aba, id, JSON.stringify(campos), agora]);
+}
+
+// ── Arquivos ─────────────────────────────────────────────────────────
+
+/**
+ * Envia um arquivo para o Drive da Catarina (a dona do arquivo).
+ * Colaboradora: registra na aba Materiais (como antes).
+ * Aluna: o site manda registrar=false e cria a linha depois, pelo portal.
+ *   Prints de dúvidas, cartões e questões dela vão para 20-Medicina/Convidadas.
+ */
+function enviar_(email, dados) {
+  var pessoa = convidada_(email, ['colaboradora', 'aluna']);
+  if (!dados.arquivo || !dados.nomeArquivo) throw new Error('Arquivo não recebido.');
+  var bytes = Utilities.base64Decode(dados.arquivo);
+  if (bytes.length > LIMITE_MB * 1024 * 1024) throw new Error('Arquivo maior que ' + LIMITE_MB + ' MB.');
+  var registrar = dados.registrar !== false;
+  var hash = String(dados.hash || '');
+
+  var abaMat = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Materiais');
+  var cab = abaMat.getRange(1, 1, 1, abaMat.getLastColumn()).getValues()[0];
+  if (registrar) {
+    var colHash = cab.indexOf('hash');
+    if (hash && colHash >= 0 && abaMat.getLastRow() > 1) {
+      var hashes = abaMat.getRange(2, colHash + 1, abaMat.getLastRow() - 1, 1).getValues();
+      for (var i = 0; i < hashes.length; i++) if (String(hashes[i][0]) === hash) return { ok: true, jaExistia: true };
+    }
+  }
+
+  var pasta = pastaDestino_(pessoa, dados);
+  var nome = '[' + pessoa.sigla + '] ' + String(dados.nomeArquivo).replace(/[\\/:*?"<>|]/g, ' ');
+  var arquivo = pasta.createFile(Utilities.newBlob(bytes, dados.tipoMime || 'application/octet-stream', nome));
+  arquivo.setDescription('Código M · enviado por ' + pessoa.nome + ' (' + email + ')');
+  if (pessoa.papel === 'aluna') {
+    try {
+      arquivo.addViewer(email); // ela vê o que enviou; a dona continua a Catarina
+    } catch (e) {
+      /* segue: dá para ver pelo site */
+    }
+  }
+
+  if (registrar) {
+    var linha = {
+      id: 'M-' + new Date().getTime().toString(36),
+      criado: Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd'),
+      cadeira_id: dados.cadeiraId || '', assunto: dados.assunto || '', tipo: dados.tipo || 'Arquivo',
+      titulo: '[' + pessoa.sigla + '] ' + (dados.titulo || dados.nomeOriginal || nome),
+      link: arquivo.getUrl(), origem: 'Colaboradora', copiado: '', obs: dados.obs || '',
+      drive_id: arquivo.getId(), hash: hash, nome_original: dados.nomeOriginal || '', autor: pessoa.sigla,
+    };
+    abaMat.appendRow(cab.map(function (c) { return linha[c] !== undefined ? linha[c] : ''; }));
+  }
+  return { ok: true, id: arquivo.getId(), link: arquivo.getUrl(), nome: nome, hash: hash };
+}
+
+/** Pasta de destino: a mesma regra do site; prints pessoais da aluna ficam à parte. */
+function pastaDestino_(pessoa, dados) {
+  var privada = { duvida: '[Duvidas]', cartao: '[Cartoes]', questao: '[Caderno de erros]' }[dados.categoria];
+  if (pessoa.papel === 'aluna' && privada) {
+    var base = garantirPasta_(DriveApp.getFolderById(PASTAS.medicina), 'Convidadas');
+    return garantirPasta_(garantirPasta_(base, '[' + pessoa.sigla + '] ' + bloco_(pessoa.nome)), privada);
+  }
+  var raiz = dados.raiz === 'periodos' ? PASTAS.periodos : PASTAS.conhecimento;
+  var pastas = Array.isArray(dados.pastas) && dados.pastas.length
+    ? dados.pastas.map(function (p) { return String(p).replace(/[\\/:*?"<>|]/g, ' ').trim(); }).filter(String)
+    : [bloco_(dados.cadeira || 'Sem cadeira'), dados.assunto ? bloco_(dados.assunto) : '[_A-classificar]'];
+  var pasta = DriveApp.getFolderById(raiz);
+  pastas.forEach(function (p) { pasta = garantirPasta_(pasta, p); });
+  return pasta;
+}
+
+/** Imagem de dúvida/cartão/questão: só as dela e as dos cartões compartilhados. */
+function imagem_(pessoa, id) {
+  if (!id) throw new Error('Imagem sem ID.');
+  var permitidas = CacheService.getScriptCache().get('imgs_' + pessoa.sigla);
+  var lista = permitidas ? JSON.parse(permitidas) : null;
+  if (!lista || lista.indexOf(id) < 0) {
+    var visao = visaoDe_(pessoa).abas;
+    lista = [];
+    ['Duvidas', 'Questoes'].forEach(function (n) { visao[n].forEach(function (x) { if (x.imagem) lista.push(String(x.imagem)); }); });
+    visao.Cartoes.forEach(function (c) { if (c.imagem_frente) lista.push(String(c.imagem_frente)); if (c.imagem_verso) lista.push(String(c.imagem_verso)); });
+    var texto = JSON.stringify(lista);
+    if (texto.length < 90000) CacheService.getScriptCache().put('imgs_' + pessoa.sigla, texto, 600);
+  }
+  if (lista.indexOf(id) < 0) throw new Error('Imagem fora do seu Código M.');
+  var blob = DriveApp.getFileById(id).getBlob();
+  if (blob.getBytes().length > 8 * 1024 * 1024) throw new Error('Imagem grande demais para mostrar aqui.');
+  return { ok: true, tipo: blob.getContentType(), base64: Utilities.base64Encode(blob.getBytes()) };
+}
+
+/** Compartilha (só leitura) os arquivos de material com a aluna, aos poucos. */
+function compartilharPendentes_(pessoa, materiais, dela, feitos, prazoMs) {
+  var ja = {};
+  (feitos || []).forEach(function (f) { ja[String(f.drive_id)] = true; });
+  var inicio = Date.now();
+  var novos = [];
+  var hoje = Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd');
+  for (var i = 0; i < materiais.length; i++) {
+    if (Date.now() - inicio > Math.max(0, prazoMs)) break;
+    var id = String(materiais[i].drive_id || '').trim();
+    if (!id || ja[id]) continue;
+    ja[id] = true;
+    var status = 'ok';
+    try {
+      DriveApp.getFileById(id).addViewer(pessoa.email);
+    } catch (e) {
+      status = 'erro: ' + String(e.message || e).slice(0, 80);
+    }
+    novos.push([id, hoje, status]);
+  }
+  if (novos.length) {
+    var folha = dela.getSheetByName('Compartilhados');
+    folha.getRange(folha.getLastRow() + 1, 1, novos.length, 3).setValues(novos);
+  }
+}
+
+/**
+ * RODE À MÃO (uma vez, no editor): compartilha com todas as alunas, só
+ * para leitura, os arquivos de material que ainda faltam. Pode rodar de
+ * novo se parar no limite de tempo do Google.
+ */
+function compartilharTudoComAlunas() {
+  var principal = SpreadsheetApp.openById(PLANILHA_ID);
+  var materiais = lerAba_(principal.getSheetByName('Materiais')).filter(function (x) { return !/exclu/i.test(String(x.status || '')); });
+  lerAba_(principal.getSheetByName('Convites')).forEach(function (c) {
+    if (String(c.papel).toLowerCase().trim() !== 'aluna' || /revogad|removid/i.test(c.status)) return;
+    var pessoa = aluna_(String(c.email).toLowerCase().trim());
+    var dela = planilhaDela_(pessoa);
+    compartilharPendentes_(pessoa, materiais, dela, lerAba_(dela.getSheetByName('Compartilhados')), 5 * 60 * 1000);
+    Logger.log('Compartilhado com ' + pessoa.nome);
+  });
+}
+
+// ── Combinado do MVP ─────────────────────────────────────────────────
+
+function aceitar_(pessoa) {
+  var hoje = Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd');
+  gravarNoConvite_(pessoa, 'aceite_em', hoje);
+  gravarNoConvite_(pessoa, 'status', 'Ativa');
+  return { ok: true, aceite: hoje };
+}
+
+// ── Utilitários de planilha ─────────────────────────────────────────
+
+function lerAba_(folha) {
+  if (!folha || folha.getLastRow() < 1) return [];
+  var valores = folha.getDataRange().getDisplayValues();
+  var cab = valores[0].map(function (c) { return String(c).trim(); });
+  var linhas = [];
+  for (var i = 1; i < valores.length; i++) {
+    if (valores[i].some(function (v) { return String(v).trim() !== ''; })) linhas.push(objeto_(cab, valores[i]));
+  }
+  return linhas;
+}
+
+function objeto_(cab, linha) {
+  var o = {};
+  cab.forEach(function (c, i) { if (c) o[c] = linha[i] === undefined ? '' : linha[i]; });
+  return o;
+}
+
+function valorCelula_(v) {
+  if (v === true) return 'TRUE';
+  if (v === false) return 'FALSE';
+  return v === undefined || v === null ? '' : v;
+}
+
+/** Acrescenta linhas pelo cabeçalho da aba; colunas novas entram no fim. */
+function acrescentar_(folha, objetos) {
+  if (!folha) throw new Error('Aba não encontrada.');
+  var cab = folha.getRange(1, 1, 1, Math.max(1, folha.getLastColumn())).getValues()[0].map(function (c) { return String(c).trim(); });
+  objetos.forEach(function (o) {
+    Object.keys(o).forEach(function (k) {
+      if (k.charAt(0) !== '_' && cab.indexOf(k) < 0) {
+        cab.push(k);
+        folha.getRange(1, cab.length).setValue(k);
+      }
+    });
+  });
+  var linhas = objetos.map(function (o) { return cab.map(function (c) { return valorCelula_(o[c]); }); });
+  folha.getRange(folha.getLastRow() + 1, 1, linhas.length, cab.length).setValues(linhas);
+}
+
+function acharLinha_(folha, id) {
+  var valores = folha.getDataRange().getDisplayValues();
+  var cab = valores[0].map(function (c) { return String(c).trim(); });
+  var colId = cab.indexOf('id');
+  if (colId < 0) return null;
+  for (var i = 1; i < valores.length; i++) {
+    if (String(valores[i][colId]) === id) return { linha: i + 1, cabecalho: cab, objeto: objeto_(cab, valores[i]) };
+  }
+  return null;
+}
+
+/** Muda campos de uma linha pelo id. Devolve false se o id não estiver na aba. */
+function mudarLinha_(folha, id, campos) {
+  if (!folha || !id) return false;
+  var achada = acharLinha_(folha, id);
+  if (!achada) return false;
+  Object.keys(campos).forEach(function (k) {
+    if (k.charAt(0) === '_') return;
+    var c = achada.cabecalho.indexOf(k);
+    if (c < 0) {
+      achada.cabecalho.push(k);
+      c = achada.cabecalho.length - 1;
+      folha.getRange(1, c + 1).setValue(k);
+    }
+    folha.getRange(achada.linha, c + 1).setValue(valorCelula_(campos[k]));
+  });
+  return true;
+}
+
+function comTrava_(fn) {
+  var trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    return fn();
+  } finally {
+    trava.releaseLock();
+  }
 }
 
 function garantirPasta_(pai, nome) {

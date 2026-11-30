@@ -27,7 +27,7 @@ Site estático (HTML, CSS e JavaScript puros, sem build), publicado de graça no
 - **Capa com login**: o site abre numa capa que pede **Entrar com Google**; sem login não mostra dados.
 - **Sessão**: fica conectada enquanto houver uso (o acesso do Google é renovado sozinho); 3 horas sem mexer ou queda do acesso = volta à capa com aviso no meio da tela.
 - **Ideias**: caixinha fixa no canto inferior direito; cada ideia vira pendência em Pendências › Ideias.
-- **Convites** (Configurações): compartilha a planilha e a pasta 20-Medicina só para leitura e registra na aba `Convites`; falta adicionar o e-mail nos usuários de teste do Google Cloud.
+- **Convites** (Configurações): leitura e colaboradora recebem a planilha e a pasta 20-Medicina só para leitura; **aluna (MVP)** usa o portal, com os dados dela (veja abaixo). Registra na aba `Convites`; falta adicionar o e-mail nos usuários de teste do Google Cloud.
 - **Demonstração**: acrescente `?demo` ao endereço para abrir com dados de exemplo (nada é salvo).
 - Com **Entrar com Google**, tudo grava na planilha "Código M - Dados". As abas novas são criadas
   sozinhas no próximo login (veja `docs/PLANILHA.md`).
@@ -50,6 +50,20 @@ Site estático (HTML, CSS e JavaScript puros, sem build), publicado de graça no
 - **Cadeiras e zonas de interesse**: **+ Cadeira** e **+ Zona de interesse** (bloco próprio de estudo e pesquisa, com linhas e assuntos).
 - **Pergunta de estudo ativo** (Materiais): sorteia de cartões, dúvidas sanadas e modelos sobre assuntos já vistos.
 - **Celular**: página do assunto em uma coluna; dúvidas, questões, cartões e estudos começam recolhidos.
+
+**Alunas convidadas — MVP (30/11):** a Catarina é a dona; uma colega (ex.: Carol) usa o Código M com os dados dela.
+- Convite em **Configurações › Convidar pessoas** com o papel **Aluna (MVP)** (ou **Tornar aluna** numa convidada antiga, que perde o
+  acesso à planilha e à pasta). O botão **Copiar convite** gera a mensagem com o link `?portal=…`; ela entra pelo botão
+  **Sou aluna convidada · entrar só com o e-mail** (o login pede só o e-mail).
+- A aluna **não recebe a planilha**: tudo passa pelo script da caixa de envio (agora também portal), que entrega só o que é
+  compartilhado e grava na planilha dela, no Drive da Catarina. Ela não vê as dúvidas, os estudos, as notas nem as pendências da
+  Catarina; tem agenda, dúvidas, cartões, questões e notas próprias; estuda os baralhos da Catarina (menos os cartões que vieram de
+  dúvidas) com progresso próprio; não exclui nada; arquivos que envia nascem no Drive da Catarina. Na primeira entrada ela aceita o
+  combinado do MVP (os dados dela ficam com a Catarina).
+- Para a Catarina: **Dúvidas** e **Método Catarina** mostram à parte as dúvidas e os cartões da aluna, com a sigla, e cada bloco
+  pode ser **mostrado, recolhido ou ocultado**; o **Calendário** troca entre **Minha** agenda e a agenda da aluna (só leitura). As
+  ideias dela chegam em Pendências › Ideias com a sigla.
+- Detalhes das abas em `docs/PLANILHA.md › Alunas convidadas`. Testes em `tests/portal.test.mjs`.
 
 **Ideias de 27/11:**
 - **Aulas**: **+ Aula** na página do assunto (com data e horário) e o lápis de cada aula edita data, horário, tipo,
@@ -108,6 +122,9 @@ js/dados/dataSource.js     ÚNICO ponto de acesso aos dados (troca JSON → plan
 js/config.js               Client ID do Google e ID da planilha
 js/dados/google.js         login Google no navegador (token de ~1 h, só nesta aba)
 js/dados/adaptadores/      jsonAdapter (simulação) e sheetsAdapter (planilha)
+js/dados/portal.js         aluna convidada: PortalAdapter (fala com o script da Catarina)
+js/ui/convidadas.js        blocos das alunas na visão da Catarina (mostrar / recolher / ocultar)
+ferramentas/caixa-de-envio.gs  caixa de envio das colaboradoras + portal das alunas (Apps Script)
 js/dados/normalizar.js     converte texto da planilha em dados (datas, turma TA…)
 js/dados/consultas.js      consultas usadas pelas telas
 js/regras/sugestoes.js     sugestão de estudo por regras, com motivo

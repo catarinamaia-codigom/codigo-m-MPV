@@ -1,6 +1,7 @@
 // Código M — inicialização, menu lateral, barra do topo e navegação.
 
-import { carregar, emSimulacao, mensagemCarga, acabouDePreencher, linkPlanilha } from './dados/dataSource.js';
+import { carregar, emSimulacao, mensagemCarga, acabouDePreencher, linkPlanilha, viaPortal } from './dados/dataSource.js';
+import { chamarPortal, urlPortal } from './dados/portal.js';
 import * as google from './dados/google.js';
 import { aviso, abrirModal, fecharModal } from './ui/componentes.js';
 import { adicionar, novoId } from './dados/dataSource.js';
@@ -142,21 +143,71 @@ function montarBarra() {
   });
 }
 
-/** Convidadas: leitura não registra nada; colaboradora só envia materiais. */
+/**
+ * Convidadas: leitura não registra nada; colaboradora só envia materiais;
+ * aluna registra o que é dela (dúvidas, estudos, cartões…), sem mexer na
+ * estrutura da Catarina e sem excluir nada.
+ */
+const REGISTROS_ALUNA = ['duvida', 'questao', 'estudo', 'atividade', 'cartao', 'material', 'modoaula', 'avaliacao', 'pendencia'];
 function aplicarPapel() {
   const p = DEMO ? 'dona' : papelAtual(modelo).papel;
   document.body.dataset.papel = p;
-  document.querySelectorAll('#registrar-menu [data-registro]').forEach((b) => (b.hidden = p === 'colaboradora' && b.dataset.registro !== 'material'));
+  document.querySelectorAll('#registrar-menu [data-registro]').forEach((b) => {
+    b.hidden = (p === 'colaboradora' && b.dataset.registro !== 'material') || (p === 'aluna' && !REGISTROS_ALUNA.includes(b.dataset.registro));
+  });
+}
+
+/**
+ * Combinado do MVP: na primeira entrada a aluna confirma que os registros
+ * dela ficam no Drive da Catarina (dona), que pode vê-los e usá-los.
+ */
+function pedirCombinado() {
+  if (!viaPortal() || modelo.quem?.aceite) return;
+  const quem = modelo.quem ?? {};
+  abrirModal('Bem-vinda ao Código M', `
+    <div class="combinado">
+      <p>Oi, ${esc(String(quem.nome || '').split(' ')[0])}! Você está usando o Código M da <b>Catarina</b> como aluna convidada (versão de teste).</p>
+      <ul>
+        <li>Tudo o que você registrar (dúvidas, cartões, estudos, questões, notas e ideias) fica guardado no <b>Drive da Catarina</b>, dona do Código M. Ela pode ver e usar esses dados para melhorar o sistema.</li>
+        <li>Seus registros não aparecem para outras pessoas. Os materiais que você enviar ficam disponíveis no Código M.</li>
+        <li>Você vê as cadeiras, aulas e materiais compartilhados; não dá para excluir nada.</li>
+      </ul>
+      <div class="combinado-acoes">
+        <button class="btn" data-recusar>Agora não</button>
+        <button class="btn btn-principal" data-aceitar>Concordo e quero usar</button>
+      </div>
+    </div>`, { fechavel: false });
+  document.querySelector('[data-aceitar]').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+      const r = await chamarPortal('aceitar');
+      modelo.quem.aceite = r.aceite || 'sim';
+      fecharModal();
+      aviso('Combinado! Bons estudos.');
+    } catch (erro) {
+      e.target.disabled = false;
+      aviso(erro.message);
+    }
+  });
+  document.querySelector('[data-recusar]').addEventListener('click', () => {
+    fecharModal();
+    google.sair();
+    mostrarCapa('Tudo bem. Quando quiser usar, é só entrar de novo.');
+  });
 }
 
 function montarAvisos() {
   aplicarPapel();
+  if (!document.querySelector('.modal-fundo[data-fixo]')) pedirCombinado();
   const forcado = modelo.hoje !== paraISO(new Date());
   const simulacao = emSimulacao();
   const conta = google.configurado()
     ? simulacao
       ? `<button class="btn btn-google" id="entrar">${icone('pessoa')} Entrar com Google</button>`
-      : `<p class="rodape-conectada">${icone('checkCirculo', 'ic-mini')} Planilha conectada</p>
+      : viaPortal()
+        ? `<p class="rodape-conectada">${icone('pessoa', 'ic-mini')} ${esc(modelo.quem?.nome || google.emailAtual())} <span class="tag tag-sigla">${esc(modelo.quem?.sigla || '')}</span></p>
+           <p class="rodape-links">Aluna convidada · <button class="link-botao" id="sair">Sair</button></p>`
+        : `<p class="rodape-conectada">${icone('checkCirculo', 'ic-mini')} Planilha conectada</p>
          <p class="rodape-links"><a href="${esc(linkPlanilha())}" target="_blank" rel="noopener">Abrir planilha ${icone('externo', 'ic-mini')}</a>
          · <button class="link-botao" id="sair">Sair</button></p>`
     : '';
@@ -191,6 +242,7 @@ function montarAvisos() {
 
 /** Volta para a capa e avisa, no meio da tela, que é preciso entrar de novo. */
 function encerrarSessao() {
+  const eraAluna = google.ehAluna() || viaPortal();
   google.sair({ revogar: false });
   mostrarCapa();
   abrirModal('Sessão encerrada', `
@@ -200,7 +252,7 @@ function encerrarSessao() {
     </div>`);
   document.querySelector('[data-reentrar]').addEventListener('click', () => {
     fecharModal();
-    entrarComGoogle();
+    entrarComGoogle({ comoAluna: eraAluna });
   });
 }
 
@@ -226,7 +278,7 @@ function montarIdeias() {
     <form class="ideias-painel" id="ideias-painel" hidden>
       <label for="ideias-texto">Ideia ou melhoria para o Código M</label>
       <textarea id="ideias-texto" rows="3" placeholder="Escreva rápido para não perder…" required></textarea>
-      <div class="ideias-acoes"><span class="meta">Vai para Pendências › Ideias</span><button class="btn btn-principal" type="submit">Guardar</button></div>
+      <div class="ideias-acoes"><span class="meta">${viaPortal() ? 'Vai direto para a Catarina' : 'Vai para Pendências › Ideias'}</span><button class="btn btn-principal" type="submit">Guardar</button></div>
     </form>`;
   document.body.appendChild(caixa);
   const botao = caixa.querySelector('.ideias-botao');
@@ -250,7 +302,7 @@ function montarIdeias() {
       await adicionar('Pendencias', { id: novoId('IDEIA'), descricao: `Ideia: ${ideia}${tela ? ` (tela: ${tela})` : ''}`, cadeira_id: '', prazo: '', status: 'Aberta', prioridade: 'Baixa' });
       texto.value = '';
       botao.click();
-      aviso('Ideia guardada em Pendências › Ideias.');
+      aviso(viaPortal() ? 'Ideia enviada para a Catarina. Obrigada!' : 'Ideia guardada em Pendências › Ideias.');
     } catch (erro) {
       aviso(erro.message);
     }
@@ -271,8 +323,13 @@ function mostrarCapa(mensagem = '') {
       ${mensagem ? `<p class="capa-aviso">${esc(mensagem)}</p>` : ''}
       <button class="btn btn-principal capa-entrar" id="capa-entrar">${icone('pessoa')} Entrar com Google</button>
       <p class="capa-nota">Seus dados ficam na sua planilha e no seu Drive. O login vale nesta aba do navegador.</p>
+      <div class="capa-aluna">
+        <button class="link-botao" id="capa-aluna">Sou aluna convidada · entrar só com o e-mail</button>
+        ${urlPortal() ? '' : '<p class="capa-nota">Aluna convidada: abra o link do convite que a Catarina mandou.</p>'}
+      </div>
     </div>`;
-  document.getElementById('capa-entrar').addEventListener('click', entrarComGoogle);
+  document.getElementById('capa-entrar').addEventListener('click', () => entrarComGoogle());
+  document.getElementById('capa-aluna').addEventListener('click', () => entrarComGoogle({ comoAluna: true }));
   google.prepararLogin().catch(() => {});
 }
 
@@ -282,19 +339,24 @@ function esconderCapa() {
   elCapa.innerHTML = '';
 }
 
-async function entrarComGoogle() {
+async function entrarComGoogle({ comoAluna = google.ehAluna() } = {}) {
+  if (comoAluna && !urlPortal()) {
+    aviso('Abra o link do convite que a Catarina mandou (ele traz o endereço do Código M dela).');
+    return;
+  }
   try {
-    await google.entrar();
+    await google.entrar({ comoAluna });
   } catch (erro) {
     aviso(erro.message);
     return;
   }
   esconderCapa();
-  elTela.innerHTML = '<p class="carregando">Abrindo sua planilha…</p>';
+  elTela.innerHTML = `<p class="carregando">${comoAluna ? 'Abrindo o Código M…' : 'Abrindo sua planilha…'}</p>`;
   if (!comecou) await comecar();
   else await recarregar();
   if (emSimulacao()) return; // a capa já voltou com o motivo
-  if (acabouDePreencher()) aviso('Planilha preparada e preenchida com o horário do 1M.');
+  if (viaPortal()) aviso(`Olá, ${String(modelo.quem?.nome || '').split(' ')[0] || 'bem-vinda'}!`);
+  else if (acabouDePreencher()) aviso('Planilha preparada e preenchida com o horário do 1M.');
   else aviso('Planilha conectada.');
 }
 

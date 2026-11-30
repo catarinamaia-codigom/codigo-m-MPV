@@ -9,7 +9,8 @@ let token = null;
 let expira = 0;
 let comDrive = false;
 let email = '';
-let cliente = null;
+let aluna = false; // entrou como aluna convidada (só o e-mail)
+const clientes = {};
 let renovando = false;
 // Sessão: fica conectada enquanto houver uso; 3 horas sem mexer = sai.
 export const LIMITE_INATIVIDADE = 3 * 60 * 60 * 1000;
@@ -24,7 +25,7 @@ let scriptCarregado = null;
 
 try {
   const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || 'null');
-  if (salvo && salvo.expira > Date.now()) ({ token, expira, comDrive = false, email = '' } = salvo);
+  if (salvo && salvo.expira > Date.now()) ({ token, expira, comDrive = false, email = '', aluna = false } = salvo);
 } catch {
   /* sem armazenamento: só pede login de novo */
 }
@@ -36,6 +37,8 @@ export const tokenAtual = () => (conectado() ? token : null);
 export const temDrive = () => conectado() && comDrive;
 /** E-mail da conta que entrou (minúsculas). */
 export const emailAtual = () => (conectado() ? email : '');
+/** true se entrou pelo botão de aluna convidada (sem planilha nem Drive). */
+export const ehAluna = () => conectado() && aluna;
 
 async function buscarEmail() {
   try {
@@ -63,15 +66,18 @@ export function prepararLogin() {
 
 function guardar() {
   try {
-    sessionStorage.setItem(CHAVE, JSON.stringify({ token, expira, comDrive, email }));
+    sessionStorage.setItem(CHAVE, JSON.stringify({ token, expira, comDrive, email, aluna }));
   } catch {
     /* tudo bem */
   }
 }
 
-function criarCliente() {
-  cliente ??= window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE.clientId, scope: GOOGLE.escopos, callback: () => {} });
-  return cliente;
+function criarCliente(comoAluna = aluna) {
+  const chave = comoAluna ? 'aluna' : 'dona';
+  clientes[chave] ??= window.google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE.clientId, scope: comoAluna ? GOOGLE.escoposAluna : GOOGLE.escopos, callback: () => {},
+  });
+  return clientes[chave];
 }
 
 /** Registra uso do site (clique ou tecla). */
@@ -102,26 +108,30 @@ export function renovarNoGesto() {
     if (r.error || !r.access_token) return;
     token = r.access_token;
     expira = Date.now() + Number(r.expires_in || 3600) * 1000;
-    comDrive = window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
+    comDrive = !aluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
     guardar();
   };
   c.error_callback = () => (renovando = false);
   c.requestAccessToken({ prompt: '' });
 }
 
-/** Abre o popup de login do Google. Resolve quando houver token. */
-export async function entrar() {
+/**
+ * Abre o popup de login do Google. Resolve quando houver token.
+ * comoAluna = true: aluna convidada; pede só o e-mail (nada de planilha ou Drive).
+ */
+export async function entrar({ comoAluna = false } = {}) {
   await prepararLogin();
   return new Promise((ok, erro) => {
-    criarCliente();
+    const cliente = criarCliente(comoAluna);
     cliente.callback = (r) => {
       if (r.error) return erro(new Error(`Login não concluído (${r.error}).`));
-      if (!window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoPlanilha)) {
+      if (!comoAluna && !window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoPlanilha)) {
         return erro(new Error('Para usar a planilha, marque a permissão de ver e editar planilhas no login.'));
       }
       token = r.access_token;
       expira = Date.now() + Number(r.expires_in || 3600) * 1000;
-      comDrive = window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
+      aluna = comoAluna;
+      comDrive = !comoAluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
       buscarEmail().finally(() => {
         guardar();
         registrarAtividade();
@@ -141,6 +151,7 @@ export function sair({ revogar = true } = {}) {
   expira = 0;
   comDrive = false;
   email = '';
+  aluna = false;
   try {
     sessionStorage.removeItem(CHAVE);
   } catch {

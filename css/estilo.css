@@ -1450,3 +1450,52 @@ body.com-modo-aula .visualizador.vis-youtube .vis-quadro { aspect-ratio: auto; f
 .duvida-topo { flex-wrap: wrap; }
 .duvida-texto { flex: 1 1 220px; }
 @media (max-width: 860px) { .ma-acoes .meta { display: none; } }
+
+/* ── Aluna convidada (MVP, 30/11) ─────────────────────────────
+   A Catarina é a dona. A aluna usa o Código M pelo portal: registra o que
+   é dela, não mexe na estrutura e não exclui nada. O que ela registra
+   aparece para a Catarina à parte, com a sigla, e pode ser recolhido. */
+.tag-convidada { background: var(--vermelho-suave); color: var(--vermelho-escuro); border: 1px solid var(--vermelho-borda); font-weight: 700; letter-spacing: 0.02em; }
+
+/* O que a aluna não usa: excluir, criar/renomear cadeiras, assuntos e aulas, Goodnotes da Catarina */
+body[data-papel="aluna"] .btn-mini-perigo,
+body[data-papel="aluna"] [data-vis-excluir],
+body[data-papel="aluna"] [data-excluir-material],
+body[data-papel="aluna"] [data-nova-cadeira],
+body[data-papel="aluna"] [data-nova-zona],
+body[data-papel="aluna"] [data-renomear],
+body[data-papel="aluna"] [data-atalho-cadeira],
+body[data-papel="aluna"] [data-editar-aula],
+body[data-papel="aluna"] [data-mais="aula"],
+body[data-papel="aluna"] [data-mais="assunto"],
+body[data-papel="aluna"] [data-mais="gravar"],
+body[data-papel="aluna"] [data-goodnotes],
+body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { display: none !important; }
+
+/* Capa: entrada da aluna convidada */
+.capa-aluna { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); text-align: center; }
+.capa-aluna .link-botao { font-size: 13px; font-weight: 600; }
+
+/* Combinado do MVP (primeira entrada da aluna) */
+.combinado ul { margin: 12px 0; padding-left: 18px; display: grid; gap: 8px; color: var(--texto-2); }
+.combinado-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+/* Blocos das alunas na visão da Catarina: Mostrar / Recolher / Ocultar */
+.convidada { border-color: var(--vermelho-borda); border-style: dashed; margin-top: 18px; }
+.convidada .cartao-topo { flex-wrap: wrap; gap: 8px; }
+.convidada .cartao-topo h2 { gap: 8px; }
+.convidada-recolhida .cartao-topo { border-bottom: 0; }
+.contador-convidada { font-size: 12px; font-weight: 700; color: var(--texto-2); background: var(--neutro); border-radius: 999px; padding: 1px 8px; }
+.alternador-convidada button { padding: 4px 10px; font-size: 13px; }
+.alternador-convidada button[aria-pressed='true'] { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+.convidada-oculta { margin: 14px 0 0; font-size: 13px; color: var(--texto-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.convidada-oculta button { border: 0; background: none; color: var(--vermelho); font-weight: 600; padding: 0; cursor: pointer; }
+.convidada-nota { margin-top: 10px; }
+
+/* Calendário: agenda da aluna (só leitura) */
+.alternador-agenda .tag { margin-left: 4px; font-size: 10px; padding: 0 5px; }
+.cal-somente-leitura .cal-lateral input,
+.cal-somente-leitura .cal-lateral button,
+.cal-somente-leitura .cal-lateral [data-editar-estudo] { pointer-events: none; }
+.cal-somente-leitura [data-novo-estudo] { display: none; }
+.lista-convites li { flex-wrap: wrap; }

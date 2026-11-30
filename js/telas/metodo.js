@@ -12,6 +12,7 @@ import { novoCartao, novaDuvida } from './formularios.js';
 import { mesmoAssunto } from '../regras/dominio.js';
 import { mostrarImagens } from '../dados/drive.js';
 import { importarAnki } from './importarAnki.js';
+import { blocoConvidada, ligarConvidadas } from '../ui/convidadas.js';
 
 const estado = { cadeira: '', assunto: '', busca: '' };
 let sessao = null; // { fila: [ids], i, mostrando, feitos }
@@ -181,21 +182,48 @@ export function render(el, m, params) {
           <tbody>${lista.slice(0, 200).map((c) => `<tr>
             <td class="t-forte">${esc(c.frente.slice(0, 140))}</td>
             <td>${esc(nomeCadeira(m, c.cadeiraId))}${c.assunto ? ` · ${esc(c.assunto)}` : ''}</td>
-            <td>${c.validado ? '<span class="tag tag-ok">validado</span>' : `<span class="tag">${esc(c.origem)}</span>`}</td>
+            <td>${c.validado ? '<span class="tag tag-ok">validado</span>' : `<span class="tag">${esc(c.origem)}</span>`}${c.de === 'dona' ? ' <span class="tag tag-convidada" title="Cartão compartilhado pela Catarina; o seu progresso é só seu">da Catarina</span>' : ''}</td>
             <td>${novo(c) ? '<span class="tag">novo</span>' : c.vence <= m.hoje ? '<span class="tag tag-alerta">hoje</span>' : esc(formatoCurto(c.vence))}</td>
             <td>${c.revisoes}${c.lapsos ? ` <small class="meta">(${c.lapsos} erro${c.lapsos > 1 ? 's' : ''})</small>` : ''}</td>
           </tr>`).join('')}</tbody></table>${lista.length > 200 ? `<p class="nota">Mostrando 200 de ${lista.length}. Use a busca.</p>` : ''}`
           : vazio('Nenhum cartão ainda. Crie um com “+ Cartão”, transforme uma dúvida sanada em cartão ou importe do Anki.')}
       </div>
-    </section>`;
+    </section>
+    ${cartoesDasAlunas(m)}`;
 
   ligarFiltros(el, estado, redesenhar);
+  ligarConvidadas(el, redesenhar);
   el.querySelector('[data-novo]').addEventListener('click', () => novoCartao(m, { cadeiraId: estado.cadeira, assunto: estado.assunto }));
   el.querySelector('[data-anki]').addEventListener('click', () => importarAnki(m));
   el.querySelector('[data-comecar]').addEventListener('click', () => {
     sessao = { fila, i: 0, mostrando: false, feitos: 0 };
     telaRevisao(el, m);
   });
+}
+
+/**
+ * Visão da Catarina: cartões de cada aluna convidada, à parte e só para
+ * leitura (não entram na sua fila de revisão).
+ */
+function cartoesDasAlunas(m) {
+  return (m.convidadas ?? [])
+    .filter((a) => a.cartoes.length)
+    .map((a) => {
+      const lista = a.cartoes.filter(filtro).filter((c) => casa(`${c.frente} ${c.verso} ${c.assunto}`, estado.busca));
+      const revisadas = new Set(a.revisoes.map((r) => r.cartaoId));
+      return blocoConvidada({
+        aluna: a, area: 'cartoes', titulo: 'Cartões', contagem: lista.length,
+        corpo: lista.length ? `<table class="tabela">
+          <thead><tr><th>Frente</th><th>Verso</th><th>Cadeira · assunto</th><th>Estudado</th></tr></thead>
+          <tbody>${lista.slice(0, 200).map((c) => `<tr>
+            <td class="t-forte">${esc(c.frente.slice(0, 140))}</td>
+            <td>${esc(c.verso.slice(0, 140))}</td>
+            <td>${esc(nomeCadeira(m, c.cadeiraId))}${c.assunto ? ` · ${esc(c.assunto)}` : ''}</td>
+            <td>${c.revisoes || revisadas.has(c.id) ? `${c.revisoes}×` : '<span class="tag">novo</span>'}</td>
+          </tr>`).join('')}</tbody></table>` : vazio('Nenhum cartão com esses filtros.'),
+      });
+    })
+    .join('');
 }
 
 /** Começa a revisão já filtrada (ex.: botão "Revisar este assunto"). */

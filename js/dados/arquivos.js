@@ -1,7 +1,8 @@
 // Guarda um arquivo escolhido no Código M no lugar certo do Drive.
 // No modo simulação o arquivo fica só nesta aba (nada vai ao Drive).
 
-import { emSimulacao } from './dataSource.js';
+import { emSimulacao, viaPortal } from './dataSource.js';
+import { chamarPortal, urlPortal } from './portal.js';
 import * as google from './google.js';
 import { destino, textoDestino, garantirCaminho, garantirPasta, enviar, hashArquivo, mover, acharPasta, renomear, nomeDoArquivo, bloco } from './drive.js';
 import { GOOGLE } from '../config.js';
@@ -19,6 +20,10 @@ export function destinoDe(m, { cadeiraId, assunto = '', categoria = 'material', 
 export function previaDestino(m, opcoes) {
   if (!opcoes.cadeiraId) return '<span class="meta">Escolha a cadeira para ver onde o arquivo vai ficar.</span>';
   const d = destinoDe(m, opcoes);
+  if (viaPortal()) {
+    const privado = ['duvida', 'cartao', 'questao'].includes(opcoes.categoria);
+    return `<span class="previa-destino">Vai para o Drive da Catarina (dona do Código M)${privado ? ', numa pasta só sua' : `: <code>${textoDestino(d)}</code>`}</span>`;
+  }
   const aviso = emSimulacao()
     ? ' <em>(simulação: não vai ao Drive)</em>'
     : google.temDrive() ? '' : ' <em class="alerta-texto">(falta a permissão do Drive no login)</em>';
@@ -34,9 +39,10 @@ export async function guardarArquivo(m, arquivo, { cadeiraId, assunto = '', cate
   const ext = (arquivo.name.match(/\.([a-z0-9]+)$/i)?.[1] || arquivo.type.split('/')[1] || 'bin').toLowerCase();
   const nome = nomeArquivo({
     periodo: periodoCadeira(m, cadeiraId), tipo, cadeira: nomeBase(m, cadeiraId), assunto: assunto || 'Sem assunto',
-    data: data || m.hoje, aluna: m.config.aluna, ext,
+    data: data || m.hoje, aluna: viaPortal() ? primeiroNome(m) : m.config.aluna, ext,
   }).replace(/\.[^.]+$/, (e) => (sufixo ? ` [${sufixo}]${e}` : e));
   if (emSimulacao()) return { id: URL.createObjectURL(arquivo), link: '', nome, hash: '', destino: 'simulação', simulado: true };
+  if (viaPortal()) return enviarComoAluna(m, arquivo, { nome, cadeiraId, assunto, categoria, origem, tipo, progresso });
   if (!google.temDrive()) {
     throw new Error('Para guardar arquivos no Drive, saia e entre com Google de novo, marcando a permissão do Drive. Enquanto isso, você pode colar um link.');
   }
@@ -58,8 +64,29 @@ export async function reclassificar(m, driveId, opcoes) {
   return mover(driveId, pastaId);
 }
 
-/** Papel de quem entrou: 'dona', 'leitura' ou 'colaboradora' (aba Convites). */
+const primeiroNome = (m) => String(m.quem?.nome || google.emailAtual()).split(/[\s@]/)[0];
+
+/**
+ * Aluna convidada: o arquivo vai pelo portal e nasce no Drive da Catarina
+ * (dona). Quem registra a linha (material, dúvida…) é a tela, pelo portal.
+ */
+async function enviarComoAluna(m, arquivo, { nome, cadeiraId, assunto, categoria, origem, tipo, progresso }) {
+  if (arquivo.size > 35 * 1024 * 1024) throw new Error('Arquivo maior que 35 MB. Envie um arquivo menor ou cole um link.');
+  progresso('Preparando…');
+  const hash = await hashArquivo(arquivo);
+  const d = destinoDe(m, { cadeiraId, assunto, categoria, origem });
+  progresso('Enviando ao Drive da Catarina…');
+  const r = await chamarPortal('enviar', {
+    registrar: false, arquivo: await paraBase64(arquivo), tipoMime: arquivo.type, nomeArquivo: nome, nomeOriginal: arquivo.name, hash,
+    cadeiraId, cadeira: nomeBase(m, cadeiraId), assunto, tipo, categoria, raiz: d.raiz, pastas: d.pastas,
+  });
+  if (!r.id) throw new Error('O Drive não confirmou o envio. Tente de novo.');
+  return { id: r.id, link: r.link, nome: r.nome, hash, destino: 'Drive da Catarina' };
+}
+
+/** Papel de quem entrou: 'dona', 'aluna', 'leitura' ou 'colaboradora' (aba Convites). */
 export function papelAtual(m) {
+  if (m.quem?.papel === 'aluna') return { papel: 'aluna', sigla: m.quem.sigla || 'A', nome: m.quem.nome || google.emailAtual() };
   const email = google.emailAtual();
   const c = email && m.convites.find((x) => x.email === email);
   return c ? { papel: c.papel === 'colaboradora' ? 'colaboradora' : 'leitura', sigla: c.sigla || 'C', nome: c.nome || email } : { papel: 'dona' };
@@ -78,7 +105,8 @@ const paraBase64 = (arquivo) =>
  * O arquivo nasce no Drive da Catarina, com a sigla no início do nome.
  */
 export async function enviarPelaCaixa(m, arquivo, { cadeiraId, assunto = '', tipo = 'Arquivo', titulo = '', obs = '', progresso = () => {} }) {
-  if (!m.config.caixaUrl) throw new Error('A caixa de envio ainda não foi ligada pela Catarina (Configurações).');
+  const caixa = viaPortal() ? urlPortal() : m.config.caixaUrl;
+  if (!caixa) throw new Error('A caixa de envio ainda não foi ligada pela Catarina (Configurações).');
   if (arquivo.size > 35 * 1024 * 1024) throw new Error('Arquivo maior que 35 MB. Envie um arquivo menor.');
   progresso('Preparando…');
   const hash = await hashArquivo(arquivo);
@@ -86,7 +114,7 @@ export async function enviarPelaCaixa(m, arquivo, { cadeiraId, assunto = '', tip
   const p = papelAtual(m);
   const nomeArq = nomeArquivo({ periodo: periodoCadeira(m, cadeiraId), tipo, cadeira: nomeBase(m, cadeiraId), assunto: assunto || 'Sem assunto', data: m.hoje, aluna: p.nome.split(/[\s@]/)[0], ext });
   progresso('Enviando…');
-  const resp = await fetch(m.config.caixaUrl, {
+  const resp = await fetch(caixa, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
