@@ -12,6 +12,7 @@ import { formatoCurto } from '../util/datas.js';
 import { guardarArquivo, previaDestino, reclassificar, papelAtual, enviarPelaCaixa } from '../dados/arquivos.js';
 import { avisarMudanca } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
+import { lembrarEnvio, esquecerEnvio } from '../dados/envios.js';
 
 
 const onde = () => (emSimulacao() ? 'só nesta sessão (simulação)' : 'na planilha');
@@ -374,27 +375,43 @@ function formularioMaterial(m, x) {
         return;
       }
       if (!arquivo && !campos.link && !enviado) throw new Error('Escolha um arquivo ou cole um link.');
+      // O mesmo arquivo em outro contexto (outra aula, outro caso): uma cópia no Drive e vários vínculos
+      const vincular = async (existente) => {
+        const aulas = [...new Set([...existente.aulaIds, ...String(campos.aula_ids || '').split(/\s*;\s*/)].filter(Boolean))];
+        const extras = [...existente.assuntosExtra];
+        const mesmoLugar = existente.cadeiraId === campos.cadeira_id && mesmoAssunto(existente.assunto, campos.assunto);
+        if (!mesmoLugar && campos.cadeira_id && campos.assunto && !extras.some((r) => r.cadeiraId === campos.cadeira_id && mesmoAssunto(r.assunto, campos.assunto))) extras.push({ cadeiraId: campos.cadeira_id, assunto: campos.assunto });
+        await atualizar('Materiais', existente.id, { aula_ids: aulas.join('; '), assuntos_extra: gravarAtalhos(extras) });
+        enviado = null;
+        x.aoSalvo?.(existente.id);
+        aviso(`Este arquivo já estava no Código M (“${existente.titulo}”): agora aparece também aqui, com uma cópia só no Drive.`);
+      };
       let r = enviado;
       if (arquivo && !r) {
         const igual = m.materiais.find((y) => y.hash && y.nomeOriginal === arquivo.name && y.cadeiraId === campos.cadeira_id);
-        if (igual) throw new Error(`Este arquivo já está no Código M: “${igual.titulo}”.`);
+        if (igual) return vincular(igual);
         r = await guardarArquivo(m, arquivo, {
           cadeiraId: campos.cadeira_id, assunto: campos.assunto, origem: campos.origem, tipo: campos.tipo, progresso,
           categoria: campos.avaliacao_id && !campos.assunto ? 'avaliacao' : 'material',
         });
         const repetido = r.hash && m.materiais.find((y) => y.hash === r.hash);
-        if (repetido) throw new Error(`Este arquivo já foi enviado antes: “${repetido.titulo}”. Nada foi duplicado.`);
+        if (repetido) return vincular(repetido);
         enviado = r;
       }
-      const id = novoId('M');
-      await adicionar('Materiais', {
+      const id = enviado?.materialId ?? novoId('M');
+      if (enviado) enviado.materialId = id;
+      const linha = {
         id, criado: m.hoje, ...campos,
         titulo: campos.titulo || arquivo?.name.replace(/\.[^.]+$/, '') || campos.link,
         link: r?.link || campos.link,
         copiado: campos.origem === 'Turma' ? 'FALSE' : '',
         drive_id: r && !r.simulado ? r.id : '', hash: r?.hash ?? '', nome_original: arquivo?.name ?? '',
         sessao_id: x.sessaoId ?? '',
-      });
+      };
+      // Já no Drive: se a planilha falhar, o registro fica guardado para associar depois (sem reenviar)
+      if (r && !r.simulado) lembrarEnvio({ driveId: r.id, aba: 'Materiais', linha, titulo: linha.titulo });
+      await adicionar('Materiais', linha);
+      if (r && !r.simulado) esquecerEnvio(r.id);
       enviado = null;
       x.aoSalvo?.(id);
       aviso(r && !r.simulado ? `Enviado ao Drive: ${r.destino}` : `Material salvo ${onde()}.`);
@@ -529,11 +546,15 @@ export function guardarQuestao(m, { cadeiraId = '', assunto = '', aulaId = '', a
       if (!imagem && !campos.enunciado && !enviada) throw new Error('Cole o print ou escreva o enunciado.');
       const id = novoId('CP');
       enviada ??= imagem ? await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'questao', tipo: 'Questao', progresso, sufixo: id }) : null;
-      await adicionar('Capturas', {
-        id, criada: m.hoje, ...campos, aula_id: aulaId,
+      const linha = {
+        id: enviada?.capturaId ?? id, criada: m.hoje, ...campos, aula_id: aulaId,
         alternativas: String(campos.alternativas || '').split('\n').map((l) => l.trim()).filter(Boolean).join('; '),
         imagem: enviada?.id ?? '', status: '',
-      });
+      };
+      if (enviada) enviada.capturaId = linha.id;
+      if (enviada && !enviada.simulado) lembrarEnvio({ driveId: enviada.id, aba: 'Capturas', linha, titulo: `Questão ${campos.prova || ''} ${campos.numero || ''}`.trim() });
+      await adicionar('Capturas', linha);
+      if (enviada && !enviada.simulado) esquecerEnvio(enviada.id);
       enviada = null;
       aoSalvo?.(id);
       aviso('Questão guardada. Ela não conta no total até você resolver.');

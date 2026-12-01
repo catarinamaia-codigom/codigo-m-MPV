@@ -23,6 +23,7 @@ import { formaDeVer } from '../dados/drive.js';
 import { novoMaterial, editarMaterial } from './formularios.js';
 
 const PENDENTES = 'codigom.aula.pendentes'; // dúvidas ainda não salvas (sobrevivem a recarregar a página)
+let relogioAula = 0;
 let atual = null; // { chave, sessaoId, fila: [{id, pergunta, audioMs, estado}] , fonte }
 
 const lerPendentes = () => {
@@ -272,9 +273,10 @@ function ligar(el, m, ctx, fontes) {
     }
   });
   // O tempo do gravador no cabeçalho
-  clearInterval(atual.relogio);
-  atual.relogio = setInterval(() => {
-    if (!document.querySelector('.aula-modo')) return clearInterval(atual.relogio); // saiu da aula
+  // (fora de `atual`, que vira null ao encerrar a aula)
+  clearInterval(relogioAula);
+  relogioAula = setInterval(() => {
+    if (!document.querySelector('.aula-modo')) return clearInterval(relogioAula); // saiu da aula
     const t = document.querySelector('[data-rec-tempo]');
     const g = estadoGravacao();
     if (t && g.ativa) t.textContent = minutoAudio(g.ms);

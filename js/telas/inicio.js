@@ -174,11 +174,13 @@ export function render(el, m) {
   const pend = pendenciasAbertas(m);
   const atrasadas = pend.filter((p) => p.faltam !== null && p.faltam < 0).length;
   const estHoje = estudosDoDia(m, m.hoje);
+  // Convidada vê o próprio nome, não o da dona (o Config é compartilhado).
+  const nome = m.quem?.papel === 'aluna' ? String(m.quem.nome || '').split(' ')[0] : m.config.aluna;
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-inicio">
       <div><p class="sobretitulo">${esc(maiuscula(formatoLongo(m.hoje)))}</p>
-      <h1>${saudacao()}${m.config.aluna ? `, ${esc(m.config.aluna)}` : ''}</h1></div>
+      <h1>${saudacao()}${nome ? `, ${esc(nome)}` : ''}</h1></div>
     </header>
     ${blocoDestaque(m, acao)}
     <div class="kpis kpis-inicio">

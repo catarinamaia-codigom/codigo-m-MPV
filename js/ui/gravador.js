@@ -16,6 +16,7 @@ import { aviso } from './componentes.js';
 import { abrirFormulario } from './formulario.js';
 import { adicionar, novoId } from '../dados/dataSource.js';
 import { marcarSessao } from '../dados/sessoes.js';
+import { lembrarEnvio, esquecerEnvio } from '../dados/envios.js';
 import { guardarArquivo, previaDestino } from '../dados/arquivos.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { assuntosDaCadeira } from '../regras/dominio.js';
@@ -198,11 +199,14 @@ function salvar() {
       // Já enviado numa tentativa anterior (a planilha falhou): não reenvia
       const r = rec.enviado ?? (rec.enviado = await guardarArquivo(m, arquivo, { cadeiraId: v.cadeira_id, assunto: v.assunto, tipo: 'Gravacao de aula', progresso }));
       const id = rec.materialId ?? (rec.materialId = novoId('M'));
-      await adicionar('Materiais', {
+      const linha = {
         id, criado: m.hoje, cadeira_id: v.cadeira_id, assunto: v.assunto, tipo: 'Gravação de aula', titulo: v.titulo,
         link: r.simulado ? r.id : r.link, origem: 'Minha', obs: v.obs, drive_id: r.simulado ? '' : r.id, hash: r.hash ?? '', nome_original: arquivo.name,
         aula_ids: contexto.aulaId || '', sessao_id: contexto.sessaoId || '', proveniencia: 'estudante',
-      });
+      };
+      if (!r.simulado) lembrarEnvio({ driveId: r.id, aba: 'Materiais', linha, titulo: v.titulo });
+      await adicionar('Materiais', linha);
+      if (!r.simulado) esquecerEnvio(r.id);
       if (contexto.sessaoId) await marcarSessao(m, contexto.sessaoId, { audio_material_id: id }).catch(() => {});
       rec = null;
       desenhar();

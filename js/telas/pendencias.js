@@ -9,6 +9,7 @@ import { paraLixeira } from '../dados/drive.js';
 import { iconeTipo } from './materiais.js';
 import { nomeCadeira, pendenciasAbertas, ideiasAbertas } from '../dados/consultas.js';
 import { novaPendencia } from './formularios.js';
+import { enviosPendentes, associarEnvio, esquecerEnvio } from '../dados/envios.js';
 
 const estado = { status: 'abertas', cadeira: '' };
 
@@ -26,6 +27,7 @@ export function render(el, m) {
       <div><p class="sobretitulo">${abertas.filter((p) => p.faltam !== null && p.faltam < 0).length} atrasada(s)</p><h1>Pendências</h1></div>
       <div class="acoes-topo"><button class="btn btn-principal" data-nova>${icone('pendencias', 'ic-mini')} + Pendência</button></div>
     </header>
+    ${blocoEnvios()}
     <div class="filtros">
       ${chips('status', [['abertas', `Abertas (${abertas.length})`], ['ideias', `Ideias (${ideias.length})`], ['excluir', `A excluir (${m.materiaisAExcluir.length})`], ['feitas', `Feitas (${feitas.length})`]], estado.status)}
       ${seletorCadeira(m, estado.cadeira)}
@@ -44,6 +46,22 @@ export function render(el, m) {
   ligarFiltros(el, estado, redesenhar);
   ligarExcluir(el, m);
   el.querySelector('[data-nova]').addEventListener('click', () => novaPendencia(m, { cadeiraId: estado.cadeira }));
+  el.querySelectorAll('[data-associar]').forEach((b) => b.addEventListener('click', async () => {
+    const e = enviosPendentes().find((x) => x.driveId === b.dataset.associar);
+    b.disabled = true;
+    try {
+      await associarEnvio(e);
+      aviso('Registro feito: o arquivo que já estava no Drive agora aparece no Código M.');
+    } catch (falha) {
+      b.disabled = false;
+      aviso(falha.message);
+    }
+  }));
+  el.querySelectorAll('[data-esquecer-envio]').forEach((b) => b.addEventListener('click', () => {
+    if (!confirm('Descartar este aviso? O arquivo continua no Drive, só não vira registro no Código M.')) return;
+    esquecerEnvio(b.dataset.esquecerEnvio);
+    redesenhar();
+  }));
   el.querySelectorAll('[data-alternar]').forEach((b) =>
     b.addEventListener('click', async () => {
       const p = m.pendencias.find((x) => x.id === b.dataset.alternar);
@@ -118,4 +136,14 @@ function ligarExcluir(el, m) {
     e.currentTarget.disabled = true;
     await excluirDeVez(m, itens);
   });
+}
+
+/** Arquivos que chegaram ao Drive mas cuja gravação na planilha falhou: associar sem reenviar. */
+function blocoEnvios() {
+  const lista = enviosPendentes();
+  if (!lista.length) return '';
+  return `<section class="cartao envios-pendentes"><header class="cartao-topo"><h2>${icone('nuvem')}<span>Arquivos no Drive sem registro</span></h2><span class="meta">${lista.length}</span></header>
+    <div class="cartao-corpo"><p class="meta">O envio terminou, mas a planilha não confirmou. Associe agora: o arquivo não é enviado de novo.</p>
+      <ul class="lista-simples empilhada">${lista.map((e) => `<li><span><b>${esc(e.titulo || e.linha?.titulo || 'Arquivo')}</b><small class="meta">${esc(e.aba)} · ${esc(formatoCurto(String(e.quando).slice(0, 10)))}</small></span>
+        <span class="planejar-botoes"><button class="btn-mini" data-associar="${esc(e.driveId)}">Associar agora</button><button class="btn-mini" data-esquecer-envio="${esc(e.driveId)}">Descartar</button></span></li>`).join('')}</ul></div></section>`;
 }
