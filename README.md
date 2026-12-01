@@ -7,7 +7,7 @@ Site estático (HTML, CSS e JavaScript puros, sem build), publicado de graça no
 
 ## Etapa atual: 3 — MVP de estudo ativo (04/11/2026)
 
-- **Todas as telas funcionam**: Início, Calendário, Pendências, Cadeiras (com página de cada
+- **Todas as telas funcionam**: Hoje, Calendário, Pendências, Cadeiras (com página de cada
   **assunto**), Método Catarina, Dúvidas, Questões, Materiais, Avaliações e notas, Configurações e Busca.
 - **Barra do topo** em todas as telas: **Voltar** (volta ao ponto anterior), trilha, busca e
   **+ Registrar** (dúvida, questão, estudo, cartão, material, avaliação, pendência), que já vem
@@ -93,6 +93,16 @@ por mês** (padrão 20, muda em Configurações › Banco de questões; 0 deslig
 cada aluna é um aluno diferente na Mediciner (código aleatório) e as respostas dela também saem da cota da Catarina.
 Contador de uso do mês (`GET /consumo/resumo`) no topo do banco, em Questões e em Configurações. Regras e testes: `js/regras/bancoQuestoes.js`, `tests/bancoQuestoes.test.mjs`,
 `tests/mediciner.test.mjs`.
+
+**Método Código M (01/12):** cadência **Planejar · Aula · Estudar (+ Fixação) · Revisar**. **Hoje** mostra uma
+ação em destaque (entrar na aula, **Continuar** de onde parou ou uma retomada vencida). **Modo Aula** (`#/aula/<id>`):
+dúvidas seguidas com o minuto da gravação, slide bruto e Goodnotes com localização. **Estudar**
+(`#/estudar/<cadeira>/<assunto>`): fontes, resumativo com roteiro e salvamento automático, fila de dúvidas e fixação.
+**Revisar**: retomadas, pergunta ativa, caso clínico e caderno de erros com a evolução entre tentativas. Guardar uma
+questão não conta; cada resolução conta uma vez. **Conexões** com o catálogo do Morfofuncional I
+(`data/curriculo/`), calculadas no aparelho, sem IA, e página do conceito (`#/conceito/<id>`). Abas novas
+`Sessoes`, `Producoes`, `Capturas` e `Atividades`. Roteiro de validação, mudanças na planilha, script e iPad em
+`docs/ENTREGA-METODO.md`.
 
 **Importar do Anki (26/11):** Método Catarina › **Importar do Anki** aceita o baralho **.apkg** (e o backup
 **.colpkg**) dos formatos novo e antigo do Anki. Pergunta simples, básico com inverso, digitar a resposta,

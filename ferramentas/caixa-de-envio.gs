@@ -191,16 +191,20 @@ function planilhaDela_(pessoa) {
     arquivo.setDescription('Código M · dados de ' + pessoa.nome + ' (' + pessoa.email + '). Dona: Catarina. Não compartilhar com a aluna.');
     pessoa.planilhaId = ss.getId();
     gravarNoConvite_(pessoa, 'planilha_id', ss.getId());
-    CacheService.getScriptCache().remove('estrutura_' + ss.getId());
+    CacheService.getScriptCache().remove(ESTRUTURA_ + ss.getId());
   }
   garantirAbas_(ss);
   return ss;
 }
 
+// Muda a cada versão com abas ou colunas novas: a nova implantação confere a
+// planilha da aluna na hora, sem esperar as 6 h do cache.
+var ESTRUTURA_ = 'estrutura_metodo3_';
+
 /** Cria as abas que faltam e acrescenta colunas novas no fim do cabeçalho. */
 function garantirAbas_(ss) {
   var cache = CacheService.getScriptCache();
-  var chave = 'estrutura_' + ss.getId();
+  var chave = ESTRUTURA_ + ss.getId();
   if (cache.get(chave)) return;
   var nomes = Object.keys(COLUNAS_DELA);
   nomes.forEach(function (nome, i) {
