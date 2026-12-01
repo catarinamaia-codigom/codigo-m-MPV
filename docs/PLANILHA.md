@@ -89,19 +89,28 @@ O site cria estas abas sozinho no próximo login, só com o cabeçalho. Se uma a
 antiga não tiver alguma coluna nova, ela é acrescentada **no fim** do cabeçalho.
 
 ### Duvidas
-`id | criada | cadeira_id | assunto | pergunta | motivo | tentativa | resposta | fonte | link | status | sanada_em | imagem | material_id | assuntos_extra | questao_id`
+`id | criada | cadeira_id | assunto | pergunta | motivo | tentativa | resposta | fonte | link | status | sanada_em | imagem | material_id | assuntos_extra | questao_id | aula_id | sessao_id | audio_ms | fila | prioridade | cartao_id | conceitos`
 
 `questao_id`: a dúvida nasceu de uma questão errada no banco de questões (id da linha em `Questoes`); mostra **Rever questão**.
+
+Método (colunas no fim): `aula_id | sessao_id | audio_ms | fila | prioridade | cartao_id | conceitos`. `audio_ms`: minuto da
+gravação em que a dúvida foi escrita. `fila`: lacuna / conceito / aprofundamento / curiosidade (vazio = sem classificação,
+continua visível). `prioridade` (alta/média/baixa) é independente do andamento, que é o `status`: Aberta / Em estudo / Sanada.
 
 `material_id`: material ligado à dúvida. `assuntos_extra`: outros assuntos onde a dúvida aparece como atalho (`cadeira_id::assunto; …`). As mais novas aparecem em cima.
 
 `imagem`: ID do arquivo no Drive. `status`: Aberta / Sanada. `tentativa` = o que você respondeu sem consultar; `resposta` = conferida com fonte.
 
 ### Questoes
-`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem | banco | banco_id | origem | banca | ano | caderno | marcada | gabarito | tempo_s | tema`
+`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem | banco | banco_id | origem | banca | ano | caderno | marcada | gabarito | tempo_s | tema | momento | finalidade | formato | captura_id | resposta | correcao | sessao_id`
 
 `banco` … `tema`: só nas questões resolvidas no **banco de questões** (Mediciner): id da questão na Mediciner, origem
 (R1, R3, ENARE/ENAMED, Revalida), banca, ano, caderno, letra marcada, gabarito, segundos até responder e temas.
+
+Método: `momento | finalidade | formato | captura_id | resposta | correcao | sessao_id`. **Cada linha é uma resolução
+deliberada e conta 1** no total; refazer a mesma questão cria outra linha com o mesmo `captura_id` (a evolução aparece
+entre as tentativas). `finalidade`: fixacao / retomada; `momento`: estudar / revisar; questões antigas ficam em branco
+(sem classificação) até haver evidência.
 
 `imagem`: ID do print da questão no Drive (caderno de erros).
 
@@ -115,7 +124,12 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 `bonus` = `sim` para nota extra (soma direto na média). `cadeira_id` pode ser o id de um módulo (PIs).
 
 ### Materiais
-`id | criado | cadeira_id | assunto | tipo | titulo | link | origem | copiado | obs | drive_id | hash | nome_original | autor | avaliacao_id | assuntos_extra | status`
+`id | criado | cadeira_id | assunto | tipo | titulo | link | origem | copiado | obs | drive_id | hash | nome_original | autor | avaliacao_id | assuntos_extra | status | aula_ids | proveniencia | localizacao | conferido | originais | anotado_de | sessao_id | conceitos`
+
+- Método: `aula_ids` (um arquivo, várias aulas: uma cópia no Drive e vários vínculos), `proveniencia` (professor /
+  estudante / fornecedor / IA), `localizacao` (página, minuto do vídeo, "Biofísica, caderno 1, p. 18"), `conferido`,
+  `originais` (ids dos materiais que um material derivado cita) e `anotado_de` (a versão anotada no Goodnotes aponta para o
+  slide bruto, e cada um mantém a própria identidade).
 
 - `avaliacao_id`: material anexado a uma avaliação (aparece na avaliação e no material geral da cadeira).
 - `assuntos_extra`: outros assuntos/aulas onde o material aparece como atalho (`cadeira_id::assunto; …`).
@@ -144,6 +158,32 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 
 Assunto sem aula no cronograma (estudo próprio, pesquisa) e/ou ligação com uma 2ª cadeira, onde o assunto aparece como atalho.
 Renomear ou mudar um assunto de cadeira (botão na página do assunto) atualiza todas as abas e, no Drive, a pasta e os nomes dos arquivos.
+
+### Sessoes (método: ponto de continuidade)
+`id | momento | estado | cadeira_id | assunto | aula_id | estudo_id | objetivo | registro_id | proxima_acao | proxima_data | audio_material_id | criada | atualizada | obs`
+
+Onde você parou, fora do navegador: `momento` (planejar/aula/estudar/revisar), `estado` (aberta/pausada/planejada/
+concluida), o registro em edição (`registro_id`, ex.: o resumativo) e a próxima ação (`proxima_acao`, `proxima_data`).
+A tela Hoje oferece **Continuar de onde parei** a partir daqui.
+
+### Producoes (resumativos e casos)
+`id | criada | atualizada | cadeira_id | assunto | tipo | titulo | etapas | material_id | fontes | sessao_id | estado | roteiro | conceitos | obs`
+
+`etapas`: JSON `[["Explique de memória", "…"], …]` seguindo o roteiro da Config (grupo `resumativo`). Mudar o roteiro
+não apaga o texto de passos antigos. `fontes`: ids de materiais consultados. `material_id`: resumativo anexado (arquivo).
+Vários resumativos por assunto ao longo do curso.
+
+### Capturas (questões guardadas para resolver)
+`id | criada | cadeira_id | assunto | aula_id | origem | prova | pagina | numero | enunciado | imagem | alternativas | gabarito | comentario | material_id | banco_id | obs | status`
+
+Print colado, prova antiga, PDF, questão própria ou do tutor. **Guardar não conta** no total de questões; só a resolução
+(linha em `Questoes` com `captura_id`). `imagem`: print no Drive. `material_id`: a prova original. `status`: `arquivada`.
+
+### Atividades (retomadas e outras atividades do método)
+`id | data | momento | finalidade | formato | cadeira_id | assunto | ref_aba | ref_id | resultado | confianca | motivo | sessao_id | inicio | fim | obs`
+
+Uma linha por retomada (pergunta ativa com tutor, caso clínico…) ou outra atividade do método: `momento`, `finalidade`
+(fixacao/retomada) e `formato` (questao/flashcard/tutor/caso/pergunta) separados. Flashcards continuam em `Revisoes` (FSRS).
 
 ### BancoErros (lida só quando precisa)
 `id | questao_id | banco_id | criado | dados`

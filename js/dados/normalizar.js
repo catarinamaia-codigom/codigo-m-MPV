@@ -39,6 +39,35 @@ export function lerAtalhos(texto) {
 }
 export const gravarAtalhos = (refs) => refs.map((r) => `${r.cadeiraId}::${r.assunto}`).join('; ');
 
+/** Fila da dúvida na sessão de estudo ('' = sem classificação, continua visível). */
+export const FILAS_DUVIDA = [
+  { id: 'lacuna', nome: 'Lacuna que trava o entendimento' },
+  { id: 'conceito', nome: 'Conceito novo ou pouco explicado' },
+  { id: 'aprofundamento', nome: 'Aprofundamento' },
+  { id: 'curiosidade', nome: 'Curiosidade' },
+];
+export function filaDuvida(v) {
+  const t = txt(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return FILAS_DUVIDA.find((f) => t.startsWith(f.id.slice(0, 5)))?.id ?? '';
+}
+export const prioridadeDuvida = (v) => {
+  const t = txt(v).toLowerCase();
+  return t.startsWith('a') ? 'alta' : t.startsWith('m') ? 'media' : t.startsWith('b') ? 'baixa' : '';
+};
+
+/** Etapas de uma produção (JSON [[passo, texto], …]); texto solto vira uma etapa só. */
+export function lerEtapas(v) {
+  const t = txt(v);
+  if (!t) return [];
+  try {
+    const j = JSON.parse(t);
+    if (Array.isArray(j)) return j.filter((e) => Array.isArray(e)).map(([p, x]) => [txt(p), String(x ?? '')]);
+  } catch {
+    /* texto antigo */
+  }
+  return [['Texto', t]];
+}
+
 /** Turmas que sempre aparecem (aulas para a turma inteira). */
 const TURMAS_GERAIS = ['', 'todas', 'geral', 'todos'];
 
@@ -89,6 +118,17 @@ export function lerConfig(linhas = []) {
       'Estudo', 'Escrevendo trabalho', 'Atividade extra', 'Atividade estratégica', 'Atividade de foco residência',
     ]),
     perguntasAtivas: (grupos.pergunta_ativa ?? []).map((i) => i.valor || i.chave).filter(Boolean),
+    // Roteiro do resumativo (aba Config, grupo "resumativo": uma linha por passo, na ordem). Editável para amadurecer com o uso.
+    roteiroResumativo: (grupos.resumativo ?? []).map((i) => txt(i.valor || i.chave)).filter(Boolean).length
+      ? grupos.resumativo.map((i) => txt(i.valor || i.chave)).filter(Boolean)
+      : ['Explique de memória', 'Confira nas fontes', 'Complete o que faltou'],
+    // Retomadas (grupo "retomada"): dias depois de errar, chutar, sanar uma dúvida ou concluir um resumativo
+    retomada: {
+      erro: num(mapa('retomada').erro, 3),
+      chute: num(mapa('retomada').chute, 2),
+      duvida: num(mapa('retomada').duvida, 7),
+      producao: num(mapa('retomada').producao, 7),
+    },
     tiposAvaliacao: (grupos.tipo_avaliacao ?? []).map((i) => i.chave).filter(Boolean).length
       ? grupos.tipo_avaliacao.map((i) => i.chave).filter(Boolean)
       : ['Prova teórica', 'Prova prática', 'Trabalho oral', 'Seminário', 'Prova integrada', 'Trabalho', 'Outro'],
@@ -225,11 +265,20 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       fonte: txt(d.fonte),
       link: txt(d.link),
       sanada: ['sanada', 'resolvida', 'ok', 'feita'].includes(txt(d.status).toLowerCase()),
+      // Andamento (Aberta / Em estudo / Sanada) e prioridade são independentes; fila vazia = sem classificação
+      andamento: ['sanada', 'resolvida', 'ok', 'feita'].includes(txt(d.status).toLowerCase()) ? 'Sanada' : /estud|andamento/i.test(txt(d.status)) ? 'Em estudo' : 'Aberta',
       sanadaEm: normalizarData(d.sanada_em),
       imagem: txt(d.imagem),
       materialId: txt(d.material_id),
       assuntosExtra: lerAtalhos(d.assuntos_extra),
       questaoId: txt(d.questao_id), // nasceu de uma questão errada no banco: "Rever questão"
+      aulaId: txt(d.aula_id),
+      sessaoId: txt(d.sessao_id),
+      audioMs: txt(d.audio_ms) === '' ? null : Math.max(0, Math.round(num(d.audio_ms))),
+      fila: filaDuvida(d.fila),
+      prioridade: prioridadeDuvida(d.prioridade),
+      cartaoId: txt(d.cartao_id),
+      conceitos: lista(d.conceitos),
       de: txt(d._de), // sigla da aluna convidada (visão da Catarina)
     }))
     .filter((d) => d.id && d.pergunta)
@@ -260,6 +309,15 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       caderno: txt(q.caderno),
       marcada: txt(q.marcada),
       gabarito: txt(q.gabarito),
+      // Método: momento (estudar/revisar), finalidade (fixação/retomada), formato e a captura de que é tentativa.
+      // Questões antigas ficam sem classificação até haver evidência.
+      momento: txt(q.momento).toLowerCase(),
+      finalidade: txt(q.finalidade).toLowerCase(),
+      formato: txt(q.formato).toLowerCase(),
+      capturaId: txt(q.captura_id),
+      resposta: txt(q.resposta),
+      correcao: txt(q.correcao),
+      sessaoId: txt(q.sessao_id),
       tema: txt(q.tema),
     }))
     .filter((q) => q.id && q.resultado)
@@ -304,6 +362,15 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
         avaliacaoId: txt(x.avaliacao_id),
         assuntosExtra: lerAtalhos(x.assuntos_extra),
         status: txt(x.status), // '' | 'A excluir' | 'Excluído'
+        // Método: aulas ligadas (um arquivo, vários vínculos), proveniência, localização, conferência e originais
+        aulaIds: lista(x.aula_ids),
+        proveniencia: txt(x.proveniencia).toLowerCase(),
+        localizacao: txt(x.localizacao),
+        conferido: txt(x.conferido).toLowerCase(),
+        originais: lista(x.originais),
+        anotadoDe: txt(x.anotado_de),
+        sessaoId: txt(x.sessao_id),
+        conceitos: lista(x.conceitos),
         de: txt(x._de), // 'dona' = material da Catarina (visão da aluna)
       };
     })
@@ -354,6 +421,49 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
 
   const visivel = (x) => turmaVisivel(x.turma, config.turmasVisiveis);
 
+  // ── Método Código M ──
+  const estados = ['aberta', 'pausada', 'planejada', 'concluida'];
+  const sessoes = (abas.Sessoes ?? [])
+    .map((x) => ({
+      id: txt(x.id), momento: txt(x.momento).toLowerCase(),
+      estado: estados.includes(txt(x.estado).toLowerCase().replace('í', 'i')) ? txt(x.estado).toLowerCase().replace('í', 'i') : 'aberta',
+      cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto), aulaId: txt(x.aula_id), estudoId: txt(x.estudo_id),
+      objetivo: txt(x.objetivo), registroId: txt(x.registro_id), proximaAcao: txt(x.proxima_acao).toLowerCase(), proximaData: normalizarData(x.proxima_data),
+      audioMaterialId: txt(x.audio_material_id), criada: txt(x.criada), atualizada: txt(x.atualizada) || txt(x.criada), obs: txt(x.obs),
+    }))
+    .filter((x) => x.id)
+    .sort((a, b) => b.atualizada.localeCompare(a.atualizada));
+
+  const producoes = (abas.Producoes ?? [])
+    .map((x) => ({
+      id: txt(x.id), criada: txt(x.criada), atualizada: txt(x.atualizada) || txt(x.criada), cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto),
+      tipo: txt(x.tipo).toLowerCase() || 'resumativo', titulo: txt(x.titulo), etapas: lerEtapas(x.etapas), materialId: txt(x.material_id),
+      fontes: lista(x.fontes), sessaoId: txt(x.sessao_id), estado: /conclu/i.test(txt(x.estado)) ? 'concluida' : 'rascunho',
+      roteiro: txt(x.roteiro), conceitos: lista(x.conceitos), obs: txt(x.obs),
+    }))
+    .filter((x) => x.id)
+    .sort((a, b) => b.atualizada.localeCompare(a.atualizada));
+
+  const capturas = (abas.Capturas ?? [])
+    .map((x) => ({
+      id: txt(x.id), criada: normalizarData(x.criada), cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto), aulaId: txt(x.aula_id),
+      origem: txt(x.origem) || 'Própria', prova: txt(x.prova), pagina: txt(x.pagina), numero: txt(x.numero), enunciado: txt(x.enunciado),
+      imagem: txt(x.imagem), alternativas: lista(x.alternativas), gabarito: txt(x.gabarito), comentario: txt(x.comentario),
+      materialId: txt(x.material_id), bancoId: txt(x.banco_id), obs: txt(x.obs), arquivada: /arquiv/i.test(txt(x.status)),
+    }))
+    .filter((x) => x.id)
+    .sort((a, b) => b.criada.localeCompare(a.criada) || ordemId(b.id) - ordemId(a.id));
+
+  const atividades = (abas.Atividades ?? [])
+    .map((x) => ({
+      id: txt(x.id), data: normalizarData(x.data), momento: txt(x.momento).toLowerCase(), finalidade: txt(x.finalidade).toLowerCase(),
+      formato: txt(x.formato).toLowerCase(), cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto), refAba: txt(x.ref_aba), refId: txt(x.ref_id),
+      resultado: txt(x.resultado), confianca: txt(x.confianca) === '' ? null : Math.min(5, Math.max(1, Math.round(num(x.confianca, 3)))),
+      motivo: txt(x.motivo), sessaoId: txt(x.sessao_id), inicio: txt(x.inicio), fim: txt(x.fim), obs: txt(x.obs),
+    }))
+    .filter((x) => x.id)
+    .sort((a, b) => b.data.localeCompare(a.data) || ordemId(b.id) - ordemId(a.id));
+
   return {
     modo,
     hoje: config.dataSimulada || hojeReal,
@@ -375,5 +485,9 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     revisoes,
     convites,
     assuntos,
+    sessoes,
+    producoes,
+    capturas,
+    atividades,
   };
 }

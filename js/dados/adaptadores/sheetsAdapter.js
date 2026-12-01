@@ -17,11 +17,19 @@ export const COLUNAS = {
   Feriados: ['data', 'nome'],
   // Etapa 3 — estudo ativo
   // questao_id: dúvida criada ao errar uma questão do banco (abre "Rever questão")
-  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra', 'questao_id'],
+  // aula_id…conceitos (método): aula e sessão onde nasceu, minuto do áudio, fila (lacuna/conceito/aprofundamento/curiosidade),
+  // prioridade (independente do status = andamento: Aberta / Em estudo / Sanada), cartão ligado e conceitos confirmados
+  Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra', 'questao_id',
+    'aula_id', 'sessao_id', 'audio_ms', 'fila', 'prioridade', 'cartao_id', 'conceitos'],
   // banco…tema: questões resolvidas no banco de questões (Mediciner)
-  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema'],
+  // momento…sessao_id (método): cada linha é UMA resolução deliberada (conta 1); captura_id liga as tentativas da mesma questão
+  Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema',
+    'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
-  Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status'],
+  // aula_ids…conceitos (método): aulas ligadas (um arquivo, vários vínculos), proveniência (professor/estudante/fornecedor/IA),
+  // localização (página, minuto, "caderno 1, p. 18"), conferido, originais citados, slide de que é a versão anotada
+  Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status',
+    'aula_ids', 'proveniencia', 'localizacao', 'conferido', 'originais', 'anotado_de', 'sessao_id', 'conceitos'],
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
   // planilha_id e aceite_em: só para alunas (preenchidos pelo portal)
@@ -31,6 +39,15 @@ export const COLUNAS = {
   Assuntos: ['id', 'cadeira_id', 'assunto', 'cadeira_secundaria', 'criado', 'obs'],
   // Cópia das questões do banco que ela errou (só depois de resolvidas), para rever sem gastar cota
   BancoErros: ['id', 'questao_id', 'banco_id', 'criado', 'dados'],
+  // ── Método Código M (Planejar · Aula · Estudar · Revisar) ──
+  // Ponto de continuidade: o que estava fazendo, o registro em edição e a próxima ação
+  Sessoes: ['id', 'momento', 'estado', 'cadeira_id', 'assunto', 'aula_id', 'estudo_id', 'objetivo', 'registro_id', 'proxima_acao', 'proxima_data', 'audio_material_id', 'criada', 'atualizada', 'obs'],
+  // Produção autoral (resumativo, caso clínico): etapas do roteiro em JSON, fontes (ids de materiais)
+  Producoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'etapas', 'material_id', 'fontes', 'sessao_id', 'estado', 'roteiro', 'conceitos', 'obs'],
+  // Questões guardadas para resolver (print, prova antiga, PDF, própria, tutor): NÃO contam no total
+  Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status'],
+  // Retomadas e outras atividades do método (tutor, caso, pergunta ativa…): momento, finalidade e formato separados
+  Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
 };
 export const ABAS = Object.keys(COLUNAS);
 /** Abas grandes, lidas só quando precisa (não pesam na abertura do site). */
@@ -38,7 +55,7 @@ export const ABAS_SOB_DEMANDA = ['BancoErros'];
 const ABAS_LIDAS = ABAS.filter((a) => !ABAS_SOB_DEMANDA.includes(a));
 
 /** Abas que NÃO recebem os dados de exemplo do JSON (começam vazias na planilha). */
-const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros'];
+const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades'];
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 

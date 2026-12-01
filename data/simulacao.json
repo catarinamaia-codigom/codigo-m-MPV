@@ -3675,7 +3675,9 @@
    "fonte": "Junqueira, Histologia Básica, cap. 4",
    "link": "",
    "status": "Sanada",
-   "sanada_em": "2026-10-29"
+   "sanada_em": "2026-10-29",
+   "fila": "lacuna",
+   "prioridade": "alta"
   },
   {
    "id": "D-ex2",
@@ -3704,6 +3706,23 @@
    "link": "",
    "status": "Aberta",
    "sanada_em": ""
+  },
+  {
+   "id": "D-ex4",
+   "criada": "2026-11-03",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "pergunta": "Por que o PTH aumenta a calcemia se ele estimula osteoclastos indiretamente? (exemplo)",
+   "motivo": "Não entendi o conceito",
+   "tentativa": "",
+   "resposta": "",
+   "fonte": "",
+   "link": "",
+   "status": "Aberta",
+   "aula_id": "A0175",
+   "audio_ms": "1834000",
+   "fila": "lacuna",
+   "prioridade": "alta"
   }
  ],
  "Questoes": [
@@ -3761,6 +3780,23 @@
    "confianca": "3",
    "motivos": "",
    "obs": ""
+  },
+  {
+   "id": "Q-ex6",
+   "data": "2026-11-25",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "fonte": "Prova antiga · 1ª Avaliação de Bioquímica (exemplo) · p. 4 · q. 12",
+   "resultado": "Chutou",
+   "confianca": "1",
+   "motivos": "Confundi conceitos",
+   "obs": "",
+   "momento": "estudar",
+   "finalidade": "fixacao",
+   "formato": "questao",
+   "captura_id": "CP-ex1",
+   "resposta": "B",
+   "correcao": "Calcitonina inibe osteoclastos; PTH estimula (indiretamente)."
   }
  ],
  "Notas": [
@@ -3822,6 +3858,34 @@
    "origem": "Turma",
    "copiado": "FALSE",
    "obs": ""
+  },
+  {
+   "id": "M-ex3",
+   "criado": "2026-11-03",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "tipo": "Slide",
+   "titulo": "Slides — Cálcio e fosfato (exemplo)",
+   "link": "",
+   "origem": "Minha",
+   "obs": "slide bruto da professora",
+   "aula_ids": "A0175",
+   "proveniencia": "professor"
+  },
+  {
+   "id": "M-ex4",
+   "criado": "2026-11-03",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "tipo": "Goodnotes | Pessoal",
+   "titulo": "Goodnotes — Cálcio e fosfato anotado (exemplo)",
+   "link": "",
+   "origem": "Minha",
+   "obs": "",
+   "aula_ids": "A0175",
+   "proveniencia": "estudante",
+   "localizacao": "Bioquímica, caderno 2, p. 31",
+   "anotado_de": "M-ex3"
   }
  ],
  "Cartoes": [
@@ -3865,5 +3929,51 @@
    "nota": "3",
    "intervalo": "4"
   }
- ]
+ ],
+ "Sessoes": [
+  {
+   "id": "S-ex1",
+   "momento": "estudar",
+   "estado": "aberta",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "aula_id": "A0175",
+   "objetivo": "entender PTH x calcitonina (exemplo)",
+   "registro_id": "P-ex1",
+   "proxima_acao": "fixacao",
+   "criada": "2026-11-29T19:00",
+   "atualizada": "2026-11-29T20:10"
+  }
+ ],
+ "Producoes": [
+  {
+   "id": "P-ex1",
+   "criada": "2026-11-29T19:05",
+   "atualizada": "2026-11-29T20:10",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "tipo": "resumativo",
+   "titulo": "Resumativo — cálcio e fosfato (exemplo)",
+   "etapas": "[[\"Explique de memória\", \"O PTH sobe a calcemia: reabsorção óssea, reabsorção renal de cálcio e ativação da vitamina D. A calcitonina faz o contrário.\"], [\"Confira nas fontes\", \"\"], [\"Complete o que faltou\", \"\"]]",
+   "estado": "rascunho",
+   "sessao_id": "S-ex1"
+  }
+ ],
+ "Capturas": [
+  {
+   "id": "CP-ex1",
+   "criada": "2026-11-25",
+   "cadeira_id": "bioquimica",
+   "assunto": "Metabolismo do cálcio e fosfato",
+   "origem": "Prova antiga",
+   "prova": "1ª Avaliação de Bioquímica (exemplo)",
+   "pagina": "4",
+   "numero": "12",
+   "enunciado": "Qual hormônio diminui a concentração de cálcio no sangue ao inibir os osteoclastos? (exemplo)",
+   "alternativas": "A) Paratormônio; B) Calcitonina; C) Calcitriol; D) Cortisol",
+   "gabarito": "B",
+   "comentario": "A calcitonina, das células C (parafoliculares) da tireoide, inibe os osteoclastos."
+  }
+ ],
+ "Atividades": []
 }
