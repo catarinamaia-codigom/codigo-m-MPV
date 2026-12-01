@@ -1,0 +1,22 @@
+// Ideias já feitas: viram "Feita" uma vez, sem mexer nas outras.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { IDEIAS_FEITAS, ideiasParaMarcar } from '../js/dados/ideiasFeitas.js';
+
+test('marca só as ideias feitas que ainda estão abertas', () => {
+  const pend = [
+    { id: 'IDEIA-mwxwk989', status: 'Aberta' },
+    { id: ' IDEIA-mwxw7bpm ', status: '' },
+    { id: 'IDEIA-mwwugzzn', status: 'Feita' },
+    { id: 'IDEIA-mx3h4dcm', status: 'Aberta' }, // trocar o nome do Método: ainda não feita
+    { id: 'P-1', status: 'Aberta' },
+  ];
+  assert.deepEqual(ideiasParaMarcar(pend), [
+    { id: 'IDEIA-mwxwk989', campos: { status: 'Feita' } },
+    { id: 'IDEIA-mwxw7bpm', campos: { status: 'Feita' } },
+  ]);
+  assert.deepEqual(ideiasParaMarcar([]), []);
+  assert.deepEqual(ideiasParaMarcar(), []);
+  assert.equal(new Set(IDEIAS_FEITAS).size, IDEIAS_FEITAS.length, 'sem repetidas');
+  assert.ok(IDEIAS_FEITAS.every((id) => /^IDEIA-[a-z0-9]+$/.test(id)));
+});

@@ -18,6 +18,7 @@ import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
 import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
+import { ideiasParaMarcar } from './ideiasFeitas.js';
 
 const json = new JsonAdapter('data/simulacao.json');
 const planilha = new SheetsAdapter({ planilhaId: GOOGLE.planilhaId, obterToken: google.tokenAtual });
@@ -46,6 +47,7 @@ export async function carregar() {
       abas = await planilha.lerAbas();
       adaptador = planilha;
       google.lembrarDona(); // da próxima vez, o login já sugere esta conta
+      await marcarIdeiasFeitas(abas);
     } catch (erro) {
       console.error(erro);
       // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada.
@@ -80,6 +82,22 @@ export async function carregar() {
   modelo.quem = adaptador === portal ? portal.quem : null;
   modelo.convidadas = adaptador === planilha ? await lerAlunas(abas, modelo) : [];
   return modelo;
+}
+
+/**
+ * Ideias de Pendências que já foram feitas no site viram "Feita" (uma vez).
+ * Se não der para gravar (ex.: convidada só de leitura), segue sem marcar.
+ */
+async function marcarIdeiasFeitas(abas) {
+  const mudancas = ideiasParaMarcar(abas.Pendencias);
+  if (!mudancas.length) return;
+  try {
+    await planilha.atualizarVarias('Pendencias', mudancas);
+    const feitas = new Set(mudancas.map((x) => x.id));
+    abas.Pendencias.forEach((p) => feitas.has(String(p.id).trim()) && (p.status = 'Feita'));
+  } catch (e) {
+    console.warn('Não deu para marcar as ideias feitas:', e.message);
+  }
 }
 
 /**
