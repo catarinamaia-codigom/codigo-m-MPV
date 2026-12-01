@@ -419,7 +419,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .filter((c) => c.email);
 
   const assuntos = (abas.Assuntos ?? [])
-    .map((a) => ({ id: txt(a.id), cadeiraId: txt(a.cadeira_id), assunto: txt(a.assunto), secundaria: txt(a.cadeira_secundaria), criado: normalizarData(a.criado), obs: txt(a.obs) }))
+    .map((a) => ({ id: txt(a.id), cadeiraId: txt(a.cadeira_id), assunto: txt(a.assunto), secundaria: txt(a.cadeira_secundaria), criado: normalizarData(a.criado), obs: txt(a.obs), conceitos: lista(a.conceitos) }))
     .filter((a) => a.id && a.cadeiraId && a.assunto);
 
   const visivel = (x) => turmaVisivel(x.turma, config.turmasVisiveis);

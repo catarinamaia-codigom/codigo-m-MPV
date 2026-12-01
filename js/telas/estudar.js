@@ -20,6 +20,7 @@ import { barraFormatacao, ligarFormatacao } from '../ui/formulario.js';
 import { novoMaterial, novoCartao, guardarQuestao } from './formularios.js';
 import { abrirMaterial } from './materiais.js';
 import { resolverCaptura } from '../ui/resolverQuestao.js';
+import { desenharConexoes } from '../ui/conexoes.js';
 
 let st = null; // { chave, sessaoId, aba, producaoId, rascunho, salvando, timer, duvidaAberta, fila }
 const RASCUNHO = 'codigom.rascunho.'; // cópia do texto no aparelho até salvar na planilha
@@ -204,6 +205,7 @@ function painelDuvidas(m, cadeiraId, assunto) {
           <label>Resposta conferida<textarea name="resposta" rows="3">${esc(d.resposta)}</textarea></label>
           <label>Fonte (livro, página, minuto)<input name="fonte" value="${esc(d.fonte)}"></label>
           <div class="bq-acoes"><button type="button" class="btn-mini" data-tutor-duvida="${esc(d.id)}">${icone('ia', 'ic-mini')} Tutor</button><button type="button" class="btn-mini" data-cartao-duvida="${esc(d.id)}">${icone('flashcard', 'ic-mini')} Cartão</button><button class="btn btn-principal" type="submit">Salvar</button></div>
+          <div class="cx-duvida"><p class="sug-grupo">Conexões desta dúvida</p><div data-conexoes-duvida="${esc(d.id)}"><p class="carregando">Procurando…</p></div></div>
         </form>` : ''}
       </li>`;
     }).join('')}</ol>` : vazio(todas.length ? 'Nenhuma dúvida nesta fila.' : 'Nenhuma dúvida neste assunto.')}`;
@@ -357,6 +359,10 @@ function ligarDuvidas(el, m, cadeiraId, assunto) {
     novoCartao(m, { cadeiraId, assunto, frente: d.pergunta, verso: d.resposta || d.tentativa, fonte: d.fonte, duvidaId: d.id });
   }));
   el.querySelectorAll('[data-tutor-duvida]').forEach((b) => b.addEventListener('click', () => abrirTutor(m, m.duvidas.find((x) => x.id === b.dataset.tutorDuvida), { momento: 'estudar', finalidade: '', sessaoId: st.sessaoId })));
+  el.querySelectorAll('[data-conexoes-duvida]').forEach((alvo) => {
+    const d = m.duvidas.find((x) => x.id === alvo.dataset.conexoesDuvida);
+    desenharConexoes(alvo, m, { texto: `${d.pergunta} ${d.tentativa}`, cadeiraId, assunto, dono: { tipo: 'duvida', id: d.id, cadeiraId, assunto } });
+  });
 }
 
 /**

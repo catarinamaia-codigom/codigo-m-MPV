@@ -1734,3 +1734,26 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
   .erro-print { width: 100%; max-height: 200px; }
   .revisar-item { flex-direction: column; align-items: stretch; }
 }
+
+/* Conexões com meu acervo · Visão geral do conceito */
+.cx-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cx-item { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--linha); display: grid; gap: 4px; }
+.cx-item.cx-prevista { border-style: dashed; }
+.cx-topo { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.cx-motivo { margin: 0; font-size: 13.5px; color: var(--texto-2); }
+.cx-pe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cx-confirmar { margin-bottom: 8px; }
+.cx-nota { margin: 6px 0 0; font-size: 11.5px; }
+.cx-duvida { border-top: 1px solid var(--linha); padding-top: 6px; }
+.adicionar-assunto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.oe-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.oe-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.oe-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: start; }
+.oe-item small { display: block; }
+.oe-data { font-size: 12px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.oe-objetivo .tag, .oe-aula .tag { background: transparent; border: 1px dashed var(--neutro-borda); }
+@media (max-width: 760px) {
+  .oe-colunas, .adicionar-assunto { grid-template-columns: minmax(0, 1fr); }
+}
+/* O botão flutuante "Ideia" não cobre as ações do rodapé do Estudar */
+@media (min-width: 761px) { .estudar-pe { padding-right: 104px; } }

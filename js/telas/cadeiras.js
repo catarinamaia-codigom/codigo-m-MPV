@@ -21,6 +21,10 @@ import { mostrarImagens } from '../dados/drive.js';
 import { abrirModoAula } from '../ui/modoAula.js';
 import { bancoVisivel } from './bancoQuestoes.js';
 import { gravarAudio } from '../ui/gravador.js';
+import { rotaEstudar, rotaAula, tentativasDe } from '../regras/cadencia.js';
+import { desenharConexoes } from '../ui/conexoes.js';
+import { guardarQuestao } from './formularios.js';
+import { abrirModal, fecharModal } from '../ui/componentes.js';
 
 const dataCurta = (d) => `${DIAS_CURTOS[diaDaSemana(d)]} ${formatoCurto(d)}`;
 const pct = (x) => (x === null ? '—' : `${Math.round(x * 100)}%`);
@@ -268,6 +272,9 @@ function paginaAssunto(el, m, id, assunto) {
   const tipos = m.config.tiposMaterial;
   const dataBase = aulas.find((a) => a.data <= m.hoje)?.data ?? aulas[0]?.data ?? m.hoje;
   const faltas = aulas.filter((a) => a.aconteceu && !a.presente).length;
+  const aulaDeHoje = aulas.find((a) => a.data === m.hoje);
+  const producoes = (m.producoes ?? []).filter((p) => daqui(p) && p.tipo !== 'pre-aula');
+  const capturas = (m.capturas ?? []).filter(daqui);
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
@@ -275,6 +282,9 @@ function paginaAssunto(el, m, id, assunto) {
         <p class="dominio-linha">${seloDominio(d)} <span class="meta">${esc(d.motivo)}</span></p>
         ${reg?.obs ? `<p class="assunto-obs">${formatar(reg.obs)}</p>` : ''}</div>
       <div class="acoes-topo">
+        <a class="btn btn-principal" href="${rotaEstudar(id, assunto)}">${icone('estudo', 'ic-mini')} Estudar</a>
+        ${aulaDeHoje ? `<a class="btn" href="${rotaAula(aulaDeHoje.id)}">${icone('aula', 'ic-mini')} Entrar na aula</a>` : ''}
+        <button class="btn" data-adicionar-assunto>${icone('pendencias', 'ic-mini')} Adicionar ao assunto</button>
         <button class="btn" data-renomear title="Mudar o nome ou a cadeira de todo o assunto (planilha e Drive)">${icone('anotacao', 'ic-mini')} Renomear / mudar cadeira</button>
         <button class="btn" data-atalho-cadeira title="Fazer o assunto aparecer também em outra cadeira">${icone('link', 'ic-mini')} Atalho em outra cadeira</button>
         ${paraRevisar ? `<button class="btn btn-principal" data-revisar>${icone('metodo', 'ic-mini')} Revisar cartões (${paraRevisar})</button>` : ''}
@@ -287,6 +297,8 @@ function paginaAssunto(el, m, id, assunto) {
           : `<button class="btn btn-goodnotes vazio-gn" data-goodnotes="${qual}">${icone('goodnotes', 'ic-mini')} + Goodnotes ${qual === 'pessoal' ? 'Pessoal' : 'Colaborativo'}</button>`;
       }).join('')}
     </div>
+    ${cartaoRecolhivel({ titulo: 'Conexões com meu acervo', iconeNome: 'link', chave: 'assunto-conexoes', aberto: !celular(), contagem: '',
+      corpo: '<div data-conexoes><p class="carregando">Procurando conexões…</p></div>' })}
     <div class="grade-cadeira">
       <div class="coluna">
         ${cartaoRecolhivel({ titulo: 'Aulas', iconeNome: 'aula', chave: 'assunto-aulas', aberto: aulas.length <= 3, extra: botaoMais('aula', 'Nova aula'),
@@ -318,6 +330,11 @@ function paginaAssunto(el, m, id, assunto) {
           extra: `${bancoVisivel(m) ? `<button class="btn-mais btn-banco" data-mais="banco" title="Banco de questões: questões de provas pelos temas das suas dúvidas" aria-label="Banco de questões">${icone('livro', 'ic-mini')}</button>` : ''}${botaoMais('questao', 'Registrar questão')}`,
           corpo: est.total ? `<p><b>${pct(est.taxa)}</b> de acerto efetivo · ${est.chutes} chute(s) · ${est.aprofundar} pedem aprofundamento</p>
             <ul class="lista-simples">${qs.slice(0, 8).map((q) => `<li><span><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}">${icone('imagem', 'ic-mini')} print</button>` : ''}</span><span class="meta">${q.data ? formatoCurto(q.data) : ''} · conf. ${q.confianca}${q.motivos.length ? ` · ${esc(q.motivos.join(', '))}` : ''}</span></li>`).join('')}</ul>` : vazio('Nenhuma questão registrada.') })}
+        ${cartaoRecolhivel({ titulo: 'Produções e tentativas', iconeNome: 'resumo', chave: celular() ? 'assunto-producoes-cel' : 'assunto-producoes', aberto: !celular(), contagem: producoes.length + capturas.length,
+          corpo: producoes.length || capturas.length ? `<ul class="lista-simples empilhada">
+            ${producoes.map((p) => `<li><span><a class="t-forte" href="${rotaEstudar(id, assunto)}">${esc(p.titulo || 'Resumativo')}</a><small class="meta">${esc(p.tipo === 'caso' ? 'caso clínico' : 'resumativo')} · ${p.estado === 'concluida' ? 'concluído' : 'rascunho'} · ${formatoCurto(String(p.atualizada).slice(0, 10))}</small></span></li>`).join('')}
+            ${capturas.map((c) => { const t = tentativasDe(m, c.id); return `<li><span><a class="t-forte" href="#/revisar/questao/${encodeURIComponent(c.id)}">${esc([c.origem, c.prova, c.numero ? `q. ${c.numero}` : ''].filter(Boolean).join(' · '))}</a><small class="meta">${t.length ? t.map((x) => esc(x.resultado)).join(' → ') : 'guardada para resolver'}</small></span></li>`; }).join('')}
+          </ul>` : vazio('Resumativos e questões guardadas deste assunto aparecem aqui.') })}
         ${cartaoRecolhivel({ titulo: 'Cartões', iconeNome: 'flashcard', chave: celular() ? 'assunto-cartoes-cel' : 'assunto-cartoes', aberto: !celular(), contagem: cartoes.length, extra: botaoMais('cartao', 'Novo cartão'),
           corpo: cartoes.length ? `
             <div class="cartoes-resumo">
@@ -352,6 +369,10 @@ function paginaAssunto(el, m, id, assunto) {
   el.querySelector('[data-revisar]')?.addEventListener('click', () => estudarAssunto(m, id, assunto));
   el.querySelectorAll('[data-estudar]').forEach((b) => b.addEventListener('click', () => estudarAssunto(m, id, assunto, { todos: b.dataset.estudar === 'todos' })));
   el.querySelector('[data-renomear]').addEventListener('click', () => renomearAssunto(m, id, assunto));
+  desenharConexoes(el.querySelector('[data-conexoes]'), m, {
+    texto: [assunto, ...todasDuvidas.filter((x) => !x.sanada && !x.de).map((x) => x.pergunta)].join(' · '), cadeiraId: id, assunto, dono: { tipo: 'assunto', cadeiraId: id, assunto },
+  });
+  el.querySelector('[data-adicionar-assunto]').addEventListener('click', () => adicionarAoAssunto(m, id, assunto));
   el.querySelector('[data-atalho-cadeira]').addEventListener('click', () => atalhoEmOutraCadeira(m, id, assunto));
   el.querySelectorAll('[data-editar-aula]').forEach((b) => b.addEventListener('click', () => formularioAula(m, m.aulas.find((a) => a.id === b.dataset.editarAula))));
   el.querySelectorAll('[data-goodnotes]').forEach((b) =>
@@ -444,4 +465,29 @@ export function render(el, m, [id, assunto]) {
   if (id && assunto) paginaAssunto(el, m, id, assunto);
   else if (id) detalhe(el, m, id);
   else lista(el, m);
+}
+
+/** "Adicionar ao assunto": uma entrada só para o que for (o contexto já vai preenchido). */
+function adicionarAoAssunto(m, cadeiraId, assunto) {
+  const opcoes = [
+    ['material', 'materiais', 'Material ou fonte', 'slide, PDF com página, vídeo com minuto, foto/lâmina'],
+    ['duvida', 'duvidas', 'Dúvida', 'só a pergunta; o resto fica para depois'],
+    ['questao', 'questoes', 'Questão para resolver', 'print, prova, página e número (não conta até resolver)'],
+    ['estudar', 'resumo', 'Resumativo', 'abre o Estudar no roteiro'],
+    ['gravar', 'microfone', 'Gravar áudio', 'fica ligado ao assunto'],
+    ['estudo', 'estudo', 'Bloco de estudo', 'reservar um horário'],
+  ];
+  abrirModal(`Adicionar a ${assunto}`, `<div class="adicionar-assunto">${opcoes.map(([v, ic, t, d]) => `<button class="caminho" data-add="${v}">${icone(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`);
+  const acoes = {
+    material: () => novoMaterial(m, { cadeiraId, assunto }),
+    duvida: () => novaDuvida(m, { cadeiraId, assunto }),
+    questao: () => guardarQuestao(m, { cadeiraId, assunto }),
+    estudar: () => (location.hash = rotaEstudar(cadeiraId, assunto)),
+    gravar: () => gravarAudio(m, { cadeiraId, assunto }),
+    estudo: () => novoEstudo(m, { cadeiraId, assunto }),
+  };
+  document.querySelectorAll('.modal [data-add]').forEach((b) => b.addEventListener('click', () => {
+    fecharModal();
+    acoes[b.dataset.add]();
+  }));
 }

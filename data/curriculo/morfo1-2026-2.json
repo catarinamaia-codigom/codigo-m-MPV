@@ -1,0 +1,1058 @@
+{
+ "versao": "2026-12-01.1",
+ "fonte": {
+  "documento": "Módulo Morfofuncional I, Medicina UPE, 2026.2 (versão enviada em 15/10)",
+  "paginacao": "Páginas do PDF",
+  "revisado_em": "2026-12-01"
+ },
+ "estados": {
+  "revisada": "Conferida no texto do programa (as duas pontas existem nas páginas citadas)",
+  "proposta": "Ponte pedagógica proposta, ainda sem conferência",
+  "precisa-revisao": "Conferência incompleta: confirmar com o professor ou o programa"
+ },
+ "origens": {
+  "programa": "O próprio programa liga os temas",
+  "ponte": "Ponte pedagógica (os temas estão no programa; a ligação é uma proposta de estudo)"
+ },
+ "conceitos": [
+  {
+   "id": "c.ciclo-cardiaco",
+   "nome": "Ciclo cardíaco e função ventricular",
+   "equivalentes": [
+    "ciclo cardíaco",
+    "função ventricular",
+    "bombeamento",
+    "bomba",
+    "sístole",
+    "diástole",
+    "frank-starling",
+    "pré-carga",
+    "pós-carga",
+    "valvas",
+    "ventrículo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.debito-cardiaco",
+   "nome": "Débito cardíaco e controle autonômico do coração",
+   "equivalentes": [
+    "débito cardíaco",
+    "frequência cardíaca",
+    "simpático",
+    "parassimpático",
+    "vagal",
+    "inotropismo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.parede-vascular",
+   "nome": "Parede vascular e endotélio",
+   "equivalentes": [
+    "endotélio",
+    "endotelial",
+    "parede vascular",
+    "vasos sanguíneos",
+    "artéria",
+    "arteríola",
+    "capilar",
+    "veia",
+    "endotelina",
+    "óxido nítrico",
+    "vasodilatação",
+    "autorregulação"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.controle-humoral-pa",
+   "nome": "Controle humoral da pressão arterial",
+   "equivalentes": [
+    "humoral",
+    "norepinefrina",
+    "noradrenalina",
+    "epinefrina",
+    "adrenalina",
+    "catecolamina",
+    "vasoconstrição",
+    "bradicinina",
+    "histamina",
+    "prostaglandina"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.barorreflexo",
+   "nome": "Barorreflexo e controle neural da PA",
+   "equivalentes": [
+    "barorreflexo",
+    "barorreceptor",
+    "reflexo",
+    "quimiorreceptor",
+    "seio carotídeo",
+    "arco aórtico",
+    "receptores cardiopulmonares"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.conducao-cardiaca",
+   "nome": "Sistema excitocondutor do coração",
+   "equivalentes": [
+    "condução",
+    "excitocondutor",
+    "nó sinusal",
+    "sinoatrial",
+    "nó atrioventricular",
+    "purkinje",
+    "feixe de his",
+    "marca-passo",
+    "disco intercalar"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.ecg",
+   "nome": "Eletrocardiograma",
+   "equivalentes": [
+    "ecg",
+    "eletrocardiograma",
+    "eletrocardiografia",
+    "derivação",
+    "derivações",
+    "qrs",
+    "onda p",
+    "onda t",
+    "segmento st",
+    "intervalo pr",
+    "arritmia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.potencial-acao",
+   "nome": "Potencial de repouso e potencial de ação",
+   "equivalentes": [
+    "potencial de repouso",
+    "potencial de ação",
+    "eletrobiologia",
+    "bioeletrogênese",
+    "despolarização",
+    "repolarização",
+    "nernst",
+    "goldman",
+    "canal iônico",
+    "bomba de sódio"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.contracao-muscular",
+   "nome": "Contração muscular e sarcômero",
+   "equivalentes": [
+    "contração",
+    "sarcômero",
+    "actina",
+    "miosina",
+    "troponina",
+    "tropomiosina",
+    "filamento",
+    "miofibrila",
+    "calmodulina",
+    "fibra muscular",
+    "motor molecular"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.ossificacao",
+   "nome": "Tecido ósseo e ossificação",
+   "equivalentes": [
+    "ossificação",
+    "osteoblasto",
+    "osteoclasto",
+    "osteócito",
+    "endocondral",
+    "intramembranosa",
+    "disco epifisário",
+    "periósteo",
+    "osso compacto",
+    "osso esponjoso"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.generalidades-osseas",
+   "nome": "Generalidades anatômicas dos ossos",
+   "equivalentes": [
+    "generalidades ósseas",
+    "classificação dos ossos",
+    "osso longo",
+    "osso curto",
+    "osso plano",
+    "epífise",
+    "diáfise"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.calcio-fosfato",
+   "nome": "Metabolismo do cálcio e do fosfato",
+   "equivalentes": [
+    "cálcio",
+    "calcemia",
+    "fosfato",
+    "paratormônio",
+    "pth",
+    "calcitonina",
+    "vitamina d",
+    "calcitriol",
+    "hipocalcemia",
+    "hipercalcemia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.mitocondria",
+   "nome": "Mitocôndria (Organelas III)",
+   "equivalentes": [
+    "mitocôndria",
+    "mitocondrial",
+    "mitocôndrias",
+    "crista mitocondrial",
+    "peroxissomo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.fosforilacao-oxidativa",
+   "nome": "Ciclo de Krebs, cadeia respiratória e fosforilação oxidativa",
+   "equivalentes": [
+    "fosforilação oxidativa",
+    "cadeia respiratória",
+    "cadeia transportadora",
+    "atp sintase",
+    "complexo v",
+    "krebs",
+    "ciclo do ácido cítrico",
+    "desacoplador",
+    "nadh",
+    "fadh2"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.matriz-extracelular",
+   "nome": "Matriz extracelular",
+   "equivalentes": [
+    "matriz extracelular",
+    "colágeno",
+    "proteoglicano",
+    "glicosaminoglicano",
+    "ácido hialurônico",
+    "fibronectina",
+    "laminina",
+    "elastina",
+    "substância fundamental"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.cartilagem",
+   "nome": "Tecido cartilaginoso",
+   "equivalentes": [
+    "cartilagem",
+    "cartilaginoso",
+    "condrócito",
+    "pericôndrio",
+    "matriz condróide",
+    "condrificação",
+    "hialina",
+    "fibrocartilagem"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.conjuntivo",
+   "nome": "Tecido conjuntivo",
+   "equivalentes": [
+    "tecido conjuntivo",
+    "conjuntivo",
+    "fibroblasto",
+    "mesênquima",
+    "tecido adiposo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.glicose-diabetes",
+   "nome": "Glicemia, insulina e diabetes",
+   "equivalentes": [
+    "glicose",
+    "glicemia",
+    "diabetes",
+    "insulina",
+    "glucagon",
+    "hiperglicemia",
+    "hipoglicemia",
+    "dosagem de glicose",
+    "hemoglobina glicada"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.vias-carboidratos",
+   "nome": "Vias do metabolismo de carboidratos",
+   "equivalentes": [
+    "glicólise",
+    "gliconeogênese",
+    "glicogênio",
+    "glicogenólise",
+    "pentose",
+    "frutose-2,6",
+    "fosfofrutocinase",
+    "ciclo de cori",
+    "carboidrato"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.integracao-metabolica",
+   "nome": "Integração metabólica (alimentado e jejum)",
+   "equivalentes": [
+    "integração metabólica",
+    "jejum",
+    "alimentado",
+    "absortivo",
+    "corpos cetônicos"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.anatomia-coracao",
+   "nome": "Coração: câmaras e valvas",
+   "equivalentes": [
+    "câmara",
+    "átrio",
+    "átrios",
+    "ventrículos",
+    "valva",
+    "valvas",
+    "septo",
+    "fossa oval",
+    "tricúspide",
+    "mitral",
+    "aórtica",
+    "pulmonar"
+   ],
+   "descricao": ""
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "o.fisio.pa",
+   "cadeira": "fisiologia",
+   "titulo": "Regulação da Pressão Arterial I e II",
+   "pagina": "30",
+   "resumo": "Regulação do bombeamento cardíaco, débito cardíaco, controle local e endotelial, controle humoral e mecanismos neurais (barorreflexo).",
+   "conceitos": [
+    "c.ciclo-cardiaco",
+    "c.debito-cardiaco",
+    "c.parede-vascular",
+    "c.controle-humoral-pa",
+    "c.barorreflexo"
+   ],
+   "subobjetivos": [
+    {
+     "id": "o.fisio.pa.bombeamento",
+     "titulo": "Regulação do bombeamento e função ventricular",
+     "palavras": [
+      "bombeamento",
+      "bomba",
+      "frank-starling",
+      "pré-carga",
+      "pós-carga",
+      "função ventricular",
+      "contração cardíaca",
+      "ventrículo",
+      "curva de função",
+      "regulação intrínseca"
+     ],
+     "conceitos": [
+      "c.ciclo-cardiaco"
+     ]
+    },
+    {
+     "id": "o.fisio.pa.debito",
+     "titulo": "Débito cardíaco e inervação do coração",
+     "palavras": [
+      "débito",
+      "simpático",
+      "parassimpático",
+      "vagal",
+      "frequência",
+      "potássio",
+      "temperatura"
+     ],
+     "conceitos": [
+      "c.debito-cardiaco"
+     ]
+    },
+    {
+     "id": "o.fisio.pa.endotelio",
+     "titulo": "Controle local e pelo endotélio",
+     "palavras": [
+      "endotélio",
+      "endotelial",
+      "endotelina",
+      "óxido nítrico",
+      "fluxo sanguíneo",
+      "fluxo local",
+      "autorregulação",
+      "vasodilatação",
+      "parede"
+     ],
+     "conceitos": [
+      "c.parede-vascular"
+     ]
+    },
+    {
+     "id": "o.fisio.pa.humoral",
+     "titulo": "Controle humoral",
+     "palavras": [
+      "humoral",
+      "norepinefrina",
+      "noradrenalina",
+      "epinefrina",
+      "adrenalina",
+      "bradicinina",
+      "serotonina",
+      "histamina",
+      "prostaglandina"
+     ],
+     "conceitos": [
+      "c.controle-humoral-pa"
+     ]
+    },
+    {
+     "id": "o.fisio.pa.barorreflexo",
+     "titulo": "Mecanismos neurais e barorreflexo",
+     "palavras": [
+      "barorreflexo",
+      "barorreceptor",
+      "reflexo",
+      "quimiorreceptor",
+      "neural",
+      "cardiopulmonar"
+     ],
+     "conceitos": [
+      "c.barorreflexo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "o.fisio.ciclo",
+   "cadeira": "fisiologia",
+   "titulo": "Ciclo cardíaco",
+   "pagina": "30",
+   "resumo": "Sincício, potencial de ação cardíaco, acoplamento excitação-contração, sístole e diástole, ventrículos como bombas, valvas, relação com o ECG.",
+   "conceitos": [
+    "c.ciclo-cardiaco",
+    "c.ecg"
+   ]
+  },
+  {
+   "id": "o.fisio.excitocondutor",
+   "cadeira": "fisiologia",
+   "titulo": "Músculo cardíaco e aparelho excitocondutor",
+   "pagina": "30",
+   "resumo": "Potenciais de ação do músculo cardíaco, sistema excitatório e condutor, nó sinusal, Purkinje, controle da excitação.",
+   "conceitos": [
+    "c.conducao-cardiaca",
+    "c.potencial-acao"
+   ]
+  },
+  {
+   "id": "o.fisio.ecg",
+   "cadeira": "fisiologia",
+   "titulo": "Eletrocardiograma I e II",
+   "pagina": "31",
+   "resumo": "Teoria do dipolo, ondas P, QRS e T, derivações, frequência e ritmo, arritmias, bloqueios, IAM.",
+   "conceitos": [
+    "c.ecg",
+    "c.conducao-cardiaca"
+   ]
+  },
+  {
+   "id": "o.histo.cardiovascular",
+   "cadeira": "histologia",
+   "titulo": "Histologia do sistema cardiovascular",
+   "pagina": "19",
+   "resumo": "Camadas do coração, miocárdio e discos intercalares, sistema de condução cardíaca, estrutura geral dos vasos (artérias, veias, capilares).",
+   "conceitos": [
+    "c.parede-vascular",
+    "c.conducao-cardiaca"
+   ]
+  },
+  {
+   "id": "o.histo.epitelio",
+   "cadeira": "histologia",
+   "titulo": "Tecido epitelial de revestimento",
+   "pagina": "17–18",
+   "resumo": "Classificação dos epitélios de revestimento, lâmina e membrana basal, relação com o conjuntivo.",
+   "conceitos": [
+    "c.parede-vascular"
+   ],
+   "observacao": "O programa não cita o endotélio pelo nome: a ligação com a parede vascular é uma ponte pedagógica (endotélio = epitélio simples pavimentoso)."
+  },
+  {
+   "id": "o.histo.muscular",
+   "cadeira": "histologia",
+   "titulo": "Tecido muscular",
+   "pagina": "19",
+   "resumo": "Estrutura e ultraestrutura das células musculares, sarcômero, fibras vermelha, branca e intermediária, músculo cardíaco.",
+   "conceitos": [
+    "c.contracao-muscular"
+   ]
+  },
+  {
+   "id": "o.histo.osseo",
+   "cadeira": "histologia",
+   "titulo": "Tecido ósseo e ossificação",
+   "pagina": "18–19",
+   "resumo": "Matriz óssea, osteoblasto, osteócito e osteoclasto, ossificação intramembranosa e endocondral, disco epifisário.",
+   "conceitos": [
+    "c.ossificacao"
+   ]
+  },
+  {
+   "id": "o.histo.cartilaginoso",
+   "cadeira": "histologia",
+   "titulo": "Tecido cartilaginoso",
+   "pagina": "18",
+   "resumo": "Matriz condróide, condrócitos, tipos de cartilagem, pericôndrio, crescimento e nutrição.",
+   "conceitos": [
+    "c.cartilagem"
+   ]
+  },
+  {
+   "id": "o.histo.conjuntivo",
+   "cadeira": "histologia",
+   "titulo": "Tecido conjuntivo",
+   "pagina": "18",
+   "resumo": "Células do conjuntivo, substância fundamental amorfa, conjuntivo frouxo e denso, elástico, reticular, adiposo.",
+   "conceitos": [
+    "c.conjuntivo"
+   ]
+  },
+  {
+   "id": "o.biof.membrana",
+   "cadeira": "biofisica",
+   "titulo": "Biofísica da membrana plasmática",
+   "pagina": "28",
+   "resumo": "Transporte passivo e ativo, gradiente eletroquímico, equações de Nernst e de Goldman-Hodgkin-Katz.",
+   "conceitos": [
+    "c.potencial-acao"
+   ]
+  },
+  {
+   "id": "o.biof.eletrobiologia",
+   "cadeira": "biofisica",
+   "titulo": "Eletrobiologia",
+   "pagina": "28",
+   "resumo": "Bases iônicas do potencial de repouso e do potencial de ação no neurônio e no músculo.",
+   "conceitos": [
+    "c.potencial-acao"
+   ]
+  },
+  {
+   "id": "o.biof.eletrodiagnostico",
+   "cadeira": "biofisica",
+   "titulo": "Métodos de eletrodiagnóstico",
+   "pagina": "28",
+   "resumo": "Princípio e indicações de EEG, eletroneuromiografia, eletrocardiografia, Holter, teste ergométrico.",
+   "conceitos": [
+    "c.ecg"
+   ]
+  },
+  {
+   "id": "o.bioq.motores",
+   "cadeira": "bioquimica",
+   "titulo": "Motores moleculares",
+   "pagina": "23",
+   "resumo": "Funções contráteis de actina e miosina, citoesqueleto, cílios e flagelos, dineína e cinesina.",
+   "conceitos": [
+    "c.contracao-muscular"
+   ]
+  },
+  {
+   "id": "o.bioq.tecido-muscular",
+   "cadeira": "bioquimica",
+   "titulo": "Bioquímica do tecido muscular",
+   "pagina": "27",
+   "resumo": "Filamentos grossos e finos, contração, papel do Ca2+, fontes de energia, fosfocreatina, calmodulina.",
+   "conceitos": [
+    "c.contracao-muscular"
+   ]
+  },
+  {
+   "id": "o.bioq.calcio-fosfato",
+   "cadeira": "bioquimica",
+   "titulo": "Metabolismo do cálcio e do fosfato",
+   "pagina": "26",
+   "resumo": "Funções e fontes de cálcio e fosfato, absorção, formas plasmáticas, calcemia e sua regulação.",
+   "conceitos": [
+    "c.calcio-fosfato"
+   ]
+  },
+  {
+   "id": "o.bioq.krebs",
+   "cadeira": "bioquimica",
+   "titulo": "Ciclo de Krebs, cadeia transportadora de elétrons e fosforilação oxidativa",
+   "pagina": "24",
+   "resumo": "Etapas e regulação do ciclo, componentes da cadeia respiratória, bombeamento de H+, ATP sintase, desacopladores.",
+   "conceitos": [
+    "c.fosforilacao-oxidativa",
+    "c.mitocondria"
+   ]
+  },
+  {
+   "id": "o.cito.organelas3",
+   "cadeira": "citologia",
+   "titulo": "Organelas III",
+   "pagina": "16",
+   "resumo": "Estrutura, ultraestrutura e função das mitocôndrias e dos peroxissomos.",
+   "conceitos": [
+    "c.mitocondria"
+   ]
+  },
+  {
+   "id": "o.bioq.mec",
+   "cadeira": "bioquimica",
+   "titulo": "Matriz extracelular",
+   "pagina": "22",
+   "resumo": "Colágeno (síntese, vitamina C), proteoglicanos e glicosaminoglicanos, ácido hialurônico, laminina, integrinas, fibronectina, elastina.",
+   "conceitos": [
+    "c.matriz-extracelular"
+   ]
+  },
+  {
+   "id": "o.bioq.dosagem-glicose",
+   "cadeira": "bioquimica",
+   "titulo": "Dosagem da glicose no sangue",
+   "pagina": "22",
+   "resumo": "Uso da dosagem para avaliar alterações do metabolismo da glicose.",
+   "conceitos": [
+    "c.glicose-diabetes"
+   ]
+  },
+  {
+   "id": "o.bioq.carb1",
+   "cadeira": "bioquimica",
+   "titulo": "Química e metabolismo de carboidratos I (glicólise e gliconeogênese)",
+   "pagina": "23",
+   "resumo": "Carboidratos, digestão, glicólise e balanço energético, gliconeogênese, ciclo de Cori.",
+   "conceitos": [
+    "c.vias-carboidratos"
+   ]
+  },
+  {
+   "id": "o.bioq.carb2",
+   "cadeira": "bioquimica",
+   "titulo": "Metabolismo de carboidratos II (regulação; via das pentoses)",
+   "pagina": "23",
+   "resumo": "Regulação da glicólise e da gliconeogênese (PFK, frutose-2,6-bisfosfato, hormônios), via das pentoses, G6PD.",
+   "conceitos": [
+    "c.vias-carboidratos"
+   ]
+  },
+  {
+   "id": "o.bioq.glicogenio",
+   "cadeira": "bioquimica",
+   "titulo": "Metabolismo de carboidratos III (glicogênio)",
+   "pagina": "24",
+   "resumo": "Síntese e degradação do glicogênio, regulação por insulina, glucagon e epinefrina.",
+   "conceitos": [
+    "c.vias-carboidratos",
+    "c.glicose-diabetes"
+   ]
+  },
+  {
+   "id": "o.bioq.integracao",
+   "cadeira": "bioquimica",
+   "titulo": "Integração metabólica",
+   "pagina": "27",
+   "resumo": "Correlações entre carboidratos, lipídeos e proteínas nos tecidos, no estado alimentado e no jejum.",
+   "conceitos": [
+    "c.integracao-metabolica"
+   ]
+  },
+  {
+   "id": "o.bioq.caso-carboidratos",
+   "cadeira": "bioquimica",
+   "titulo": "Caso clínico de metabolismo de carboidratos",
+   "pagina": "27",
+   "resumo": "Interpretar o metabolismo dos carboidratos no estado normal e em doenças comuns.",
+   "conceitos": [
+    "c.glicose-diabetes",
+    "c.vias-carboidratos"
+   ]
+  },
+  {
+   "id": "o.anat.coracao",
+   "cadeira": "anatomia",
+   "titulo": "Coração",
+   "pagina": "8",
+   "resumo": "Aula do cronograma (14/10, teórica e prática): câmaras, valvas e septos.",
+   "conceitos": [
+    "c.anatomia-coracao"
+   ],
+   "observacao": "Página do cronograma; o objetivo de Anatomia do coração não foi conferido no texto do programa."
+  },
+  {
+   "id": "o.anat.generalidades-osseas",
+   "cadeira": "anatomia",
+   "titulo": "Generalidades sobre os ossos",
+   "pagina": "19",
+   "resumo": "Classificar morfologicamente os ossos do corpo humano.",
+   "conceitos": [
+    "c.generalidades-osseas"
+   ]
+  }
+ ],
+ "cronograma": {
+  "Regulação da PA": [
+   "o.fisio.pa"
+  ],
+  "Ciclo cardíaco": [
+   "o.fisio.ciclo"
+  ],
+  "Eletrocardiograma": [
+   "o.fisio.ecg",
+   "o.fisio.excitocondutor"
+  ],
+  "Sistema Cardiovascular": [
+   "o.histo.cardiovascular"
+  ],
+  "Tecido Cardiovascular": [
+   "o.histo.cardiovascular"
+  ],
+  "Epitélio de Revestimento": [
+   "o.histo.epitelio"
+  ],
+  "Tecido muscular": [
+   "o.histo.muscular"
+  ],
+  "Tecido Ósseo / Ossificação": [
+   "o.histo.osseo"
+  ],
+  "Tecido ósseo": [
+   "o.histo.osseo"
+  ],
+  "Tecido cartilaginoso": [
+   "o.histo.cartilaginoso"
+  ],
+  "Tecido conjuntivo 1": [
+   "o.histo.conjuntivo"
+  ],
+  "Tecido Conjuntivo II": [
+   "o.histo.conjuntivo"
+  ],
+  "Biofísica da membrana": [
+   "o.biof.membrana"
+  ],
+  "Eletrobiologia": [
+   "o.biof.eletrobiologia"
+  ],
+  "Métodos de eletrodiagnóstico 1": [
+   "o.biof.eletrodiagnostico"
+  ],
+  "Métodos de eletrodiagnóstico 2": [
+   "o.biof.eletrodiagnostico"
+  ],
+  "Bioq. Tec. Musc. e Motores Moleculares": [
+   "o.bioq.motores",
+   "o.bioq.tecido-muscular"
+  ],
+  "Metabolismo do cálcio e fosfato": [
+   "o.bioq.calcio-fosfato"
+  ],
+  "Dosagem de Cálcio": [
+   "o.bioq.calcio-fosfato"
+  ],
+  "Ciclo de Krebs": [
+   "o.bioq.krebs"
+  ],
+  "Cadeia respiratória e fosforilação oxidativa": [
+   "o.bioq.krebs"
+  ],
+  "Organelas III": [
+   "o.cito.organelas3"
+  ],
+  "Matriz extracelular 1": [
+   "o.bioq.mec"
+  ],
+  "Matriz extracelular 2": [
+   "o.bioq.mec"
+  ],
+  "Dosagem de glicose": [
+   "o.bioq.dosagem-glicose"
+  ],
+  "Metab. dos Carb I: Química e Digestão": [
+   "o.bioq.carb1"
+  ],
+  "Metabolismo dos carb.II: glicólise e gliconeogênese": [
+   "o.bioq.carb1",
+   "o.bioq.carb2"
+  ],
+  "Metabolismo dos Carb. III: Via das Pentoses": [
+   "o.bioq.carb2"
+  ],
+  "Metabolismo dos carb. IV: metabolismo do glicogênio": [
+   "o.bioq.glicogenio"
+  ],
+  "Integração metabólica": [
+   "o.bioq.integracao"
+  ],
+  "Discussão caso clínico diabetes": [
+   "o.bioq.caso-carboidratos"
+  ],
+  "Coração": [
+   "o.anat.coracao"
+  ],
+  "Generalidades ósseas": [
+   "o.anat.generalidades-osseas"
+  ]
+ },
+ "relacoes": [
+  {
+   "de": "c.ciclo-cardiaco",
+   "para": "o.fisio.ciclo",
+   "direcao": "ida",
+   "motivo": "A regulação do bombeamento depende do ciclo cardíaco e da função dos ventrículos como bombas.",
+   "origem": "programa",
+   "paginas": [
+    "13",
+    "30"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.ciclo-cardiaco",
+   "para": "c.anatomia-coracao",
+   "direcao": "ida",
+   "motivo": "Para entender o bombeamento, retome as câmaras e as valvas da aula de Anatomia do Coração.",
+   "origem": "ponte",
+   "paginas": [
+    "8",
+    "30"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.parede-vascular",
+   "para": "o.histo.cardiovascular",
+   "direcao": "ida",
+   "motivo": "O controle pelo endotélio pede a estrutura da parede dos vasos, vista em Histologia do sistema cardiovascular.",
+   "origem": "ponte",
+   "paginas": [
+    "19",
+    "30"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.parede-vascular",
+   "para": "o.histo.epitelio",
+   "direcao": "ida",
+   "motivo": "O endotélio é um epitélio simples pavimentoso: retome o epitélio de revestimento.",
+   "origem": "ponte",
+   "paginas": [
+    "17",
+    "18"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.ecg",
+   "para": "o.biof.eletrodiagnostico",
+   "direcao": "ida",
+   "motivo": "A eletrocardiografia aparece como método de eletrodiagnóstico em Biofísica.",
+   "origem": "programa",
+   "paginas": [
+    "28",
+    "31"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.ecg",
+   "para": "c.potencial-acao",
+   "direcao": "mutua",
+   "motivo": "As ondas do ECG vêm da relação entre o potencial de ação e a despolarização (Eletrobiologia).",
+   "origem": "programa",
+   "paginas": [
+    "28",
+    "31"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.conducao-cardiaca",
+   "para": "o.histo.cardiovascular",
+   "direcao": "ida",
+   "motivo": "O sistema de condução cardíaca e os discos intercalares estão na Histologia do sistema cardiovascular.",
+   "origem": "programa",
+   "paginas": [
+    "19",
+    "30"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.conducao-cardiaca",
+   "para": "c.ecg",
+   "direcao": "mutua",
+   "motivo": "O aparelho excitocondutor explica o traçado do ECG.",
+   "origem": "programa",
+   "paginas": [
+    "30",
+    "31"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.contracao-muscular",
+   "para": "o.histo.muscular",
+   "direcao": "ida",
+   "motivo": "O sarcômero e a lâmina de tecido muscular, em Histologia.",
+   "origem": "programa",
+   "paginas": [
+    "19"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.contracao-muscular",
+   "para": "o.bioq.motores",
+   "direcao": "ida",
+   "motivo": "Actina e miosina como motores moleculares, em Bioquímica.",
+   "origem": "programa",
+   "paginas": [
+    "23"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.contracao-muscular",
+   "para": "o.bioq.tecido-muscular",
+   "direcao": "ida",
+   "motivo": "O papel do Ca2+ e as fontes de energia na contração, em Bioquímica do tecido muscular.",
+   "origem": "programa",
+   "paginas": [
+    "27"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.ossificacao",
+   "para": "c.generalidades-osseas",
+   "direcao": "ida",
+   "motivo": "A organização do tecido ósseo se liga às generalidades anatômicas dos ossos (epífise, diáfise).",
+   "origem": "ponte",
+   "paginas": [
+    "18",
+    "19"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.ossificacao",
+   "para": "c.calcio-fosfato",
+   "direcao": "mutua",
+   "motivo": "A matriz óssea guarda cálcio e fosfato: retome a regulação da calcemia.",
+   "origem": "ponte",
+   "paginas": [
+    "18",
+    "19",
+    "26"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.fosforilacao-oxidativa",
+   "para": "c.mitocondria",
+   "direcao": "mutua",
+   "motivo": "A fosforilação oxidativa acontece na mitocôndria: retome Organelas III, ainda que os títulos sejam diferentes.",
+   "origem": "ponte",
+   "paginas": [
+    "16",
+    "24"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.cartilagem",
+   "para": "c.matriz-extracelular",
+   "direcao": "mutua",
+   "motivo": "A matriz condróide é feita de colágeno e proteoglicanos: retome Matriz extracelular.",
+   "origem": "ponte",
+   "paginas": [
+    "18",
+    "22"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.conjuntivo",
+   "para": "c.matriz-extracelular",
+   "direcao": "mutua",
+   "motivo": "A substância fundamental do conjuntivo é matriz extracelular.",
+   "origem": "ponte",
+   "paginas": [
+    "18",
+    "22"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.glicose-diabetes",
+   "para": "o.bioq.dosagem-glicose",
+   "direcao": "ida",
+   "motivo": "Para interpretar a glicemia do caso, retome a dosagem de glicose.",
+   "origem": "programa",
+   "paginas": [
+    "10",
+    "22"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.glicose-diabetes",
+   "para": "c.vias-carboidratos",
+   "direcao": "ida",
+   "motivo": "O caso de diabetes pede as vias de carboidratos (glicólise, gliconeogênese, glicogênio).",
+   "origem": "programa",
+   "paginas": [
+    "10",
+    "23",
+    "24"
+   ],
+   "estado": "revisada"
+  },
+  {
+   "de": "c.glicose-diabetes",
+   "para": "c.integracao-metabolica",
+   "direcao": "ida",
+   "motivo": "Estado alimentado e jejum ajudam a entender o caso: retome Integração metabólica.",
+   "origem": "programa",
+   "paginas": [
+    "10",
+    "27"
+   ],
+   "estado": "revisada"
+  }
+ ]
+}

@@ -26,6 +26,7 @@ import * as busca from './telas/busca.js';
 import * as aula from './telas/aula.js';
 import * as estudar from './telas/estudar.js';
 import * as revisar from './telas/revisar.js';
+import * as conceito from './telas/conceito.js';
 
 const MENU = [
   { grupo: 'Hoje' },
@@ -49,6 +50,7 @@ const OCULTAS = {
   aula: { rota: 'aula', nome: 'Aula', icone: 'aula', tela: aula },
   estudar: { rota: 'estudar', nome: 'Estudar', icone: 'estudo', tela: estudar },
   revisar: { rota: 'revisar', nome: 'Revisar', icone: 'metodo', tela: revisar },
+  conceito: { rota: 'conceito', nome: 'Conceito', icone: 'lampada', tela: conceito },
 };
 
 // ?demo no endereço abre a demonstração (dados de exemplo, nada é salvo)
