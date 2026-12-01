@@ -1,4 +1,4 @@
-// Método Catarina — agendamento de revisões com FSRS (Free Spaced Repetition
+// Método Código M — agendamento de revisões com FSRS (Free Spaced Repetition
 // Scheduler, versão 4.5, pesos padrão públicos). Funções puras: recebem o
 // estado do cartão e devolvem o novo estado. Nada de IA, nada pago.
 //

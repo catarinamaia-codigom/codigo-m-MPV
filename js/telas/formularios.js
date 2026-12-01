@@ -311,16 +311,29 @@ export function novaQuestao(m, { cadeiraId = '', assunto = '', fonte = '' } = {}
 
 // ── Materiais ───────────────────────────────────────────
 
-export function novoMaterial(m, { cadeiraId = '', assunto = '', tipo = '', avaliacaoId = '' } = {}) {
-  formularioMaterial(m, { cadeiraId, assunto, tipo: tipo || m.config.tiposMaterial[0]?.nome, origem: 'Minha', avaliacaoId });
+/**
+ * Novo material. Do Modo Aula ou do Estudar vem o contexto: aula ligada,
+ * slide de que é a versão anotada (Goodnotes), quem fez e a localização.
+ */
+export function novoMaterial(m, { cadeiraId = '', assunto = '', tipo = '', avaliacaoId = '', aulaId = '', anotadoDe = '', proveniencia = '', localizacao = '', sessaoId = '', aoSalvo = null } = {}) {
+  formularioMaterial(m, { cadeiraId, assunto, tipo: tipo || m.config.tiposMaterial[0]?.nome, origem: 'Minha', avaliacaoId, aulaIds: aulaId ? [aulaId] : [], anotadoDe, proveniencia, localizacao, sessaoId, aoSalvo });
 }
 
 export function editarMaterial(m, x) {
   formularioMaterial(m, x);
 }
 
+/** Aulas do assunto (para ligar um material a uma ou várias aulas). */
+const aulasDoAssunto = (m, cadeiraId, assunto) =>
+  m.aulas.filter((a) => a.cadeiraId === cadeiraId && mesmoAssunto(a.assunto, assunto)).map((a) => ({ valor: a.id, texto: `${a.data.split('-').reverse().slice(0, 2).join('/')} ${a.tipo}${a.turma && a.turma !== 'Todas' ? ` ${a.turma}` : ''}` }));
+
+/** Slides do assunto (para marcar de qual slide um Goodnotes é a versão anotada). */
+const slidesDoAssunto = (m, x) =>
+  m.materiais.filter((y) => y.id !== x.id && y.cadeiraId === x.cadeiraId && mesmoAssunto(y.assunto, x.assunto) && /slide/i.test(y.tipo)).map((y) => ({ valor: y.id, texto: y.titulo }));
+
 function formularioMaterial(m, x) {
   const editar = Boolean(x.id);
+  let enviado = null; // arquivo já no Drive: se a planilha falhar, salvar de novo não reenvia
   const quem = papelAtual(m);
   if (quem.papel === 'colaboradora') return formularioColaboradora(m, x, quem);
   if (quem.papel === 'aluna') {
@@ -341,6 +354,10 @@ function formularioMaterial(m, x) {
       campoAssunto(m, x.assunto ?? ''),
       ...campoAtalhos(m, x.cadeiraId, x.assunto, x.assuntosExtra),
       campoAvaliacao(m, x.cadeiraId, x.avaliacaoId ?? ''),
+      ...(aulasDoAssunto(m, x.cadeiraId, x.assunto).length ? [{ nome: 'aula_ids', rotulo: 'Aulas ligadas (um arquivo, vários vínculos)', tipo: 'checks', opcoes: aulasDoAssunto(m, x.cadeiraId, x.assunto), valor: (x.aulaIds ?? []).join('; '), largo: true }] : []),
+      { nome: 'localizacao', rotulo: 'Localização', valor: x.localizacao ?? '', dica: 'Página, minuto do vídeo (ex.: 12:30) ou "Biofísica, caderno 1, p. 18"' },
+      { nome: 'proveniencia', rotulo: 'Quem fez', tipo: 'select', valor: x.proveniencia ?? '', opcoes: [['', '—'], ['professor', 'Professor(a)'], ['estudante', 'Eu / estudante'], ['fornecedor', 'Fornecedor (curso, banco)'], ['ia', 'IA']].map(([valor, texto]) => ({ valor, texto })) },
+      ...(slidesDoAssunto(m, x).length ? [{ nome: 'anotado_de', rotulo: 'Versão anotada do slide', tipo: 'select', valor: x.anotadoDe ?? '', opcoes: [{ valor: '', texto: '— não é versão anotada —' }, ...slidesDoAssunto(m, x)], dica: 'Ex.: o Goodnotes anotado aponta para o slide bruto; cada um mantém a própria identidade.' }] : []),
       { nome: 'obs', rotulo: 'Observação', tipo: 'textarea', largo: true, valor: x.obs ?? '', dica: 'Links colados aqui ficam clicáveis.' },
     ],
     previa: (v) => (v.arquivo || x.driveId ? previaDestino(m, { cadeiraId: v.cadeira_id, assunto: v.assunto, origem: v.origem, categoria: v.avaliacao_id && !v.assunto ? 'avaliacao' : 'material' }) : ''),
@@ -356,9 +373,9 @@ function formularioMaterial(m, x) {
         salvo('Material');
         return;
       }
-      if (!arquivo && !campos.link) throw new Error('Escolha um arquivo ou cole um link.');
-      let r = null;
-      if (arquivo) {
+      if (!arquivo && !campos.link && !enviado) throw new Error('Escolha um arquivo ou cole um link.');
+      let r = enviado;
+      if (arquivo && !r) {
         const igual = m.materiais.find((y) => y.hash && y.nomeOriginal === arquivo.name && y.cadeiraId === campos.cadeira_id);
         if (igual) throw new Error(`Este arquivo já está no Código M: “${igual.titulo}”.`);
         r = await guardarArquivo(m, arquivo, {
@@ -367,14 +384,19 @@ function formularioMaterial(m, x) {
         });
         const repetido = r.hash && m.materiais.find((y) => y.hash === r.hash);
         if (repetido) throw new Error(`Este arquivo já foi enviado antes: “${repetido.titulo}”. Nada foi duplicado.`);
+        enviado = r;
       }
+      const id = novoId('M');
       await adicionar('Materiais', {
-        id: novoId('M'), criado: m.hoje, ...campos,
+        id, criado: m.hoje, ...campos,
         titulo: campos.titulo || arquivo?.name.replace(/\.[^.]+$/, '') || campos.link,
         link: r?.link || campos.link,
         copiado: campos.origem === 'Turma' ? 'FALSE' : '',
         drive_id: r && !r.simulado ? r.id : '', hash: r?.hash ?? '', nome_original: arquivo?.name ?? '',
+        sessao_id: x.sessaoId ?? '',
       });
+      enviado = null;
+      x.aoSalvo?.(id);
       aviso(r && !r.simulado ? `Enviado ao Drive: ${r.destino}` : `Material salvo ${onde()}.`);
     },
   });
@@ -406,7 +428,7 @@ function formularioColaboradora(m, x, quem) {
 
 export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso = '', fonte = '', duvidaId = '' } = {}) {
   abrirFormulario({
-    titulo: 'Novo cartão (Método Catarina)',
+    titulo: 'Novo cartão (Método Código M)',
     intro: 'Uma pergunta por cartão. Cartões que você escreve contam como validados e entram primeiro. Dá para colar um print na frente e outro no verso.',
     campos: [
       { nome: 'frente', rotulo: 'Frente (pergunta)', tipo: 'textarea', obrigatorio: true, largo: true, valor: frente },
@@ -470,3 +492,51 @@ export const REGISTROS = [
   { tipo: 'pendencia', nome: 'Pendência', icone: 'pendencias', abrir: novaPendencia },
 ];
 
+
+// ── Método: guardar questão para resolver (não conta) ──────────────────
+
+export const ORIGENS_QUESTAO = ['Prova antiga', 'Print', 'PDF', 'Própria', 'Tutor', 'Mediciner'];
+
+/**
+ * Guarda uma questão para resolver depois (print colado, prova antiga, PDF,
+ * própria, tutor). Guardar acrescenta ZERO ao total de questões: só a
+ * resolução conta. Uma prova pode ser fonte de várias questões.
+ */
+export function guardarQuestao(m, { cadeiraId = '', assunto = '', aulaId = '', aoSalvo = null } = {}) {
+  const provas = m.materiais.filter((x) => /prova/i.test(x.tipo) && (!cadeiraId || x.cadeiraId === cadeiraId));
+  let enviada = null; // print já no Drive: salvar de novo não reenvia
+  abrirFormulario({
+    titulo: 'Guardar questão para resolver',
+    intro: 'Cole o print (⌘V / Ctrl+V) ou escreva o enunciado. Guardar não conta no total: só quando você resolver.',
+    campos: [
+      campoImagem('imagem', 'Print da questão'),
+      { nome: 'origem', rotulo: 'Origem', tipo: 'radios', opcoes: ops(ORIGENS_QUESTAO), valor: 'Prova antiga', largo: true },
+      { nome: 'prova', rotulo: 'Prova / fonte', placeholder: 'Ex.: 1ª Avaliação de Biofísica 2025' },
+      { nome: 'pagina', rotulo: 'Página' },
+      { nome: 'numero', rotulo: 'Número' },
+      ...(provas.length ? [{ nome: 'material_id', rotulo: 'Prova original (material)', tipo: 'select', opcoes: [{ valor: '', texto: '—' }, ...provas.map((x) => ({ valor: x.id, texto: x.titulo }))] }] : []),
+      campoCadeira(m, cadeiraId),
+      campoAssunto(m, assunto),
+      { nome: 'enunciado', rotulo: 'Enunciado', tipo: 'textarea', largo: true, dica: 'Opcional se o print já mostra tudo.' },
+      { nome: 'alternativas', rotulo: 'Alternativas (uma por linha)', tipo: 'textarea', largo: true, rico: false, placeholder: 'A) …\nB) …' },
+      { nome: 'gabarito', rotulo: 'Gabarito (letra ou resposta)', dica: 'Opcional: sem gabarito, você confere ao resolver.' },
+      { nome: 'comentario', rotulo: 'Correção / comentário', tipo: 'textarea', largo: true },
+    ],
+    previa: (v) => (v.imagem ? previaDestino(m, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'questao' }) : ''),
+    textoBotao: 'Guardar',
+    aoSalvar: async (v, progresso) => {
+      const { imagem, ...campos } = v;
+      if (!imagem && !campos.enunciado && !enviada) throw new Error('Cole o print ou escreva o enunciado.');
+      const id = novoId('CP');
+      enviada ??= imagem ? await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'questao', tipo: 'Questao', progresso, sufixo: id }) : null;
+      await adicionar('Capturas', {
+        id, criada: m.hoje, ...campos, aula_id: aulaId,
+        alternativas: String(campos.alternativas || '').split('\n').map((l) => l.trim()).filter(Boolean).join('; '),
+        imagem: enviada?.id ?? '', status: '',
+      });
+      enviada = null;
+      aoSalvo?.(id);
+      aviso('Questão guardada. Ela não conta no total até você resolver.');
+    },
+  });
+}

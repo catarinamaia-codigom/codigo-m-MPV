@@ -109,6 +109,9 @@ export function lerConfig(linhas = []) {
       const padrao = [
         ['Gravação de aula', 'gravacao'], ['Goodnotes | Pessoal', 'goodnotes'], ['Goodnotes | Colaborativo', 'goodnotes'],
         ['Link de site', 'link'], ['Trabalho da disciplina', 'trabalho'], ['Trabalho extra', 'trabalho'],
+        // Método: fontes e produções
+        ['Vídeo do YouTube', 'video'], ['Aula de outra plataforma', 'video'], ['Foto / lâmina', 'imagem'], ['Áudio', 'gravacao'],
+        ['Conversa com tutor (IA)', 'ia'], ['Prova antiga', 'prova'], ['Resumativo', 'resumo'],
       ];
       for (const [nome, icone] of padrao) if (!tipos.some((t) => t.nome.toLowerCase() === nome.toLowerCase())) tipos.push({ nome, icone });
       return tipos;

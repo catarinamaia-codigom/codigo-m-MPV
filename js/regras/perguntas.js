@@ -1,5 +1,5 @@
 // Perguntas aleatórias de estudo ativo (sem IA, sem custo).
-// Fontes: cartões do Método Catarina, dúvidas já sanadas e modelos de
+// Fontes: cartões do Método Código M, dúvidas já sanadas e modelos de
 // pergunta aplicados aos assuntos que já tiveram aula. Os modelos podem ser
 // trocados na aba Config (grupo pergunta_ativa, coluna valor, com {assunto},
 // {cadeira} e {outro} = outro assunto da mesma cadeira).

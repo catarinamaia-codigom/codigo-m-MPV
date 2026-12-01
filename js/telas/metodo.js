@@ -70,7 +70,7 @@ function telaRevisao(el, m) {
       <span class="revisao-fim-icone">${icone('checkCirculo')}</span>
       <h1>Revisão concluída</h1>
       <p>${feitos} cartão(ões) revisado(s). ${emSimulacao() ? 'No modo simulação nada foi salvo.' : 'Tudo gravado na planilha.'}</p>
-      <a class="btn btn-principal" href="#/metodo">Voltar ao Método Catarina</a>
+      <a class="btn btn-principal" href="#/metodo">Voltar ao Método</a>
     </div>`;
     avisarMudanca();
     return;
@@ -154,7 +154,7 @@ export function render(el, m, params) {
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
-      <div><p class="sobretitulo">Revisão espaçada · FSRS</p><h1>Método Catarina</h1></div>
+      <div><p class="sobretitulo">Revisão espaçada · FSRS</p><h1>Método Código M</h1></div>
       <div class="acoes-topo">
         <button class="btn" data-anki>${icone('arquivo', 'ic-mini')} Importar do Anki</button>
         <button class="btn" data-novo>${icone('flashcard', 'ic-mini')} + Cartão</button>

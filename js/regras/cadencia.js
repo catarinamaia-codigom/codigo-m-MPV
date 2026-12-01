@@ -50,7 +50,7 @@ export function aulaAgora(m, agora) {
 }
 
 /** Sessão aberta ou pausada mais recente: o ponto de continuidade. */
-export const sessaoAberta = (m) => (m.sessoes ?? []).find((s) => s.estado === 'aberta' || s.estado === 'pausada') ?? null;
+export const sessaoAberta = (m) => (m.sessoes ?? []).find((s) => s.estado === 'aberta') ?? (m.sessoes ?? []).find((s) => s.estado === 'pausada') ?? null;
 
 /** Último ponto de um assunto (sessão mais recente dele, aberta ou não). */
 export const pontoDoAssunto = (m, cadeiraId, assunto) => (m.sessoes ?? []).find((s) => daqui(s, cadeiraId, assunto)) ?? null;

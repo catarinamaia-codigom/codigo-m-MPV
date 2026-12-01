@@ -1,5 +1,5 @@
 // Leitura de baralhos do Anki (.apkg / .colpkg) — parte "pura", sem navegador.
-// Transforma as notas e cartões do Anki em cartões do Método Catarina:
+// Transforma as notas e cartões do Anki em cartões do Método Código M:
 //   • básico / básico com inverso / digitar resposta: frente e verso pelo modelo do cartão
 //   • omissão de palavras (cloze): um cartão por lacuna (c1, c2…)
 //   • oclusão de imagem nativa (Anki 23.10+): imagem + máscaras desenhadas pelo site

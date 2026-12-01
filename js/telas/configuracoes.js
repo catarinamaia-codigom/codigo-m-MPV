@@ -19,7 +19,7 @@ const INTEGRACOES = (m) => [
   ['Planilha Código M - Dados', emSimulacao() ? (mensagemCarga() ? 'falha' : 'desligada') : 'ligada',
     emSimulacao() ? (mensagemCarga() || 'Entre com Google no menu lateral.') : 'Leitura e gravação pela API do Google Sheets (grátis), com o login feito no navegador.'],
   ['Atalhos de IA', 'manual', 'Copiam um prompt pronto e abrem o chat. Usa a sua assinatura do chat; nenhuma API paga é chamada.'],
-  ['Importar do Anki', 'ligada', 'Arquivo de texto exportado do Anki, no Método Catarina.'],
+  ['Importar do Anki', 'ligada', 'Arquivo de texto exportado do Anki, no Método Código M.'],
   ['Google Drive (pastas e arquivos)', emSimulacao() ? 'desligada' : google.temDrive() ? 'ligada' : 'falta permissão',
     google.temDrive() ? 'Cria as pastas que faltam e guarda cada arquivo no lugar certo de 20-Medicina. Use “Testar Drive” abaixo.' : 'Ative a API do Drive no Google Cloud e entre de novo marcando o Drive (passo a passo abaixo).'],
   ['Google Agenda (2 sentidos)', 'pendente', 'Próxima etapa: calendário “Medicina - Código M” e botão para abrir o evento de cada aula. Precisa da permissão de Agenda.'],

@@ -23,15 +23,18 @@ import * as notas from './telas/notas.js';
 import * as pendencias from './telas/pendencias.js';
 import * as configuracoes from './telas/configuracoes.js';
 import * as busca from './telas/busca.js';
+import * as aula from './telas/aula.js';
+import * as estudar from './telas/estudar.js';
+import * as revisar from './telas/revisar.js';
 
 const MENU = [
   { grupo: 'Hoje' },
-  { rota: 'inicio', nome: 'Início', icone: 'inicio', tela: inicio },
+  { rota: 'inicio', nome: 'Hoje', icone: 'inicio', tela: inicio },
   { rota: 'calendario', nome: 'Calendário', icone: 'calendario', tela: calendario },
   { rota: 'pendencias', nome: 'Pendências', icone: 'pendencias', tela: pendencias, contador: (m) => pendenciasAbertas(m).length },
   { grupo: 'Estudo' },
   { rota: 'cadeiras', nome: 'Cadeiras', icone: 'cadeiras', tela: cadeiras },
-  { rota: 'metodo', nome: 'Método Catarina', icone: 'metodo', tela: metodo, contador: (m) => cartoesVencidos(m).length },
+  { rota: 'metodo', nome: 'Método', icone: 'metodo', tela: metodo, contador: (m) => cartoesVencidos(m).length },
   { rota: 'duvidas', nome: 'Dúvidas', icone: 'duvidas', tela: duvidas, contador: (m) => m.duvidas.filter((d) => !d.sanada).length },
   { rota: 'questoes', nome: 'Questões', icone: 'questoes', tela: questoes },
   { rota: 'materiais', nome: 'Materiais', icone: 'materiais', tela: materiais },
@@ -40,7 +43,13 @@ const MENU = [
   { rota: 'configuracoes', nome: 'Configurações', icone: 'configuracoes', tela: configuracoes, rodape: true },
 ];
 const TELAS = MENU.filter((i) => i.rota);
-const OCULTAS = { busca: { rota: 'busca', nome: 'Busca', icone: 'inicio', tela: busca } };
+const OCULTAS = {
+  busca: { rota: 'busca', nome: 'Busca', icone: 'inicio', tela: busca },
+  // Método Código M: Aula, Estudar e Revisar (abertos pela tela Hoje, pelo assunto e pela agenda)
+  aula: { rota: 'aula', nome: 'Aula', icone: 'aula', tela: aula },
+  estudar: { rota: 'estudar', nome: 'Estudar', icone: 'estudo', tela: estudar },
+  revisar: { rota: 'revisar', nome: 'Revisar', icone: 'metodo', tela: revisar },
+};
 
 // ?demo no endereço abre a demonstração (dados de exemplo, nada é salvo)
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -402,7 +411,11 @@ function montarTrilha(item, params) {
 function navegar({ rolarTopo = true } = {}) {
   const [rota = 'inicio', ...params] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const item = TELAS.find((i) => i.rota === rota) ?? OCULTAS[rota] ?? TELAS[0];
-  contexto = item.rota === 'cadeiras' && params[0] ? { cadeiraId: params[0], assunto: params[1] ?? '' } : {};
+  contexto = (item.rota === 'cadeiras' || item.rota === 'estudar') && params[0] ? { cadeiraId: params[0], assunto: params[1] ?? '' }
+    : item.rota === 'aula' && params[0] ? (() => {
+      const a = params[0] === 'avulsa' ? null : modelo?.todasAulas.find((x) => x.id === params[0]);
+      return a ? { cadeiraId: a.cadeiraId, assunto: a.assunto } : { cadeiraId: params[1] ?? '', assunto: params[2] ?? '' };
+    })() : {};
 
   montarMenu();
   elMenu.querySelectorAll('a').forEach((a) => {

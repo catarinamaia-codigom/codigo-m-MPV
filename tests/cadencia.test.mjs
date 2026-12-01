@@ -105,3 +105,12 @@ test('retomadas com motivo: chute na fixação, erro, cartões, dúvida sanada e
   m.atividades = [{ refId: 'D1', finalidade: 'retomada', data: '2026-11-30' }];
   assert.ok(!C.retomadas(m).some((x) => x.id === 'd:D1'));
 });
+
+test('continuar: a sessão aberta vence a pausada, mesmo mais antiga', () => {
+  const m = base();
+  m.sessoes = [
+    { id: 'S-velha', momento: 'estudar', estado: 'pausada', cadeiraId: 'fisio', assunto: 'Regulação da PA', atualizada: '2026-12-01T10:00' },
+    { id: 'S-atual', momento: 'estudar', estado: 'aberta', cadeiraId: 'biofisica', assunto: 'Eletrobiologia', atualizada: '2026-12-01T10:00' },
+  ];
+  assert.equal(C.sessaoAberta(m).id, 'S-atual');
+});

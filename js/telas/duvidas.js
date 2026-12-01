@@ -46,7 +46,7 @@ export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, some
           ${d.questaoId ? `<button class="btn-mini btn-rever" data-rever-questao="${esc(d.questaoId)}" title="Abre a questão com o que você marcou, o gabarito e os comentários">${icone('livro', 'ic-mini')} Rever questão</button>` : ''}
           <button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>
           <button class="btn-mini" data-tutor="${esc(d.id)}" title="Copia um prompt de tutor e abre o chat">${icone('ia', 'ic-mini')} Tutor</button>
-          <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em cartão do Método Catarina">${icone('flashcard', 'ic-mini')} Cartão</button>
+          <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em cartão do Método Código M">${icone('flashcard', 'ic-mini')} Cartão</button>
         </div>`}
       </div>
       ${d.imagem ? `<img class="duvida-imagem" data-imagem-drive="${esc(d.imagem)}" alt="Imagem da dúvida">` : ''}

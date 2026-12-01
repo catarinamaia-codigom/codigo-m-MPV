@@ -1,4 +1,4 @@
-// Importar do Anki para o Método Catarina.
+// Importar do Anki para o Método Código M.
 //   • Baralho .apkg / coleção .colpkg: perguntas simples, omissão de palavras
 //     (cloze), oclusão de imagem (nativa e do complemento antigo), imagens,
 //     baralhos -> cadeira/assunto e, se quiser, o progresso de cada cartão.
@@ -19,7 +19,7 @@ const LOTE = 20; // cartões gravados por vez na planilha
 export function importarAnki(m) {
   abrirModal('Importar do Anki', `
     <div class="formulario importar-anki">
-      <p class="formulario-intro">No Anki: <b>Arquivo › Exportar › “Pacote de baralho do Anki (.apkg)”</b>, marcando “Incluir mídia” (e “Incluir agendamento”, se quiser trazer o progresso). Também aceita o backup da coleção (.colpkg) e o texto puro (.txt). Perguntas simples, omissão de palavras e oclusão de imagem viram cartões do Método Catarina, entrando como <b>automáticos</b>: os que você escreve continuam com prioridade.</p>
+      <p class="formulario-intro">No Anki: <b>Arquivo › Exportar › “Pacote de baralho do Anki (.apkg)”</b>, marcando “Incluir mídia” (e “Incluir agendamento”, se quiser trazer o progresso). Também aceita o backup da coleção (.colpkg) e o texto puro (.txt). Perguntas simples, omissão de palavras e oclusão de imagem viram cartões do Método Código M, entrando como <b>automáticos</b>: os que você escreve continuam com prioridade.</p>
       <div class="campo largo"><label for="anki-arq">Arquivo do Anki</label><input id="anki-arq" type="file" accept=".apkg,.colpkg,.txt,.tsv,.csv"></div>
       <div id="anki-corpo"></div>
       <p class="formulario-erro" role="alert" hidden></p>

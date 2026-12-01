@@ -58,8 +58,8 @@ export function painelUso(u, { localMes } = {}) {
 }
 
 /** Abre o banco de questões. cadeiraId/assunto: de onde vêm as palavras-chave. tema: já escolhido (ex.: "mais deste tema"). */
-export async function abrirBanco(m, { cadeiraId = '', assunto = '', tema = null } = {}) {
-  s = { m, cadeiraId, assunto, nos: [], sugestoes: [], tema, origem: '', lista: [], meta: {}, carregando: false, uso: null, respondidas: new Set(m.questoes.filter((q) => q.bancoId).map((q) => q.bancoId)), vista: 'lista', procura: '' };
+export async function abrirBanco(m, { cadeiraId = '', assunto = '', tema = null, finalidade = '', momento = '' } = {}) {
+  s = { m, cadeiraId, assunto, finalidade, momento, nos: [], sugestoes: [], tema, origem: '', lista: [], meta: {}, carregando: false, uso: null, respondidas: new Set(m.questoes.filter((q) => q.bancoId).map((q) => q.bancoId)), vista: 'lista', procura: '' };
   abrirModal('Banco de questões', '<div class="bq"><p class="carregando">Abrindo o banco de questões…</p></div>');
   document.querySelector('.modal')?.classList.add('modal-largo', 'modal-bq');
   if (emSimulacao()) return mensagem('Entre com Google para usar o banco de questões (no modo simulação ele não abre).');
@@ -356,7 +356,11 @@ async function guardar() {
   try {
     if (!s.salvo.questao) {
       const id = novoId('Q');
-      await adicionar('Questoes', linhaQuestao({ id, hoje: m.hoje, cadeiraId: s.cadeiraId, assunto: s.assunto, questao, resolucao, certeza: s.certeza, tempoMs: s.tempoMs }), { silencioso: true });
+      await adicionar('Questoes', {
+        ...linhaQuestao({ id, hoje: m.hoje, cadeiraId: s.cadeiraId, assunto: s.assunto, questao, resolucao, certeza: s.certeza, tempoMs: s.tempoMs }),
+        // Método: aberto pela Fixação (Estudar) ou pela Retomada (Revisar); fora disso, sem classificação
+        momento: s.momento, finalidade: s.finalidade, formato: 'questao',
+      }, { silencioso: true });
       s.salvo.questao = id;
     }
     if (errou && !s.salvo.duvida) await guardarErro('Errei');

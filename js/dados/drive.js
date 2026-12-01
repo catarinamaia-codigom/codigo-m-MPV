@@ -174,6 +174,9 @@ export async function urlImagem(id) {
   return imagens.get(id);
 }
 
+/** Endereço local (blob) de qualquer arquivo do Drive, ex.: a gravação da aula para tocar num minuto. */
+export const urlArquivo = (id) => urlImagem(id);
+
 /** Link para abrir um arquivo do Drive pelo ID. */
 export const linkDrive = (id) => (id ? `https://drive.google.com/file/d/${id}/view` : '');
 
