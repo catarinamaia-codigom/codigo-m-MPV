@@ -35,6 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Cada publicação muda as URLs dos módulos, para o navegador não usar JS antigo do cache
+      - run: node ferramentas/carimbar-versao.mjs "${GITHUB_SHA}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
