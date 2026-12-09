@@ -11,14 +11,17 @@ import { aviso } from '../ui/componentes.js';
 import { cadeiraPorId, moduloPorId } from '../dados/consultas.js';
 import { novaNota, novaAvaliacao, editarAvaliacao } from './formularios.js';
 import { novaCadeira } from './estrutura.js';
+import { renderAmigo } from './notasAmigo.js';
+
+let modoAmigo = false; // tela de simulação para um amigo (não grava nada)
 import { linhaAvaliacao, ligarAvaliacoes } from './cadeiras.js';
 import { nomeCadeira } from '../dados/consultas.js';
 
 const simuladas = {}; // { cadeiraId: { indice: valor } } — só na tela
 const minimoAberto = new Set(); // cadeiras com o painel "Nota mínima" aberto
-const n2 = (x) => (x === null || x === undefined ? '—' : String(Math.round(x * 100) / 100).replace('.', ','));
+export const n2 = (x) => (x === null || x === undefined ? '—' : String(Math.round(x * 100) / 100).replace('.', ','));
 
-const SITUACAO = {
+export const SITUACAO = {
   aprovada: ['ok', 'Aprovada'],
   final: ['alerta', 'Vai para a final'],
   reprovada: ['ruim', 'Reprovação'],
@@ -30,7 +33,7 @@ const SITUACAO = {
 // A prova final não entra na média do semestre: ela tem conta própria.
 const ehFinal = (a) => /final/i.test(a.tipo ?? '') || /^prova final/i.test(a.titulo ?? '');
 
-function itensDe(m, id) {
+export function itensDe(m, id) {
   const avs = m.avaliacoes.filter((a) => a.cadeiraId === id && !ehFinal(a));
   const doCalendario = avs.filter((a) => a.vale !== null).map((a) => ({ id: a.id, nome: a.titulo, vale: a.vale, peso: a.vale, nota: a.nota, bonus: false, obs: a.data ? `em ${formatoCurto(a.data)}` : '', avaliacao: true }));
   return { avs, itens: [...doCalendario, ...m.notas.filter((n) => n.cadeiraId === id)] };
@@ -44,9 +47,9 @@ function comSimulacao(m, id) {
   return itensDe(m, id).itens.map((it, i) => (sim[i] !== undefined && sim[i] !== '' ? { ...it, nota: Number(sim[i]) } : it));
 }
 
-const cadeirasDoModulo = (m, modId) => m.cadeiras.filter((c) => c.moduloId === modId);
+export const cadeirasDoModulo = (m, modId) => m.cadeiras.filter((c) => c.moduloId === modId);
 // Zonas de interesse não têm nota: ficam fora da calculadora
-const modulosDoCurso = (m) => m.modulos.filter((x) => !x.tipo);
+export const modulosDoCurso = (m) => m.modulos.filter((x) => !x.tipo);
 
 /**
  * Nota do módulo: (média das provas do módulo + média das práticas das cadeiras) / 2.
@@ -87,7 +90,7 @@ function blocoGeral(m) {
     </section>`;
 }
 
-function painelMinimo(m, id, itens, sim) {
+export function painelMinimo(m, id, itens, sim) {
   const nm = notaMinima(itens, m.config.notas, sim);
   if (nm.vazio) return '';
   const { mediaAprovacao, mediaFinal, mediaMinimaFinal } = m.config.notas;
@@ -238,6 +241,7 @@ function blocoCadeira(m, id) {
 }
 
 export function render(el, m) {
+  if (modoAmigo) return renderAmigo(el, m, { sair: () => { modoAmigo = false; render(el, m); window.scrollTo(0, 0); } });
   const proximas = m.avaliacoes.filter((a) => a.data >= m.hoje).slice(0, 8);
   const idsModulos = new Set(m.modulos.map((x) => x.id));
   const soltas = m.cadeiras.filter((c) => !idsModulos.has(c.moduloId));
@@ -246,7 +250,7 @@ export function render(el, m) {
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Média ${esc(String(m.config.notas.mediaAprovacao).replace('.', ','))} aprova · abaixo vai para a final (fecha ${esc(String(m.config.notas.mediaFinal).replace('.', ','))})</p><h1>Avaliações e notas</h1></div>
-      <div class="acoes-topo"><button class="btn" data-avaliacao>${icone('calendario', 'ic-mini')} + Avaliação no calendário</button></div>
+      <div class="acoes-topo"><button class="btn" data-amigo>${icone('pessoa', 'ic-mini')} Simular para um amigo</button><button class="btn" data-avaliacao>${icone('calendario', 'ic-mini')} + Avaliação no calendário</button></div>
     </header>
     ${blocoGeral(m)}
     <section class="cartao">
@@ -260,6 +264,7 @@ export function render(el, m) {
     ${soltas.length ? `<div class="grade-notas">${soltas.map((c) => blocoCadeira(m, c.id)).join('')}</div>` : ''}
     <p class="nota">Clique numa avaliação para dizer quanto vale e quanto tirou. Peso = quanto vale (soma de pontos, como Biofísica: 4 + 4 + 2); para média simples, deixe todas valendo 10. Quem aprova é o <b>módulo</b>: (média das provas do módulo + média das práticas das cadeiras) / 2. As regras (média 7 e final 5) ficam na aba Config, grupo <code>notas</code>.</p>`;
 
+  el.querySelector('[data-amigo]').addEventListener('click', () => { modoAmigo = true; render(el, m); window.scrollTo(0, 0); });
   el.querySelector('[data-avaliacao]').addEventListener('click', () => novaAvaliacao(m));
   el.querySelectorAll('[data-nova-cadeira]').forEach((b) => b.addEventListener('click', () => novaCadeira(m, { moduloId: b.dataset.novaCadeira, naCalculadora: true })));
   el.querySelectorAll('[data-nova]').forEach((b) => b.addEventListener('click', () => novaNota(m, { cadeiraId: b.dataset.nova })));
