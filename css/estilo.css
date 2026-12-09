@@ -809,6 +809,17 @@ a.kpi:hover { border-color: var(--vermelho-borda); text-decoration: none; transf
 .entrada-sim { width: 64px; padding: 3px 6px; border: 1px dashed var(--vermelho-borda); border-radius: 6px; background: var(--vermelho-suave); font-size: 13px; }
 .nota-calculo { background: var(--fundo); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
 .nota-calculo p { margin: 2px 0; }
+.acoes-nota { white-space: nowrap; }
+.acoes-nota .btn-mini + .btn-mini { margin-left: 4px; }
+.nota-minima { border-left: 3px solid var(--amarelo, #b7791f); }
+.minimo-itens { margin: 2px 0 6px 18px; padding: 0; }
+.media-geral { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding: 14px 18px; }
+.media-geral-total { display: flex; flex-direction: column; gap: 2px; }
+.media-geral-valor { font-size: 34px; font-weight: 700; line-height: 1.1; }
+.texto-ok { color: var(--verde); }
+.texto-alerta { color: var(--amarelo, #b7791f); }
+.media-geral-modulos { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.media-geral-modulos li { display: inline-flex; gap: 6px; align-items: baseline; }
 .sem-nota { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .bloco-acoes { display: flex; gap: 8px; margin-top: 10px; }
 

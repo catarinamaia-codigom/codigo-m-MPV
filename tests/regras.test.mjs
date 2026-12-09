@@ -143,3 +143,35 @@ test('Estudos sem data ficam guardados; cadeira mostra o período; faltas', asyn
   assert.equal(faltasDaCadeira(m, 'anatomia'), 0);
   assert.ok(m.config.tiposMaterial.some((t) => t.icone === 'infografico'), 'infográfico é um tipo de material');
 });
+
+test('Notas: nota mínima para não reprovar e para passar direto', async () => {
+  const { notaMinima } = await import('../js/regras/notas.js');
+  const itens = [
+    { nome: 'AV1', vale: 4, peso: 4, nota: 3.2, bonus: false },
+    { nome: 'AV2', vale: 4, peso: 4, nota: null, bonus: false },
+    { nome: 'AV3', vale: 2, peso: 2, nota: null, bonus: false },
+  ];
+  const r = notaMinima(itens, { mediaAprovacao: 7, mediaFinal: 5, mediaMinimaFinal: 3 });
+  assert.equal(r.aprovar.media, 6.33);
+  assert.deepEqual(r.aprovar.porItem.map((p) => p.pontos), [2.53, 1.27]);
+  assert.equal(r.naoReprovar.media, 0, '3,2 garantidos já passam do corte 3');
+  const sem = notaMinima([{ nome: 'P1', vale: 10, peso: 10, nota: 2, bonus: false }, { nome: 'P2', vale: 10, peso: 10, nota: null, bonus: false }], { mediaAprovacao: 7, mediaFinal: 5, mediaMinimaFinal: 3 });
+  assert.equal(sem.naoReprovar.media, 4, '(2 + 4) / 2 = 3');
+  assert.equal(sem.naoReprovar.finalPrecisa, 7, '(3 + 7) / 2 = 5');
+  assert.equal(sem.aprovar.media, 12);
+  assert.equal(sem.aprovar.possivel, false);
+});
+
+test('Notas: média geral é a média dos módulos', async () => {
+  const { mediaGeral, mediaAtual, calcularMedia } = await import('../js/regras/notas.js');
+  const c1 = mediaAtual(calcularMedia([{ vale: 10, peso: 10, nota: 8, bonus: false }]));
+  const c2 = mediaAtual(calcularMedia([{ vale: 10, peso: 10, nota: 6, bonus: false }, { vale: 10, peso: 10, nota: null, bonus: false }]));
+  const g = mediaGeral([
+    { id: 'morfo', nome: 'Morfo', proprio: null, cadeiras: [c1, c2, null] },
+    { id: 'aps', nome: 'APS', proprio: { valor: 9, fechada: true }, cadeiras: [] },
+    { id: 'inter', nome: 'Inter', proprio: null, cadeiras: [] },
+  ]);
+  assert.equal(g.modulos[0].valor, 7, '(8 + 6) / 2');
+  assert.equal(g.valor, 8, '(7 + 9) / 2; módulo sem nota fica de fora');
+  assert.equal(g.fechada, false);
+});

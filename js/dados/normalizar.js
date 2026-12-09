@@ -145,6 +145,7 @@ export function lerConfig(linhas = []) {
     notas: {
       mediaAprovacao: num(mapa('notas').media_aprovacao, 7),
       mediaFinal: num(mapa('notas').media_final, 5),
+      mediaMinimaFinal: num(mapa('notas').media_minima_final, 0),
     },
     retencaoDesejada: Math.min(0.97, Math.max(0.7, num(mapa('metodo').retencao_desejada, 0.9))),
     cartoesNovosPorDia: num(mapa('metodo').novos_por_dia, 20),
