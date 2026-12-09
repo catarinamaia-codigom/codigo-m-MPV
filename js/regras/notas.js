@@ -88,14 +88,20 @@ export function notaMinima(itens, regra = { mediaAprovacao: 7, mediaFinal: 5 }, 
     .filter((it) => !it.bonus && !(valor(it, it.i) !== null && Number.isFinite(valor(it, it.i))));
   const pesoTotal = itens.filter((it) => !it.bonus).reduce((s, it) => s + it.peso, 0);
   const pesoPendente = pendentes.reduce((s, it) => s + it.peso, 0);
+  // garantida sem arredondar (o arredondamento de calcularMedia distorce a conta)
+  const bonus = itens.filter((it) => it.bonus && it.nota !== null).reduce((s, it) => s + it.nota, 0);
+  const garantida = (itens
+    .map((it, i) => ({ ...it, i }))
+    .filter((it) => !it.bonus && !pendentes.some((p) => p.i === it.i))
+    .reduce((s, it) => s + (Math.min(valor(it, it.i), it.vale) / it.vale) * it.peso, 0) / pesoTotal) * 10 + bonus;
 
   const alvo = (media) => {
     if (r.media !== null) return { media: null, possivel: r.media >= media, porItem: [] };
-    const y = Math.max(0, ((media - r.garantida) * pesoTotal) / pesoPendente);
+    const y = Math.max(0, ((media - garantida) * pesoTotal) / pesoPendente);
     return {
       media: arred(y),
       possivel: y <= 10 + 1e-9,
-      porItem: pendentes.map((it) => ({ i: it.i, nome: it.nome, vale: it.vale, pontos: arred(Math.min(y, 10) * it.vale / 10) })),
+      porItem: pendentes.map((it) => ({ i: it.i, nome: it.nome, origem: it.origem ?? null, vale: it.vale, pontos: arred(Math.min(y, 10) * it.vale / 10) })),
     };
   };
 
@@ -134,5 +140,50 @@ export function mediaGeral(modulos) {
     valor: com.length ? arred(com.reduce((s, x) => s + x.valor, 0) / com.length) : null,
     fechada: com.length > 0 && com.length === porModulo.length && com.every((x) => x.fechada),
     modulos: porModulo,
+  };
+}
+
+/**
+ * Nota do MÓDULO (regra da UPE no 1M):
+ *   módulo = (média das provas do módulo + média das práticas das cadeiras) / 2
+ * "Provas do módulo" = itens lançados direto no módulo (PIs, seminário),
+ * com vale/peso como numa cadeira. Cada cadeira vale a própria média
+ * (soma de pontos ou média simples, como em calcularMedia) e entra com o
+ * mesmo peso que as outras. Se só uma das partes tiver itens, ela vale 100%.
+ *
+ * Devolve uma lista única de itens com pesos já proporcionais, para usar
+ * direto em calcularMedia e notaMinima (a regra de aprovação passa a ser
+ * a do módulo). Cadeiras sem item na calculadora ficam fora (incluida=false).
+ * @param {Array} proprios  itens do módulo
+ * @param {Array<{id:string, nome:string, itens:Array}>} cadeiras
+ */
+export function combinarModulo(proprios, cadeiras) {
+  const pesoDe = (lista) => lista.filter((it) => !it.bonus).reduce((s, it) => s + it.peso, 0);
+  const comItens = cadeiras.filter((c) => pesoDe(c.itens) > 0);
+  const pesoProprio = pesoDe(proprios);
+  const partes = (pesoProprio > 0 ? 1 : 0) + (comItens.length ? 1 : 0);
+  if (!partes) return { itens: [], cadeiras: cadeiras.map((c) => ({ id: c.id, nome: c.nome, incluida: false })) };
+  const fatiaParte = 1 / partes;
+  const BASE = 100; // escala só para os pesos não ficarem minúsculos
+
+  const escalar = (lista, fatia, origem) => {
+    const total = pesoDe(lista);
+    return lista.map((it) => {
+      const f = (fatia * BASE) / total;
+      // bônus soma direto na média da parte; no módulo entra proporcional à fatia
+      return it.bonus
+        ? { ...it, origem, nota: it.nota === null ? null : arred(it.nota * fatia * 1e6) / 1e6 }
+        : { ...it, origem, peso: it.peso * f };
+    });
+  };
+
+  const itens = [];
+  if (pesoProprio > 0) itens.push(...escalar(proprios, fatiaParte, null));
+  comItens.forEach((c) => itens.push(...escalar(c.itens, fatiaParte / comItens.length, c.nome)));
+  return {
+    itens,
+    pesoModulo: pesoProprio > 0 ? arred(fatiaParte * 100) : 0,
+    pesoCadeiras: comItens.length ? arred(fatiaParte * 100) : 0,
+    cadeiras: cadeiras.map((c) => ({ id: c.id, nome: c.nome, incluida: comItens.includes(c) })),
   };
 }
