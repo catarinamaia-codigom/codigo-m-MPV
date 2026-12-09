@@ -10,6 +10,7 @@ import { atualizar } from '../dados/dataSource.js';
 import { aviso } from '../ui/componentes.js';
 import { cadeiraPorId, moduloPorId } from '../dados/consultas.js';
 import { novaNota, novaAvaliacao, editarAvaliacao } from './formularios.js';
+import { novaCadeira } from './estrutura.js';
 import { linhaAvaliacao, ligarAvaliacoes } from './cadeiras.js';
 import { nomeCadeira } from '../dados/consultas.js';
 
@@ -44,6 +45,8 @@ function comSimulacao(m, id) {
 }
 
 const cadeirasDoModulo = (m, modId) => m.cadeiras.filter((c) => c.moduloId === modId);
+// Zonas de interesse não têm nota: ficam fora da calculadora
+const modulosDoCurso = (m) => m.modulos.filter((x) => !x.tipo);
 
 /**
  * Nota do módulo: (média das provas do módulo + média das práticas das cadeiras) / 2.
@@ -69,7 +72,7 @@ function calcModulo(m, mod) {
 
 /** Média geral (média dos módulos) para o topo da tela. */
 function blocoGeral(m) {
-  const g = mediaGeral(m.modulos.map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcModulo(m, mod).r), cadeiras: [] })));
+  const g = mediaGeral(modulosDoCurso(m).map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcModulo(m, mod).r), cadeiras: [] })));
   const aprov = m.config.notas.mediaAprovacao;
   const tom = g.valor === null ? '' : g.valor >= aprov ? 'ok' : 'alerta';
   const simulando = Object.values(simuladas).some(temSim);
@@ -180,6 +183,7 @@ function blocoModulo(m, mod) {
           return `<li class="${inc ? '' : 'fora'}"><a class="link-ir" role="button" tabindex="0" data-ir="cad-${esc(c.id)}">${icone(inc ? 'check' : 'circulo', 'ic-mini')} ${esc(c.nome)}</a>
             <span>${inc ? `<b>${n2(c.atual?.valor)}</b>${c.atual && !c.atual.fechada ? ' <small class="meta">parcial</small>' : ''}${!c.atual ? ' <small class="meta">sem nota ainda</small>' : ''}` : '<small class="meta">fora da conta</small>'}</span></li>`;
         }).join('') || '<li class="meta">Nenhuma cadeira ligada a este módulo.</li>'}</ul>
+        <button class="btn-mini btn-add-cadeira" data-nova-cadeira="${esc(id)}">+ Cadeira neste módulo</button>
         ${resumoAprovacao(m, r)}
         ${final?.nota !== null && final?.nota !== undefined && r.media !== null && r.media < m.config.notas.mediaAprovacao ? `<p class="nota-calculo">Final: <b>${n2(final.nota)}</b> → média final <b>${n2((r.media + final.nota) / 2)}</b> ${(r.media + final.nota) / 2 >= m.config.notas.mediaFinal ? '(aprovada)' : '(abaixo de ' + n2(m.config.notas.mediaFinal) + ')'}.</p>` : ''}
         ${minimoAberto.has(id) ? painelMinimo(m, id, comb.itens, {}) : ''}
@@ -237,6 +241,7 @@ export function render(el, m) {
   const proximas = m.avaliacoes.filter((a) => a.data >= m.hoje).slice(0, 8);
   const idsModulos = new Set(m.modulos.map((x) => x.id));
   const soltas = m.cadeiras.filter((c) => !idsModulos.has(c.moduloId));
+  const modulos = modulosDoCurso(m);
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
@@ -248,7 +253,7 @@ export function render(el, m) {
       <header class="cartao-topo"><h2>${icone('alerta')}<span>Próximas avaliações</span></h2></header>
       <div class="cartao-corpo">${proximas.length ? `<ul class="linha-avaliacoes clicavel">${proximas.map((a) => linhaAvaliacao(m, a)).join('')}</ul>` : vazio('Nenhuma avaliação marcada.')}</div>
     </section>
-    ${m.modulos.map((mod) => `<section class="grupo-modulo">
+    ${modulos.map((mod) => `<section class="grupo-modulo">
       ${blocoModulo(m, mod)}
       <div class="grade-notas">${cadeirasDoModulo(m, mod.id).map((c) => blocoCadeira(m, c.id)).join('')}</div>
     </section>`).join('')}
@@ -256,6 +261,7 @@ export function render(el, m) {
     <p class="nota">Clique numa avaliação para dizer quanto vale e quanto tirou. Peso = quanto vale (soma de pontos, como Biofísica: 4 + 4 + 2); para média simples, deixe todas valendo 10. Quem aprova é o <b>módulo</b>: (média das provas do módulo + média das práticas das cadeiras) / 2. As regras (média 7 e final 5) ficam na aba Config, grupo <code>notas</code>.</p>`;
 
   el.querySelector('[data-avaliacao]').addEventListener('click', () => novaAvaliacao(m));
+  el.querySelectorAll('[data-nova-cadeira]').forEach((b) => b.addEventListener('click', () => novaCadeira(m, { moduloId: b.dataset.novaCadeira, naCalculadora: true })));
   el.querySelectorAll('[data-nova]').forEach((b) => b.addEventListener('click', () => novaNota(m, { cadeiraId: b.dataset.nova })));
   el.querySelectorAll('[data-lancar]').forEach((b) => b.addEventListener('click', () => editarAvaliacao(m, m.avaliacoes.find((a) => a.id === b.dataset.lancar))));
   el.querySelectorAll('[data-editar-avaliacao]').forEach((b) => b.addEventListener('click', () => editarAvaliacao(m, m.avaliacoes.find((a) => a.id === b.dataset.editarAvaliacao))));
