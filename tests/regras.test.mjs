@@ -175,3 +175,33 @@ test('Notas: média geral é a média dos módulos', async () => {
   assert.equal(g.valor, 8, '(7 + 9) / 2; módulo sem nota fica de fora');
   assert.equal(g.fechada, false);
 });
+
+test('Notas: módulo = (média das provas do módulo + média das práticas) / 2', async () => {
+  const { combinarModulo, calcularMedia, notaMinima } = await import('../js/regras/notas.js');
+  const proprios = [
+    { nome: 'PI1', vale: 10, peso: 10, nota: 8, bonus: false },
+    { nome: 'PI2', vale: 10, peso: 10, nota: 6, bonus: false },
+    { nome: 'Seminário', vale: 10, peso: 10, nota: 10, bonus: false },
+  ];
+  const cadeiras = [
+    { id: 'cito', nome: 'Citologia', itens: [{ nome: 'Prática', vale: 10, peso: 10, nota: 6, bonus: false }] },
+    { id: 'bio', nome: 'Biofísica', itens: [{ nome: 'AV1', vale: 4, peso: 4, nota: 4, bonus: false }, { nome: 'AV2', vale: 4, peso: 4, nota: 4, bonus: false }, { nome: 'AV3', vale: 2, peso: 2, nota: 0, bonus: false }] },
+    { id: 'gen', nome: 'Genética', itens: [] },
+  ];
+  const c = combinarModulo(proprios, cadeiras);
+  assert.deepEqual(c.cadeiras.map((x) => x.incluida), [true, true, false]);
+  const r = calcularMedia(c.itens);
+  // módulo: (8+6+10)/3 = 8 ; práticas: (6 + 8)/2 = 7 ; (8 + 7)/2 = 7,5
+  assert.equal(r.media, 7.5);
+  assert.equal(r.situacao, 'aprovada');
+
+  // Sem o seminário: quanto precisa nele para fechar 7?
+  const pend = combinarModulo([...proprios.slice(0, 2), { nome: 'Seminário', vale: 10, peso: 10, nota: null, bonus: false }], cadeiras);
+  const nm = notaMinima(pend.itens);
+  // (8 + 6 + x)/3 * 0,5 + 7 * 0,5 = 7  →  x = 7
+  assert.equal(nm.aprovar.media, 7);
+  assert.equal(nm.aprovar.porItem[0].pontos, 7);
+
+  const so = combinarModulo([], cadeiras);
+  assert.equal(calcularMedia(so.itens).media, 7, 'sem provas do módulo, vale só a média das práticas');
+});
