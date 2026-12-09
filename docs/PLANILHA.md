@@ -28,7 +28,7 @@ Cada item de lista é **uma linha**, para ser fácil incluir ou apagar.
 | `tipo_avaliacao` | chave = opção do campo "Tipo" em + Avaliação | `Trabalho oral` |
 | `atalho_ia` | chave = nome do botão, valor = prompt (`{assunto}`, `{cadeira}`, `{periodo}`) | `Gerar flashcards` |
 | `formula_nota` | chave = módulo/cadeira, valor = fórmula (só referência na tela) | `(P1 + P2 + INTEGRADA) / 3` |
-| `notas` | `media_aprovacao` (padrão 7), `media_final` (padrão 5) | `media_final` = `5` |
+| `notas` | `media_aprovacao` (padrão 7), `media_final` (padrão 5), `media_minima_final` (média mínima para ter direito à final; padrão 0 = sem corte) | `media_final` = `5` |
 | `motivo_questao` | chave = motivo de erro de questão (vários por questão) | `Li errado / desatenção` |
 | `metodo` | `retencao_desejada` (0,7 a 0,97; padrão 0,9), `novos_por_dia` (padrão 20) | `novos_por_dia` = `15` |
 | `tipo_atividade` | chave = tipo de atividade de execução (além dos padrões) | `Escrevendo trabalho` |

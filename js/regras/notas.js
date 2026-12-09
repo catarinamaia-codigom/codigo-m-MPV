@@ -44,6 +44,7 @@ export function calcularMedia(itens, regra = { mediaAprovacao: 7, mediaFinal: 5 
   let notaFinalNecessaria = null;
   if (completa) {
     if (media >= regra.mediaAprovacao) situacao = 'aprovada';
+    else if (media < (regra.mediaMinimaFinal ?? 0)) situacao = 'reprovada';
     else {
       situacao = 'final';
       notaFinalNecessaria = Math.max(0, 2 * regra.mediaFinal - media);
@@ -62,5 +63,76 @@ export function calcularMedia(itens, regra = { mediaAprovacao: 7, mediaFinal: 5 
     pendentes: pendentes.length,
     lancadas: lancadas.length,
     situacao,
+  };
+}
+
+/**
+ * Nota mínima nas avaliações que faltam, em dois alvos:
+ *  - aprovar direto (média de aprovação);
+ *  - não reprovar: chegar à final com chance de fechar a média da final
+ *    tirando no máximo 10 nela, e acima da média mínima para ir à final
+ *    (regra.mediaMinimaFinal, padrão 0 = sem corte).
+ * "media" é a média (0 a 10) que precisa tirar em cada pendente; "porItem"
+ * traduz isso em pontos de cada avaliação (mesma proporção em todas).
+ * possivel = false quando nem 10 em tudo alcança o alvo.
+ */
+export function notaMinima(itens, regra = { mediaAprovacao: 7, mediaFinal: 5 }, simuladas = {}) {
+  const r = calcularMedia(itens, regra, simuladas);
+  if (r.vazio) return { vazio: true };
+  const mediaMinimaFinal = regra.mediaMinimaFinal ?? 0;
+  const alvoNaoReprovar = Math.max(mediaMinimaFinal, 2 * regra.mediaFinal - 10);
+
+  const valor = (it, i) => (simuladas[i] !== undefined && simuladas[i] !== '' ? Number(simuladas[i]) : it.nota);
+  const pendentes = itens
+    .map((it, i) => ({ ...it, i }))
+    .filter((it) => !it.bonus && !(valor(it, it.i) !== null && Number.isFinite(valor(it, it.i))));
+  const pesoTotal = itens.filter((it) => !it.bonus).reduce((s, it) => s + it.peso, 0);
+  const pesoPendente = pendentes.reduce((s, it) => s + it.peso, 0);
+
+  const alvo = (media) => {
+    if (r.media !== null) return { media: null, possivel: r.media >= media, porItem: [] };
+    const y = Math.max(0, ((media - r.garantida) * pesoTotal) / pesoPendente);
+    return {
+      media: arred(y),
+      possivel: y <= 10 + 1e-9,
+      porItem: pendentes.map((it) => ({ i: it.i, nome: it.nome, vale: it.vale, pontos: arred(Math.min(y, 10) * it.vale / 10) })),
+    };
+  };
+
+  const aprovar = alvo(regra.mediaAprovacao);
+  const naoReprovar = alvo(alvoNaoReprovar);
+  // Se tirar só o mínimo para não reprovar, quanto precisará na final
+  const mediaNoMinimo = r.media ?? alvoNaoReprovar;
+  naoReprovar.alvo = arred(alvoNaoReprovar);
+  naoReprovar.finalPrecisa = mediaNoMinimo >= regra.mediaAprovacao ? null : arred(Math.max(0, 2 * regra.mediaFinal - mediaNoMinimo));
+  return { vazio: false, completa: r.media !== null, media: r.media, garantida: r.garantida, aprovar, naoReprovar };
+}
+
+/** Valor que representa a cadeira/módulo agora: a média fechada ou, se faltam notas, o ritmo atual. */
+export function mediaAtual(r) {
+  if (!r || r.vazio) return null;
+  if (r.media !== null) return { valor: r.media, fechada: true };
+  if (r.parcial !== null) return { valor: r.parcial, fechada: false };
+  return null;
+}
+
+/**
+ * Média geral = média simples dos módulos. Cada módulo vale o próprio
+ * resultado (se tiver notas lançadas direto nele) ou a média das suas
+ * cadeiras que já têm nota.
+ * @param {Array<{id:string, nome:string, proprio:{valor:number,fechada:boolean}|null, cadeiras:Array<{valor:number,fechada:boolean}|null>}>} modulos
+ */
+export function mediaGeral(modulos) {
+  const porModulo = modulos.map((mod) => {
+    if (mod.proprio) return { id: mod.id, nome: mod.nome, valor: mod.proprio.valor, fechada: mod.proprio.fechada };
+    const cs = mod.cadeiras.filter(Boolean);
+    if (!cs.length) return { id: mod.id, nome: mod.nome, valor: null, fechada: false };
+    return { id: mod.id, nome: mod.nome, valor: arred(cs.reduce((s, c) => s + c.valor, 0) / cs.length), fechada: cs.every((c) => c.fechada) };
+  });
+  const com = porModulo.filter((x) => x.valor !== null);
+  return {
+    valor: com.length ? arred(com.reduce((s, x) => s + x.valor, 0) / com.length) : null,
+    fechada: com.length > 0 && com.length === porModulo.length && com.every((x) => x.fechada),
+    modulos: porModulo,
   };
 }
