@@ -829,6 +829,15 @@ a.kpi:hover { border-color: var(--vermelho-borda); text-decoration: none; transf
 .cadeiras-modulo li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--borda, #e5e5e5); }
 .cadeiras-modulo li.fora { opacity: .6; }
 .btn-add-cadeira { margin-top: 6px; }
+.amigo-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px 16px; }
+.amigo-grupo { background: var(--fundo); border-radius: 8px; padding: 8px 10px; }
+.amigo-grupo-topo { font-size: 13px; margin-bottom: 4px; }
+.tabela-amigo td { padding-top: 3px; padding-bottom: 3px; }
+.entrada-amigo { padding: 4px 6px; border: 1px solid var(--borda, #ddd); border-radius: 6px; font: inherit; font-size: 13px; background: #fff; }
+.entrada-amigo.entrada-nome { width: 100%; min-width: 120px; }
+.entrada-amigo.entrada-num { width: 64px; }
+.entrada-amigo.entrada-nota { border-style: dashed; border-color: var(--vermelho-borda); background: var(--vermelho-suave); }
+#nome-amigo { max-width: 220px; margin-top: 2px; }
 .link-ir { cursor: pointer; color: inherit; text-decoration: underline dotted; }
 .sem-nota { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .bloco-acoes { display: flex; gap: 8px; margin-top: 10px; }
