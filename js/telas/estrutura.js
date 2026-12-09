@@ -150,20 +150,30 @@ export function atalhoEmOutraCadeira(m, cadeiraId, assunto) {
 }
 
 /** + Cadeira: dentro de um módulo do curso ou de uma zona de interesse. */
-export function novaCadeira(m, { moduloId = '' } = {}) {
+export function novaCadeira(m, { moduloId = '', naCalculadora = false } = {}) {
+  const numero = (x) => String(x ?? '').replace(',', '.');
   abrirFormulario({
-    titulo: 'Nova cadeira ou linha',
+    titulo: naCalculadora ? '+ Cadeira no módulo' : 'Nova cadeira ou linha',
+    intro: naCalculadora ? 'A cadeira entra no módulo (e na média das práticas assim que tiver uma avaliação). Ela também aparece em Cadeiras, pronta para aulas e assuntos.' : '',
     campos: [
       { nome: 'nome', rotulo: 'Nome', obrigatorio: true, largo: true },
       { nome: 'modulo_id', rotulo: 'Dentro de', tipo: 'select', obrigatorio: true, largo: true, valor: moduloId,
-        opcoes: m.modulos.map((x) => ({ valor: x.id, texto: x.tipo ? `${x.nome} (zona de interesse)` : `${x.nome} · ${x.periodo}` })) },
+        opcoes: m.modulos.filter((x) => !naCalculadora || !x.tipo).map((x) => ({ valor: x.id, texto: x.tipo ? `${x.nome} (zona de interesse)` : `${x.nome} · ${x.periodo}` })) },
+      ...(naCalculadora ? [
+        { nome: 'av_nome', rotulo: 'Primeira avaliação (opcional)', largo: true, dica: 'Ex.: Prova prática. Em branco = só cria a cadeira.' },
+        { nome: 'av_vale', rotulo: 'Vale (pontos)', tipo: 'number', valor: 10, min: 0 },
+        { nome: 'av_nota', rotulo: 'Nota tirada', tipo: 'number', min: 0, dica: 'Em branco = ainda não saiu' },
+      ] : []),
     ],
     aoSalvar: async (v) => {
       const id = idUnico(slug(v.nome), m.cadeiras.map((c) => c.id));
       await adicionar('Cadeiras', { id, modulo_id: v.modulo_id, nome: v.nome, ordem: m.cadeiras.length + 1 }, { silencioso: true });
+      if (naCalculadora && v.av_nome?.trim()) {
+        await adicionar('Notas', { id: novoId('N'), cadeira_id: id, avaliacao_id: '', nome: v.av_nome.trim(), vale: numero(v.av_vale || 10), peso: '', nota: numero(v.av_nota), bonus: '', obs: '' }, { silencioso: true });
+      }
       avisarMudanca();
       aviso('Cadeira criada.');
-      irPara(id);
+      if (!naCalculadora) irPara(id);
     },
   });
 }
