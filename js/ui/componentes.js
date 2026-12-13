@@ -1,7 +1,7 @@
 // Peças de interface reutilizáveis: aviso rápido (toast), janela (modal),
 // cartões e estados vazios.
 
-import { esc } from '../util/texto.js';
+import { esc, formatar, semFormatacao } from '../util/texto.js';
 import { icone } from './icones.js';
 
 let timerAviso;
@@ -195,4 +195,15 @@ export const botaoMais = (acao, rotulo) => `<button class="btn-mais" data-mais="
 /** Impede que cliques em botões do título abram/fechem o cartão. */
 export function botoesNoTitulo(el) {
   el.querySelectorAll('summary button, summary a, summary input').forEach((b) => b.addEventListener('click', (e) => e.stopPropagation()));
+}
+
+/**
+ * Observação recolhida: mostra só um indicador com o começo do texto; clicar
+ * abre a observação inteira (links continuam clicáveis).
+ */
+export function obsRecolhida(texto, classe = 'material-obs') {
+  if (!String(texto ?? '').trim()) return '';
+  const plano = semFormatacao(String(texto)).replace(/\s+/g, ' ').trim();
+  const previa = plano.length > 70 ? `${plano.slice(0, 70).trim()}…` : plano;
+  return `<details class="obs-recolhida ${classe}-caixa"><summary title="Mostrar a observação"><span class="obs-indicador" aria-hidden="true"></span>Observação<span class="obs-previa"> · ${esc(previa)}</span></summary><p class="${classe}">${formatar(texto)}</p></details>`;
 }

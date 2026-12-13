@@ -35,7 +35,7 @@ const MENU = [
   { rota: 'pendencias', nome: 'Pendências', icone: 'pendencias', tela: pendencias, contador: (m) => pendenciasAbertas(m).length },
   { grupo: 'Estudo' },
   { rota: 'cadeiras', nome: 'Cadeiras', icone: 'cadeiras', tela: cadeiras },
-  { rota: 'metodo', nome: 'Método', icone: 'metodo', tela: metodo, contador: (m) => cartoesVencidos(m).length },
+  { rota: 'metodo', nome: 'Flashcards', icone: 'metodo', tela: metodo, contador: (m) => cartoesVencidos(m).length },
   { rota: 'duvidas', nome: 'Dúvidas', icone: 'duvidas', tela: duvidas, contador: (m) => m.duvidas.filter((d) => !d.sanada).length },
   { rota: 'questoes', nome: 'Questões', icone: 'questoes', tela: questoes },
   { rota: 'materiais', nome: 'Materiais', icone: 'materiais', tela: materiais },
@@ -472,6 +472,8 @@ async function comecar() {
   window.addEventListener('codigom:dados-mudaram', () => recarregar({ rolarTopo: false }));
   navegar();
   google.prepararLogin().catch(() => {});
+  // Gravação de aula que ficou no aparelho (página fechada, envio que falhou): reaparece para salvar
+  if (!emSimulacao()) import('./ui/gravador.js').then((g) => g.recuperarGravacoes(modelo)).catch(() => {});
 }
 
 function iniciar() {

@@ -50,7 +50,7 @@ var COLUNAS_DELA = {
   Duvidas: ['id', 'criada', 'cadeira_id', 'assunto', 'pergunta', 'motivo', 'tentativa', 'resposta', 'fonte', 'link', 'status', 'sanada_em', 'imagem', 'material_id', 'assuntos_extra', 'questao_id',
     'aula_id', 'sessao_id', 'audio_ms', 'fila', 'prioridade', 'cartao_id', 'conceitos'],
   Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema',
-    'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id'],
+    'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id', 'enunciado', 'alternativas'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],

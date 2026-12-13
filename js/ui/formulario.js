@@ -2,7 +2,8 @@
 // Usado por todos os "+ Registrar" do Código M.
 
 import { esc } from '../util/texto.js';
-import { abrirModal, fecharModal } from './componentes.js';
+import { abrirModal, fecharModal, aviso } from './componentes.js';
+import { separarQuestao } from '../regras/textoQuestao.js';
 
 let contador = 0;
 
@@ -10,7 +11,8 @@ let contador = 0;
  * @param {object} opcoes
  * @param {string} opcoes.titulo
  * @param {Array<object>} opcoes.campos
- *   {nome, rotulo, tipo?, opcoes?, obrigatorio?, valor?, dica?, largo?, sugestoes?, dependeDe?}
+ *   {nome, rotulo, tipo?, opcoes?, obrigatorio?, valor?, dica?, largo?, sugestoes?, dependeDe?, separarEm?}
+ *   separarEm (textarea): ao colar uma questão inteira, as alternativas vão para o campo com este nome
  *   tipo: text (padrão) | date | time | number | url | select | textarea | radios | checks | check | arquivo
  *   arquivo: {aceita: 'image/*'|..., imagem: true (aceita colar print), atual: texto do arquivo já guardado}
  *   opcoes (select/radios/checks): [{valor, texto}]
@@ -47,6 +49,7 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
         <input type="file" id="${id}" ${c.aceita ? `accept="${esc(c.aceita)}"` : ''}>
         <span class="arquivo-escolhido">${c.atual ? `Atual: ${esc(c.atual)}` : c.imagem ? 'Escolha um arquivo ou cole um print (⌘V / Ctrl+V)' : 'Nenhum arquivo escolhido'}</span>
         <img class="arquivo-previa" alt="" hidden>
+        <button type="button" class="arquivo-remover" data-remover-arquivo title="Tirar este arquivo (colado no lugar errado)" aria-label="Tirar o arquivo de ${esc(c.rotulo)}" hidden>×</button>
       </div>`;
     } else if (c.tipo === 'textarea') {
       entrada = `${c.rico === false ? '' : barraFormatacao(id)}<textarea id="${id}" name="${c.nome}" rows="${c.linhas ?? 3}" ${req}>${valor}</textarea>`;
@@ -113,11 +116,29 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
       img.src = URL.createObjectURL(arquivo);
       img.hidden = false;
     } else img.hidden = true;
+    caixa.querySelector('[data-remover-arquivo]').hidden = false;
+    atualizarPrevia();
+  };
+  const tirarArquivo = (nome) => {
+    arquivos.delete(nome);
+    const caixa = form.querySelector(`[data-arquivo="${nome}"]`);
+    const c = campos.find((x) => x.nome === nome);
+    caixa.querySelector('input').value = '';
+    caixa.querySelector('.arquivo-escolhido').textContent = c?.atual ? `Atual: ${c.atual}` : c?.imagem ? 'Escolha um arquivo ou cole um print (⌘V / Ctrl+V)' : 'Nenhum arquivo escolhido';
+    const img = caixa.querySelector('.arquivo-previa');
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.removeAttribute('src');
+    img.hidden = true;
+    caixa.querySelector('[data-remover-arquivo]').hidden = true;
     atualizarPrevia();
   };
   form.querySelectorAll('[data-arquivo]').forEach((caixa) => {
     const nome = caixa.dataset.arquivo;
     caixa.querySelector('input').addEventListener('change', (e) => e.target.files[0] && definirArquivo(nome, e.target.files[0]));
+    caixa.querySelector('[data-remover-arquivo]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      tirarArquivo(nome);
+    });
     caixa.addEventListener('focusin', () => (ultimoArquivo.nome = nome));
     caixa.addEventListener('click', () => (ultimoArquivo.nome = nome));
     caixa.addEventListener('dragover', (e) => e.preventDefault());
@@ -133,6 +154,22 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
     const f = item.getAsFile();
     definirArquivo(ultimoArquivo.nome, new File([f], `print-${Date.now()}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }));
   });
+
+  // Texto de questão colado inteiro: enunciado fica aqui, alternativas vão para o campo indicado
+  for (const c of campos.filter((x) => x.separarEm)) {
+    const caixa = form.elements[c.nome];
+    const destino = form.elements[c.separarEm];
+    caixa?.addEventListener('paste', (e) => {
+      const texto = e.clipboardData?.getData('text/plain') ?? '';
+      const { enunciado, alternativas } = separarQuestao(texto);
+      if (!alternativas.length || !destino) return;
+      e.preventDefault();
+      caixa.setRangeText(enunciado, caixa.selectionStart, caixa.selectionEnd, 'end');
+      destino.value = [destino.value.trim(), ...alternativas].filter(Boolean).join('\n');
+      destino.dispatchEvent(new Event('input', { bubbles: true }));
+      aviso(`Separei ${alternativas.length} alternativas no campo abaixo.`);
+    });
+  }
 
   const lerValores = () => {
     const dados = new FormData(form);

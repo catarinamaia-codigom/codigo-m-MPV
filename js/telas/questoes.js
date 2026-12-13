@@ -8,7 +8,7 @@ import { kpi, vazio, aviso, seletorCadeira, ligarFiltros, barra, seloDominio } f
 import { adicionar, avisarMudanca, novoId, emSimulacao } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { estatisticaQuestoes, avaliarQuestao, dominioAssunto, assuntosDaCadeira, mesmoAssunto } from '../regras/dominio.js';
-import { novaQuestao } from './formularios.js';
+import { novaQuestao, questoesPorTotais } from './formularios.js';
 import { verImagem } from './cadeiras.js';
 import { bancoVisivel, painelUso } from './bancoQuestoes.js';
 import { usoDe } from '../regras/bancoQuestoes.js';
@@ -36,6 +36,7 @@ function painelLote(m) {
           <button class="btn-resultado r-chutou" data-lote="Chutou">? Chutei</button>
           <span class="lote-contagem">${lote.contagem ? `${lote.contagem} registrada(s) agora` : ''}</span>
           <button class="btn-mini" data-detalhada>Registro detalhado (motivos)…</button>
+          <button class="btn-mini" data-totais title="Só o placar: certas, erradas e tempo total">Só os totais…</button>
         </div>
       </div>
     </section>`;
@@ -117,6 +118,10 @@ export function render(el, m) {
   mostrarUso(el, doBancoNoMes);
   el.querySelector('[data-uso-atualizar]')?.addEventListener('click', () => mostrarUso(el, doBancoNoMes, true));
   el.querySelector('[data-detalhada]').addEventListener('click', () => novaQuestao(m, { cadeiraId: lote.cadeira, assunto: lote.assunto, fonte: lote.fonte }));
+  el.querySelector('[data-totais]').addEventListener('click', () => {
+    ler();
+    questoesPorTotais(m, { cadeiraId: lote.cadeira, assunto: lote.assunto, fonte: lote.fonte });
+  });
   const ler = () => {
     lote.cadeira = el.querySelector('#lote-cadeira').value;
     lote.assunto = el.querySelector('#lote-assunto').value.trim();

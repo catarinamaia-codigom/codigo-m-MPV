@@ -113,7 +113,7 @@ export async function hashArquivo(arquivo) {
  * com o ID real do arquivo.
  * @returns {Promise<{id, name, webViewLink}>}
  */
-export async function enviar(arquivo, { pastaId, nome, descricao = '', hash = '' }) {
+export async function enviar(arquivo, { pastaId, nome, descricao = '', hash = '', retomada = null, progresso = () => {} }) {
   const campos = 'id,name,webViewLink,mimeType';
   // Reenvio (inclusive depois de uma falha de rede): se o Drive já tem estes bytes, usa o mesmo arquivo
   if (hash) {
@@ -128,18 +128,90 @@ export async function enviar(arquivo, { pastaId, nome, descricao = '', hash = ''
     fd.append('file', arquivo);
     return req(`${UPLOAD}?uploadType=multipart&fields=${campos}`, { method: 'POST', body: fd });
   }
-  // Arquivo grande (gravações): envio em sessão retomável
+  // Arquivo grande (gravações): envio em partes numa sessão retomável. Se a
+  // internet cair, continua de onde parou (inclusive numa nova tentativa,
+  // quando "retomada" guarda o endereço da sessão).
+  let sessao = retomada?.url && retomada.tamanho === arquivo.size ? retomada.url : '';
+  if (sessao) {
+    try {
+      return await enviarEmPartes(sessao, arquivo, progresso);
+    } catch (e) {
+      if (!/expirou/.test(e.message)) throw e;
+      retomada.url = ''; // sessão antiga venceu: abre outra
+    }
+  }
   const inicio = await req(`${UPLOAD}?uploadType=resumable&fields=${campos}`, {
     method: 'POST',
     bruto: true,
-    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': arquivo.type || 'application/octet-stream' },
+    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': arquivo.type || 'application/octet-stream', 'X-Upload-Content-Length': String(arquivo.size) },
     body: JSON.stringify(meta),
   });
-  const sessao = inicio.headers.get('Location');
+  sessao = inicio.headers.get('Location');
   if (!sessao) throw new ErroDrive('O Drive não abriu a sessão de envio.');
-  const resp = await fetch(sessao, { method: 'PUT', body: arquivo });
-  if (!resp.ok) throw new ErroDrive(`O envio parou (${resp.status}). Tente de novo: o arquivo não será duplicado.`);
-  return resp.json();
+  if (retomada) Object.assign(retomada, { url: sessao, tamanho: arquivo.size });
+  return enviarEmPartes(sessao, arquivo, progresso);
+}
+
+const PARTE = 8 * 1024 * 1024; // múltiplo de 256 KB, como o Drive pede
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Quantos bytes o Drive já recebeu nesta sessão (ou o arquivo pronto, se terminou). */
+async function conferirSessao(sessao, total) {
+  const r = await fetch(sessao, { method: 'PUT', headers: { 'Content-Range': `bytes */${total}` } });
+  if (r.ok) return { pronto: await r.json() };
+  if (r.status === 308) {
+    const faixa = r.headers.get('Range');
+    return { recebidos: faixa ? Number(faixa.split('-')[1]) + 1 : 0 };
+  }
+  if (r.status === 404 || r.status === 410) throw new ErroDrive('A sessão de envio expirou. Tente de novo: começa do zero, sem duplicar.');
+  throw new ErroDrive(`O Drive não respondeu sobre o envio (${r.status}).`);
+}
+
+async function enviarEmPartes(sessao, arquivo, progresso) {
+  const total = arquivo.size;
+  let enviados = 0;
+  let falhas = 0;
+  try {
+    const c = await conferirSessao(sessao, total);
+    if (c.pronto) return c.pronto;
+    enviados = c.recebidos;
+  } catch (e) {
+    if (e instanceof ErroDrive && /expirou/.test(e.message)) throw e;
+    /* sessão nova: começa do zero */
+  }
+  while (enviados < total) {
+    const fimParte = Math.min(enviados + PARTE, total);
+    progresso(`Enviando ao Drive… ${Math.floor((enviados / total) * 100)}%`);
+    try {
+      const r = await fetch(sessao, { method: 'PUT', headers: { 'Content-Range': `bytes ${enviados}-${fimParte - 1}/${total}` }, body: arquivo.slice(enviados, fimParte) });
+      if (r.ok) return r.json();
+      if (r.status === 308) {
+        const faixa = r.headers.get('Range');
+        enviados = faixa ? Number(faixa.split('-')[1]) + 1 : fimParte; // sem o cabeçalho visível: a parte chegou
+        falhas = 0;
+        continue;
+      }
+      if (r.status === 404 || r.status === 410) throw new ErroDrive('A sessão de envio expirou. Tente de novo: começa do zero, sem duplicar.');
+      if (r.status < 500 && r.status !== 429) throw new ErroDrive(`O envio parou (${r.status}). Tente de novo: o arquivo não será duplicado.`);
+      throw new Error(`HTTP ${r.status}`);
+    } catch (e) {
+      if (e instanceof ErroDrive) throw e;
+      falhas += 1;
+      if (falhas > 5) throw new ErroDrive(`A internet caiu no meio do envio (${Math.floor((enviados / total) * 100)}% enviado). A gravação continua guardada: tente de novo, continua de onde parou.`);
+      progresso(`Conexão instável, tentando de novo (${falhas}/5)…`);
+      await esperar(1000 * 2 ** falhas);
+      try {
+        const c = await conferirSessao(sessao, total);
+        if (c.pronto) return c.pronto;
+        enviados = c.recebidos;
+      } catch (e2) {
+        if (e2 instanceof ErroDrive && /expirou/.test(e2.message)) throw e2;
+      }
+    }
+  }
+  const c = await conferirSessao(sessao, total);
+  if (c.pronto) return c.pronto;
+  throw new ErroDrive('O Drive não confirmou o fim do envio. Tente de novo: o arquivo não será duplicado.');
 }
 
 /** Move um arquivo para outra pasta (quando a classificação muda). */

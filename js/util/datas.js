@@ -87,3 +87,15 @@ export function contagemDias(hoje, alvo) {
   if (n === -1) return 'ontem';
   return n > 0 ? `em ${n} dias` : `há ${-n} dias`;
 }
+
+/**
+ * Data em que um registro foi criado, lida do próprio id ("IDEIA-mwdotgl4",
+ * "P-lq3k9x"…): o final é o horário em base 36 (veja novoId). "" se não der.
+ */
+export function dataDoId(id) {
+  const m = String(id ?? '').trim().match(/-([0-9a-z]{7,9})$/i);
+  if (!m) return '';
+  const ms = parseInt(m[1], 36);
+  if (!(ms > Date.UTC(2020, 0, 1) && ms < Date.UTC(2100, 0, 1))) return '';
+  return paraISO(new Date(ms));
+}

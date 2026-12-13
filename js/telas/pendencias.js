@@ -12,6 +12,7 @@ import { novaPendencia } from './formularios.js';
 import { enviosPendentes, associarEnvio, esquecerEnvio } from '../dados/envios.js';
 
 const estado = { status: 'abertas', cadeira: '' };
+const dataCompleta = (iso) => iso.split('-').reverse().join('/');
 
 export function render(el, m) {
   const redesenhar = () => render(el, m);
@@ -21,6 +22,7 @@ export function render(el, m) {
   const aExcluir = m.materiaisAExcluir.filter((x) => !estado.cadeira || x.cadeiraId === estado.cadeira);
   const base = estado.status === 'abertas' ? abertas : estado.status === 'ideias' ? ideias : estado.status === 'excluir' ? [] : feitas;
   const lista = base.filter((p) => !estado.cadeira || p.cadeiraId === estado.cadeira);
+  if (estado.status === 'ideias') lista.sort((a, b) => (b.criada || '').localeCompare(a.criada || '')); // mais novas em cima
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
@@ -37,7 +39,7 @@ export function render(el, m) {
         <li class="${p.feita ? 'feita' : ''}">
           <span class="prioridade p-${esc(p.prioridade.toLowerCase())}" title="Prioridade ${esc(p.prioridade)}"></span>
           <div><strong>${esc(p.descricao)}</strong>
-            <p class="meta">${p.cadeiraId ? `${esc(nomeCadeira(m, p.cadeiraId))} · ` : ''}${p.prazo ? `prazo ${formatoCurto(p.prazo)}` : 'sem prazo'} · ${esc(p.prioridade)}</p></div>
+            <p class="meta">${p.criada ? `<span class="pend-criada" title="Dia em que foi escrita">escrita em ${esc(dataCompleta(p.criada))}</span> · ` : ''}${p.cadeiraId ? `${esc(nomeCadeira(m, p.cadeiraId))} · ` : ''}${p.prazo ? `prazo ${formatoCurto(p.prazo)}` : 'sem prazo'} · ${esc(p.prioridade)}</p></div>
           ${!p.feita && p.prazo ? `<span class="prazo ${p.faltam < 0 ? 'atrasada' : p.faltam <= 1 ? 'proxima' : ''}">${p.faltam < 0 ? `atrasada ${-p.faltam} d` : esc(contagemDias(m.hoje, p.prazo))}</span>` : ''}
           <button class="btn-concluir" data-alternar="${esc(p.id)}" title="${p.feita ? 'Reabrir' : 'Marcar como feita'}" aria-label="${p.feita ? 'Reabrir' : 'Concluir'}: ${esc(p.descricao)}">${icone(p.feita ? 'anterior' : 'check', 'ic-mini')}</button>
         </li>`).join('')}</ul>` : vazio(estado.status === 'abertas' ? 'Nenhuma pendência aberta.' : 'Nada concluído ainda.')}

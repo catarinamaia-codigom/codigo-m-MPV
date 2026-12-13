@@ -24,7 +24,7 @@ export const COLUNAS = {
   // banco…tema: questões resolvidas no banco de questões (Mediciner)
   // momento…sessao_id (método): cada linha é UMA resolução deliberada (conta 1); captura_id liga as tentativas da mesma questão
   Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema',
-    'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id'],
+    'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id', 'enunciado', 'alternativas'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   // aula_ids…conceitos (método): aulas ligadas (um arquivo, vários vínculos), proveniência (professor/estudante/fornecedor/IA),
   // localização (página, minuto, "caderno 1, p. 18"), conferido, originais citados, slide de que é a versão anotada

@@ -50,3 +50,30 @@ export function pendenciasAbertas(m) {
 
 export const aulasDaCadeira = (m, cadeiraId) => m.aulas.filter((a) => a.cadeiraId === cadeiraId);
 export const avaliacoesDaCadeira = (m, cadeiraId) => m.avaliacoes.filter((a) => a.cadeiraId === cadeiraId);
+
+/** Minutos de uma aula pelo horário do cronograma (0 se faltar início ou fim). */
+export function minutosDaAula(a) {
+  const min = (h) => {
+    const [hh, mm] = String(h || '').split(':').map(Number);
+    return Number.isFinite(hh) ? hh * 60 + (mm || 0) : NaN;
+  };
+  const d = min(a.fim) - min(a.inicio);
+  return d > 0 ? d : 0;
+}
+
+/**
+ * Horas de aula: assistidas (marcadas "fui") e dadas até hoje no cronograma.
+ * Eventos (aula magna etc.) não contam.
+ */
+export function horasDeAula(m, aulas) {
+  const validas = aulas.filter((a) => a.cadeiraId && !/evento/i.test(a.tipo || ''));
+  const soma = (xs) => xs.reduce((t, a) => t + minutosDaAula(a), 0);
+  return {
+    assistidos: soma(validas.filter((a) => a.presente)),
+    dados: soma(validas.filter((a) => a.data <= m.hoje)),
+    total: soma(validas),
+  };
+}
+
+/** 90 -> "1h30", 120 -> "2h", 0 -> "0h" */
+export const textoHoras = (min) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;

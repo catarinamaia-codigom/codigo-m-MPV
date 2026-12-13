@@ -104,6 +104,21 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 `Sessoes`, `Producoes`, `Capturas` e `Atividades`. Roteiro de validação, mudanças na planilha, script e iPad em
 `docs/ENTREGA-METODO.md`.
 
+**Pendências e ideias de 13/12:**
+- **Pendências** mostram o dia em que cada uma foi escrita; as ideias aparecem das mais novas para as mais antigas.
+  Ideias já feitas viram "Feita" sozinhas na próxima entrada (pelo código ou por um trecho do texto, em `js/dados/ideiasFeitas.js`).
+- **Método Catarina** agora se chama **Flashcards** (o endereço `#/metodo` continua o mesmo).
+- **Gravação de aula à prova de falha**: cada pedaço de 10 s fica guardado no aparelho (IndexedDB). Se a internet cair, a
+  página fechar ou o envio falhar, a gravação reaparece na próxima abertura ("Gravação recuperada"). Arquivos grandes sobem
+  em partes de 8 MB e continuam de onde pararam; se o envio falhar, uma cópia é baixada no aparelho.
+- **Formulários**: botão **×** para tirar a imagem colada no lugar errado; colar a questão inteira no enunciado separa as
+  alternativas sozinho (Registrar questão e Guardar questão).
+- **Questões pelos totais**: certas, erradas, chutes e tempo total (botão **#** no card Questões do assunto e "Só os totais…").
+- **Observações** de materiais, estudos e assuntos começam recolhidas, com um ponto vermelho indicando que existe observação.
+- **Entrar na aula** em todo assunto (aula de hoje ou aula avulsa) e **horas de aula** por cadeira e por assunto.
+- **Dúvidas › Copiar para a IA**: copia as dúvidas em aberto (com os filtros) por cadeira e assunto, com o pedido de resposta
+  objetiva, completa, como cai em prova (UPE, ENAMED, Residência) e fontes (PubMed e livros), no formato que o Código M mostra.
+
 **Importar do Anki (26/11):** Método Catarina › **Importar do Anki** aceita o baralho **.apkg** (e o backup
 **.colpkg**) dos formatos novo e antigo do Anki. Pergunta simples, básico com inverso, digitar a resposta,
 **omissão de palavras** (um cartão por lacuna, com dica) e **oclusão de imagem** (nativa e do complemento antigo)

@@ -5,7 +5,7 @@
 import { abrirFormulario } from '../ui/formulario.js';
 import { aviso, fecharModal } from '../ui/componentes.js';
 import { icone } from '../ui/icones.js';
-import { adicionar, atualizar, emSimulacao, novoId } from '../dados/dataSource.js';
+import { adicionar, adicionarVarias, atualizar, emSimulacao, novoId } from '../dados/dataSource.js';
 import { assuntosDaCadeira, mesmoAssunto } from '../regras/dominio.js';
 import { gravarAtalhos } from '../dados/normalizar.js';
 import { formatoCurto } from '../util/datas.js';
@@ -293,6 +293,10 @@ export function novaQuestao(m, { cadeiraId = '', assunto = '', fonte = '' } = {}
       campoCadeira(m, cadeiraId),
       campoAssunto(m, assunto, true),
       campoImagem('imagem', 'Print da questão (caderno de erros)'),
+      { nome: 'enunciado', rotulo: 'Enunciado (texto)', tipo: 'textarea', largo: true, separarEm: 'alternativas', dica: 'Além do print, dá para colar o texto. Cole a questão inteira: as alternativas vão sozinhas para o campo de baixo.' },
+      { nome: 'alternativas', rotulo: 'Alternativas (uma por linha)', tipo: 'textarea', largo: true, rico: false, placeholder: 'A) …\nB) …' },
+      { nome: 'marcada', rotulo: 'Minha resposta', placeholder: 'Ex.: C' },
+      { nome: 'gabarito', rotulo: 'Gabarito', placeholder: 'Ex.: B' },
       { nome: 'motivos', rotulo: 'Motivos', tipo: 'checks', opcoes: ops(m.config.motivosQuestao), largo: true },
       { nome: 'fonte', rotulo: 'Fonte', valor: fonte, dica: 'Ex.: Caderno GoodNotes, PI 2025.1 Q12' },
       { nome: 'data', rotulo: 'Data', tipo: 'date', valor: m.hoje, obrigatorio: true },
@@ -304,8 +308,56 @@ export function novaQuestao(m, { cadeiraId = '', assunto = '', fonte = '' } = {}
       const { imagem, ...campos } = v;
       const id = novoId('Q');
       const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'questao', tipo: 'Questao', data: v.data, progresso, sufixo: id }));
+      campos.alternativas = String(campos.alternativas || '').split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+      campos.marcada = campos.marcada.toUpperCase();
+      campos.gabarito = campos.gabarito.toUpperCase();
       await adicionar('Questoes', { id, ...campos, imagem: r?.id ?? '' });
       salvo('Questão');
+    },
+  });
+}
+
+/**
+ * Registro só pelos totais: quantas certas, quantas erradas (e chutes) e o
+ * tempo total do bloco. Vira uma linha por questão (para entrar no acerto e
+ * no domínio), com o tempo dividido igualmente.
+ */
+export function questoesPorTotais(m, { cadeiraId = '', assunto = '', fonte = '' } = {}) {
+  abrirFormulario({
+    titulo: 'Registrar questões pelos totais',
+    intro: 'Para quando você fez um bloco de questões e só quer guardar o placar: certas, erradas e o tempo total.',
+    campos: [
+      campoCadeira(m, cadeiraId),
+      campoAssunto(m, assunto, true),
+      { nome: 'certas', rotulo: 'Certas', tipo: 'number', obrigatorio: true, valor: '' },
+      { nome: 'erradas', rotulo: 'Erradas', tipo: 'number', obrigatorio: true, valor: '' },
+      { nome: 'chutes', rotulo: 'Acertei chutando', tipo: 'number', valor: '', dica: 'Conte à parte das certas. Pelo método, chute com pouca certeza conta como erro.' },
+      { nome: 'minutos', rotulo: 'Tempo total (min)', tipo: 'number', valor: '' },
+      { nome: 'fonte', rotulo: 'Fonte', valor: fonte, dica: 'Ex.: Lista do professor, Mediciner, prova 2025.1' },
+      { nome: 'data', rotulo: 'Data', tipo: 'date', valor: m.hoje, obrigatorio: true },
+    ],
+    previa: (v) => {
+      const n = ['certas', 'erradas', 'chutes'].map((k) => Math.max(0, Math.floor(Number(String(v[k]).replace(',', '.')) || 0)));
+      const total = n[0] + n[1] + n[2];
+      const min = Number(String(v.minutos).replace(',', '.')) || 0;
+      return total ? `<p class="meta">${total} questões · ${Math.round(((n[0] + n[2]) / total) * 100)}% de acerto bruto${min ? ` · ${(min / total).toFixed(1).replace('.', ',')} min por questão` : ''}</p>` : '';
+    },
+    textoBotao: 'Registrar',
+    aoSalvar: async (v) => {
+      const inteiro = (x) => Math.max(0, Math.floor(Number(String(x).replace(',', '.')) || 0));
+      const [certas, erradas, chutes] = [inteiro(v.certas), inteiro(v.erradas), inteiro(v.chutes)];
+      const total = certas + erradas + chutes;
+      if (!total) throw new Error('Informe pelo menos uma questão.');
+      if (total > 500) throw new Error('Mais de 500 de uma vez? Divida em blocos menores.');
+      const segundos = Math.round((Number(String(v.minutos).replace(',', '.')) || 0) * 60 / total) || '';
+      const base = { data: v.data, cadeira_id: v.cadeira_id, assunto: v.assunto, fonte: v.fonte, motivos: '', obs: 'Registro pelos totais', tempo_s: segundos, formato: 'totais' };
+      const linhas = [
+        ...Array.from({ length: certas }, () => ({ resultado: 'Acertou', confianca: '4' })),
+        ...Array.from({ length: erradas }, () => ({ resultado: 'Errou', confianca: '3' })),
+        ...Array.from({ length: chutes }, () => ({ resultado: 'Chutou', confianca: '2' })),
+      ].map((x) => ({ id: novoId('Q'), ...base, ...x }));
+      await adicionarVarias('Questoes', linhas);
+      aviso(`${total} questões registradas ${onde()}.`);
     },
   });
 }
@@ -445,7 +497,7 @@ function formularioColaboradora(m, x, quem) {
 
 export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso = '', fonte = '', duvidaId = '' } = {}) {
   abrirFormulario({
-    titulo: 'Novo cartão (Método Código M)',
+    titulo: 'Novo flashcard',
     intro: 'Uma pergunta por cartão. Cartões que você escreve contam como validados e entram primeiro. Dá para colar um print na frente e outro no verso.',
     campos: [
       { nome: 'frente', rotulo: 'Frente (pergunta)', tipo: 'textarea', obrigatorio: true, largo: true, valor: frente },
@@ -534,7 +586,7 @@ export function guardarQuestao(m, { cadeiraId = '', assunto = '', aulaId = '', a
       ...(provas.length ? [{ nome: 'material_id', rotulo: 'Prova original (material)', tipo: 'select', opcoes: [{ valor: '', texto: '—' }, ...provas.map((x) => ({ valor: x.id, texto: x.titulo }))] }] : []),
       campoCadeira(m, cadeiraId),
       campoAssunto(m, assunto),
-      { nome: 'enunciado', rotulo: 'Enunciado', tipo: 'textarea', largo: true, dica: 'Opcional se o print já mostra tudo.' },
+      { nome: 'enunciado', rotulo: 'Enunciado', tipo: 'textarea', largo: true, separarEm: 'alternativas', dica: 'Opcional se o print já mostra tudo. Cole a questão inteira: as alternativas vão sozinhas para o campo de baixo.' },
       { nome: 'alternativas', rotulo: 'Alternativas (uma por linha)', tipo: 'textarea', largo: true, rico: false, placeholder: 'A) …\nB) …' },
       { nome: 'gabarito', rotulo: 'Gabarito (letra ou resposta)', dica: 'Opcional: sem gabarito, você confere ao resolver.' },
       { nome: 'comentario', rotulo: 'Correção / comentário', tipo: 'textarea', largo: true },

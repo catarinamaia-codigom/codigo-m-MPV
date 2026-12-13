@@ -34,7 +34,7 @@ export function previaDestino(m, opcoes) {
  * Envia o arquivo e devolve {id, link, nome, hash, destino}. Só retorna
  * depois que o Drive devolve o ID real.
  */
-export async function guardarArquivo(m, arquivo, { cadeiraId, assunto = '', categoria = 'material', origem = 'Minha', tipo = 'Arquivo', data, sufixo = '', progresso = () => {} }) {
+export async function guardarArquivo(m, arquivo, { cadeiraId, assunto = '', categoria = 'material', origem = 'Minha', tipo = 'Arquivo', data, sufixo = '', progresso = () => {}, retomada = null }) {
   if (!arquivo) return null;
   const ext = (arquivo.name.match(/\.([a-z0-9]+)$/i)?.[1] || arquivo.type.split('/')[1] || 'bin').toLowerCase();
   const nome = nomeArquivo({
@@ -52,7 +52,7 @@ export async function guardarArquivo(m, arquivo, { cadeiraId, assunto = '', cate
   progresso('Criando pastas…');
   const pastaId = await garantirCaminho(d);
   progresso('Enviando ao Drive…');
-  const r = await enviar(arquivo, { pastaId, nome, hash, descricao: `Código M · ${arquivo.name}` });
+  const r = await enviar(arquivo, { pastaId, nome, hash, descricao: `Código M · ${arquivo.name}`, retomada, progresso });
   if (!r?.id) throw new Error('O Drive não confirmou o envio. Tente de novo.');
   return { id: r.id, link: r.webViewLink, nome: r.name, hash, destino: textoDestino(d), jaExistia: r.jaExistia };
 }

@@ -18,7 +18,7 @@ import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
 import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
-import { ideiasParaMarcar } from './ideiasFeitas.js';
+import { ideiasParaMarcar, lembrarMarcadas } from './ideiasFeitas.js';
 
 const json = new JsonAdapter('data/simulacao.json');
 const planilha = new SheetsAdapter({ planilhaId: GOOGLE.planilhaId, obterToken: google.tokenAtual });
@@ -94,6 +94,7 @@ async function marcarIdeiasFeitas(abas) {
   try {
     await planilha.atualizarVarias('Pendencias', mudancas);
     const feitas = new Set(mudancas.map((x) => x.id));
+    lembrarMarcadas([...feitas]);
     abas.Pendencias.forEach((p) => feitas.has(String(p.id).trim()) && (p.status = 'Feita'));
   } catch (e) {
     console.warn('Não deu para marcar as ideias feitas:', e.message);

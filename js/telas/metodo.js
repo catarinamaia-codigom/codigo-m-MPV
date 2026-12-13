@@ -1,4 +1,4 @@
-// Tela MÉTODO CATARINA — revisão espaçada (FSRS) com cartões validados por
+// Tela FLASHCARDS (antigo Método Catarina) — revisão espaçada (FSRS) com cartões validados por
 // ela (prioridade) e automáticos (Anki, IA). Estatísticas no estilo do Anki.
 
 import { esc, formatar } from '../util/texto.js';
@@ -70,7 +70,7 @@ function telaRevisao(el, m) {
       <span class="revisao-fim-icone">${icone('checkCirculo')}</span>
       <h1>Revisão concluída</h1>
       <p>${feitos} cartão(ões) revisado(s). ${emSimulacao() ? 'No modo simulação nada foi salvo.' : 'Tudo gravado na planilha.'}</p>
-      <a class="btn btn-principal" href="#/metodo">Voltar ao Método</a>
+      <a class="btn btn-principal" href="#/metodo">Voltar aos Flashcards</a>
     </div>`;
     avisarMudanca();
     return;
@@ -154,7 +154,7 @@ export function render(el, m, params) {
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
-      <div><p class="sobretitulo">Revisão espaçada · FSRS</p><h1>Método Código M</h1></div>
+      <div><p class="sobretitulo">Revisão espaçada · FSRS</p><h1>Flashcards</h1></div>
       <div class="acoes-topo">
         <button class="btn" data-anki>${icone('arquivo', 'ic-mini')} Importar do Anki</button>
         <button class="btn" data-novo>${icone('flashcard', 'ic-mini')} + Cartão</button>
@@ -174,7 +174,7 @@ export function render(el, m, params) {
     </div>
     ${m.cartoes.length ? est.html : ''}
     <section class="cartao">
-      <header class="cartao-topo"><h2>${icone('flashcard')}<span>Cartões</span></h2>
+      <header class="cartao-topo"><h2>${icone('flashcard')}<span>Flashcards</span></h2>
         <input class="filtro-texto" type="search" placeholder="Buscar nos cartões" data-filtro-texto="busca" value="${esc(estado.busca)}"></header>
       <div class="cartao-corpo">
         ${lista.length ? `<table class="tabela">

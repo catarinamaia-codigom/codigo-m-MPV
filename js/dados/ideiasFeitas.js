@@ -1,7 +1,10 @@
 // Ideias da aba Pendências que já foram feitas no Código M (conferidas no
-// código em 01/12/2026). Na próxima entrada da Catarina, as que ainda estão
-// abertas passam para "Feita" uma vez só; depois disso nada mais muda.
-// Só os códigos das ideias (IDEIA-…) ficam aqui, nunca o texto.
+// código). Na próxima entrada da Catarina, as que ainda estão abertas passam
+// para "Feita" uma vez só; depois disso nada mais muda (se ela reabrir, fica
+// aberta). Quando o código da ideia é conhecido, ele fica em IDEIAS_FEITAS;
+// quando não, um trecho curto e único do texto fica em IDEIAS_FEITAS_TRECHOS.
+
+import { semAcentos } from '../util/texto.js';
 
 export const IDEIAS_FEITAS = [
   'IDEIA-mwdotgl4', // atividades de execução, tipos de material, atividades na cadeira, avaliação como assunto
@@ -19,11 +22,60 @@ export const IDEIAS_FEITAS = [
   'IDEIA-mwxwgy5q', // gravar áudio da aula como material
   'IDEIA-mwxwk989', // várias dúvidas seguidas (modo aula)
   'IDEIA-mx41w6r8', // mudar o material de assunto (move no Drive)
+  'IDEIA-mx3h4dcm', // trocar o nome "Método Catarina" para Flashcards (13/12)
 ];
+
+/** Trechos do texto das ideias feitas em 13/12/2026 (comparados sem acento, maiúscula ou pontuação). */
+export const IDEIAS_FEITAS_TRECHOS = [
+  'observacoes dos materiais podem ser colapsadas', // observações recolhidas com indicador
+  'que as observacoes escritas em um material aparecam', // idem, na página do assunto
+  'trocar o nome metodo catarina para flashcards',
+  'caso a gravacao falhe na hora de salvar', // gravação guardada no aparelho até subir
+  'gravacao grande dando', // envio em partes, retomável
+  'quero o botao entrar na aula em cada assunto',
+  'nas questoes que eu possa copiar e colar tambem as alternativas',
+  'que tenha um botao x para eu deletar alguma imagem colada',
+  'para as duvidas ainda em aberto na aba duvidas criar um botao para me copiar', // copiar dúvidas para a IA
+  'para questoes colocar', // registro rápido: certas, erradas e tempo total
+  'quero comecar a computar as horas de aula',
+  'que apareca nas pendencias a data que eu escrevi',
+];
+
+const normal = (t) => semAcentos(String(t ?? '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const MARCADAS = 'codigom.ideiasMarcadas'; // ideias já marcadas uma vez neste navegador
+
+function jaMarcadas() {
+  try {
+    return new Set(JSON.parse(globalThis.localStorage?.getItem(MARCADAS) || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+/** Lembra que estas ideias já foram marcadas (se ela reabrir, não marca de novo). */
+export function lembrarMarcadas(ids) {
+  try {
+    const s = jaMarcadas();
+    ids.forEach((id) => s.add(id));
+    globalThis.localStorage?.setItem(MARCADAS, JSON.stringify([...s]));
+  } catch {
+    /* sem armazenamento: tudo bem */
+  }
+}
+
+/** A ideia (pela descrição) já foi feita? */
+export function ideiaFeitaPeloTexto(descricao) {
+  const d = normal(descricao);
+  return /^ideia\b/.test(d) && IDEIAS_FEITAS_TRECHOS.some((t) => d.includes(t));
+}
 
 /** Mudanças para a aba Pendências: as ideias feitas que ainda não estão como Feita. */
 export function ideiasParaMarcar(pendencias = []) {
+  const antes = jaMarcadas();
   return pendencias
-    .filter((p) => IDEIAS_FEITAS.includes(String(p.id).trim()) && !/^feit/i.test(String(p.status).trim()))
+    .filter((p) => {
+      const id = String(p.id).trim();
+      if (/^feit/i.test(String(p.status).trim()) || antes.has(id)) return false;
+      return IDEIAS_FEITAS.includes(id) || ideiaFeitaPeloTexto(p.descricao);
+    })
     .map((p) => ({ id: String(p.id).trim(), campos: { status: 'Feita' } }));
 }

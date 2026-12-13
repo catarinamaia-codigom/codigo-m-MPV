@@ -64,3 +64,10 @@ test('sugestões têm motivo e respeitam o limite da Config', () => {
   for (const x of s) assert.ok(x.motivo.length > 10);
   assert.equal(s[0].regra, 'avaliacao'); // 2ª Avaliação de Anatomia (11/11) vem primeiro
 });
+
+test('data de criação lida do id', async () => {
+  const { dataDoId } = await import('../js/util/datas.js');
+  assert.equal(dataDoId('IDEIA-mx3h4dcm'), '2026-11-30');
+  assert.equal(dataDoId('A0001'), '');
+  assert.equal(dataDoId(''), '');
+});
