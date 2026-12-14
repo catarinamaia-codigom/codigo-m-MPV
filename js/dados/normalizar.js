@@ -112,6 +112,8 @@ export function lerConfig(linhas = []) {
         // Método: fontes e produções
         ['Vídeo do YouTube', 'video'], ['Aula de outra plataforma', 'video'], ['Foto / lâmina', 'imagem'], ['Áudio', 'gravacao'],
         ['Conversa com tutor (IA)', 'ia'], ['Prova antiga', 'prova'], ['Resumativo', 'resumo'],
+        // Subtópicos à parte (não poluem os materiais do assunto)
+        ['Aprofundamento e resolução de questão', 'questoes'], ['Material de dúvida', 'duvidas'],
       ];
       for (const [nome, icone] of padrao) if (!tipos.some((t) => t.nome.toLowerCase() === nome.toLowerCase())) tipos.push({ nome, icone });
       return tipos;
@@ -405,6 +407,10 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       imagemVerso: txt(c.imagem_verso),
       ankiId: txt(c.anki_id),
       duvidaId: txt(c.duvida_id),
+      erro: txt(c.erro), // erro anotado durante a revisão
+      erroConserto: txt(c.erro_conserto),
+      erroEm: normalizarData(c.erro_em),
+      suspenso: bool(c.suspenso), // fora da fila até corrigir
       de: txt(c._de), // 'dona' (visão da aluna) ou sigla da aluna (visão da Catarina)
     }))
     .filter((c) => c.id && c.frente);
@@ -471,8 +477,17 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .filter((x) => x.id)
     .sort((a, b) => b.data.localeCompare(a.data) || ordemId(b.id) - ordemId(a.id));
 
+  const anotacoes = (abas.Anotacoes ?? [])
+    .map((x) => ({
+      id: txt(x.id), criada: txt(x.criada), atualizada: txt(x.atualizada) || txt(x.criada), cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto),
+      texto: txt(x.texto), refAba: txt(x.ref_aba), refId: txt(x.ref_id), local: txt(x.local), status: txt(x.status),
+    }))
+    .filter((x) => x.id && x.texto && !/exclu/i.test(x.status))
+    .sort((a, b) => b.criada.localeCompare(a.criada) || ordemId(b.id) - ordemId(a.id));
+
   return {
     modo,
+    anotacoes,
     hoje: config.dataSimulada || hojeReal,
     config,
     modulos,

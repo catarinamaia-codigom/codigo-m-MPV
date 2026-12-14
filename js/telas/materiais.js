@@ -7,16 +7,18 @@
 import { esc, formatar } from '../util/texto.js';
 import { formatoCurto } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
-import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, kpi, obsRecolhida } from '../ui/componentes.js';
+import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
+import { caixaSelecao, ligarSelecao, selecaoAtiva } from '../ui/selecaoMateriais.js';
+import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, casaPalavras, kpi, obsRecolhida } from '../ui/componentes.js';
 import { atualizar } from '../dados/dataSource.js';
-import { nomeCadeira } from '../dados/consultas.js';
+import { nomeCadeira, periodoCadeira } from '../dados/consultas.js';
 import { novoMaterial, editarMaterial, novaDuvida } from './formularios.js';
 import { formaDeVer, baixar } from '../dados/drive.js';
 import { abrirVisualizador } from '../ui/visualizador.js';
 import { abrirModoAula } from '../ui/modoAula.js';
 import { sortearPergunta } from '../regras/perguntas.js';
 
-const estado = { cadeira: '', origem: 'todas', busca: '', tipo: '' };
+const estado = { cadeira: '', origem: 'todas', busca: '', tipo: '', periodo: '', assunto: '', ordem: 'assunto' };
 let perguntaAtual = null;
 let respostaVisivel = false;
 
@@ -47,6 +49,7 @@ export function linhaMaterial(m, x, { mostrarCadeira = true, mostrarAssunto = fa
   const titulo = esc(x.titulo || x.link);
   return `
     <li class="material ${atalho ? 'material-atalho' : ''}">
+      ${caixaSelecao(x)}
       <span class="material-icone">${icone(iconeTipo(m, x.tipo))}</span>
       <div class="material-texto">
         ${forma.tipo ? `<button class="link-botao t-forte" data-ver-material="${esc(x.id)}" title="Abrir aqui ao lado">${titulo}</button>`
@@ -97,6 +100,12 @@ export function abrirMaterial(m, x) {
     aoNovaDuvida: () => novaDuvida(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, materialId: x.virtual ? '' : x.id }),
     aoModoAula: () => abrirModoAula(m, { cadeiraId: x.cadeiraId, assunto: x.assunto }),
     aoExcluir: x.virtual ? null : () => pedirExclusao(m, x),
+    notas: x.virtual ? null : {
+      html: blocoNotas(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, refAba: 'Materiais', refId: x.id },
+        { local: forma.tipo === 'youtube' || /grava|v[ií]deo/i.test(x.tipo) ? { rotulo: 'Minuto', dica: 'Ex.: 12:30' } : { rotulo: 'Página', dica: 'Página ou slide, ex.: 14' },
+          vazioTexto: 'Anote detalhes, resumos ou curiosidades deste material. Ficam aqui e na página do assunto.' }),
+      ligar: (painel) => ligarNotas(painel, m),
+    },
   });
 }
 
@@ -114,6 +123,7 @@ export function ligarMateriais(el, m) {
     })
   );
   if (!m) return;
+  ligarSelecao(el, m);
   el.querySelectorAll('[data-editar-material]').forEach((b) =>
     b.addEventListener('click', async () => {
       const x = acharMaterial(m, b.dataset.editarMaterial);
@@ -160,27 +170,40 @@ function cartaoPergunta(m) {
 export function render(el, m) {
   const redesenhar = () => render(el, m);
   const todos = [...m.materiais, ...materiaisDeAvaliacoes(m)];
-  const lista = todos.filter(
+  // Assunto escolhido que não existe mais na cadeira escolhida: volta para "todos"
+  if (estado.assunto && !todos.some((x) => x.assunto === estado.assunto && (!estado.cadeira || x.cadeiraId === estado.cadeira))) estado.assunto = '';
+  // Texto em que a busca procura: título, assunto, tipo, observação, cadeira, período, nome do arquivo, autor e as notas do material
+  const notasPorMaterial = new Map();
+  for (const n of m.anotacoes ?? []) if (n.refAba === 'Materiais') notasPorMaterial.set(n.refId, `${notasPorMaterial.get(n.refId) ?? ''} ${n.texto} ${n.local}`);
+  const textoDe = (x) => `${x.titulo} ${x.assunto} ${x.tipo} ${x.obs} ${nomeCadeira(m, x.cadeiraId)} ${periodoCadeira(m, x.cadeiraId)} ${x.nomeOriginal ?? ''} ${x.autor ?? ''} ${notasPorMaterial.get(x.id) ?? ''}`;
+  const semTipo = todos.filter(
     (x) =>
+      (!estado.periodo || periodoCadeira(m, x.cadeiraId) === estado.periodo) &&
       (!estado.cadeira || x.cadeiraId === estado.cadeira) &&
+      (!estado.assunto || x.assunto === estado.assunto) &&
       (estado.origem === 'todas' || (estado.origem === 'colab' ? Boolean(x.autor) : estado.origem === 'minhas' ? x.origem !== 'Turma' && !x.autor : x.origem === 'Turma')) &&
-      (!estado.tipo || x.tipo === estado.tipo) &&
-      casa(`${x.titulo} ${x.assunto} ${x.tipo} ${x.obs}`, estado.busca)
+      casaPalavras(textoDe(x), estado.busca)
   );
-  // Agrupa por cadeira > assunto (material de avaliação sem assunto: grupo da avaliação)
+  const lista = semTipo.filter((x) => !estado.tipo || x.tipo === estado.tipo);
+  if (estado.ordem === 'recentes') lista.sort((a, b) => (b.criado || '').localeCompare(a.criado || ''));
+  // Agrupa por cadeira > assunto (material de avaliação sem assunto: grupo da avaliação); "recentes" = lista única
   const grupos = new Map();
   for (const x of lista) {
-    const k = `${x.cadeiraId}|${x.assunto}`;
+    const k = estado.ordem === 'recentes' ? 'recentes' : `${x.cadeiraId}|${x.assunto}`;
     if (!grupos.has(k)) grupos.set(k, []);
     grupos.get(k).push(x);
   }
+  const contaTipo = new Map();
+  semTipo.forEach((x) => contaTipo.set(x.tipo, (contaTipo.get(x.tipo) || 0) + 1));
+  const periodos = [...new Set(m.modulos.map((x) => x.periodo).filter(Boolean))];
+  const assuntosFiltro = [...new Set(todos.filter((x) => x.assunto && (!estado.cadeira || x.cadeiraId === estado.cadeira)).map((x) => x.assunto))].sort((a, b) => a.localeCompare(b));
   const turmaPendente = m.materiais.filter((x) => x.origem === 'Turma' && !x.copiado).length;
   const tipos = [...new Set([...m.config.tiposMaterial.map((t) => t.nome)])];
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Links organizados por cadeira e assunto</p><h1>Materiais</h1></div>
-      <div class="acoes-topo"><button class="btn btn-principal" data-novo>${icone('materiais', 'ic-mini')} + Material</button></div>
+      <div class="acoes-topo"><button class="btn btn-selecao ${selecaoAtiva() ? 'ativo' : ''}" data-modo-selecao>${icone('check', 'ic-mini')} ${selecaoAtiva() ? 'Sair da seleção' : 'Selecionar vários'}</button><button class="btn btn-principal" data-novo>${icone('materiais', 'ic-mini')} + Material</button></div>
     </header>
     <div class="kpis">
       ${kpi({ rotulo: 'Materiais', valor: m.materiais.length })}
@@ -191,11 +214,16 @@ export function render(el, m) {
     ${cartaoPergunta(m)}
     <div class="filtros">
       ${chips('origem', [['todas', 'Todos'], ['minhas', 'Meus'], ['turma', 'Da turma'], ['colab', 'Colaboradoras']], estado.origem)}
-      ${chips('tipo', [['', 'Todos os tipos'], ...tipos.map((t) => [t, t])], estado.tipo)}
+      ${periodos.length > 1 ? `<select class="filtro-select" data-filtro-select="periodo" aria-label="Período"><option value="">Todos os períodos</option>${periodos.map((p) => `<option ${p === estado.periodo ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
       ${seletorCadeira(m, estado.cadeira)}
-      <input class="filtro-texto" type="search" placeholder="Buscar materiais" data-filtro-texto="busca" value="${esc(estado.busca)}">
+      <select class="filtro-select" data-filtro-select="assunto" aria-label="Assunto"><option value="">Todos os assuntos</option>${assuntosFiltro.map((a) => `<option ${a === estado.assunto ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <select class="filtro-select" data-filtro-select="tipo" aria-label="Tipo"><option value="">Todos os tipos (${semTipo.length})</option>${tipos.filter((t) => contaTipo.has(t) || t === estado.tipo).map((t) => `<option value="${esc(t)}" ${t === estado.tipo ? 'selected' : ''}>${esc(t)} (${contaTipo.get(t) ?? 0})</option>`).join('')}</select>
+      <input class="filtro-texto filtro-busca-materiais" type="search" placeholder="Buscar: palavras do título, observação, notas, arquivo…" data-filtro-texto="busca" value="${esc(estado.busca)}">
+      ${chips('ordem', [['assunto', 'Por assunto'], ['recentes', 'Mais recentes']], estado.ordem)}
     </div>
+    <p class="meta resultado-busca">${lista.length} material(is)${estado.busca || estado.tipo || estado.cadeira || estado.assunto || estado.periodo ? ' com esses filtros' : ''}</p>
     ${grupos.size ? [...grupos.entries()].map(([k, itens]) => {
+      if (k === 'recentes') return `<ul class="lista-materiais">${itens.map((x) => linhaMaterial(m, x, { mostrarCadeira: true, mostrarAssunto: true })).join('')}</ul>`;
       const [cad, ass] = k.split('|');
       return `<section class="grupo-material">
         <h2 class="grupo-titulo"><a href="#/cadeiras/${encodeURIComponent(cad)}${ass ? `/${encodeURIComponent(ass)}` : ''}">${esc(nomeCadeira(m, cad))}${ass ? ` <span>· ${esc(ass)}</span>` : ''}</a></h2>
@@ -220,3 +248,6 @@ export function render(el, m) {
     redesenhar();
   });
 }
+
+/** Botão que liga/desliga a seleção de vários materiais (baixar em PDF/ZIP, copiar links). */
+export const botaoSelecao = (classe = 'btn-mais') => `<button class="${classe} btn-selecao ${selecaoAtiva() ? 'ativo' : ''}" data-modo-selecao title="${selecaoAtiva() ? 'Sair da seleção' : 'Selecionar vários para baixar (PDF único ou ZIP) ou copiar os links'}" aria-label="Selecionar vários materiais">${icone('check', 'ic-mini')}</button>`;

@@ -119,6 +119,22 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 - **Dúvidas › Copiar para a IA**: copia as dúvidas em aberto (com os filtros) por cadeira e assunto, com o pedido de resposta
   objetiva, completa, como cai em prova (UPE, ENAMED, Residência) e fontes (PubMed e livros), no formato que o Código M mostra.
 
+**Pendências de 14/12 (fase 2):**
+- **Flashcards**: card **Para hoje** com a fila separada por cadeira e assunto (cada grupo com Revisar), número de
+  **respondidos**, **revisão curta** de 5, 10 ou 15 minutos (para quando o tempo acaba), **Erro no cartão** durante a revisão
+  (anota o erro e o conserto, pode tirar da fila; lista "Flashcards com erro" com **Baixar PDF**) e **editar** o flashcard.
+- **Notas rápidas** (aba `Anotacoes`): na cadeira, no assunto, dentro do material aberto ao lado (com página ou minuto) e no
+  Modo Aula junto do slide/vídeo. Mais novas em cima, recolhidas quando longas. As do material aparecem também no assunto.
+- **Rever questão**: primeiro sem gabarito para responder de novo, depois a correção comparando com a primeira vez, com
+  **nota de estudo** e **+ Material de aprofundamento** (subtópico à parte nos materiais). Vale também para questões registradas
+  com enunciado e alternativas.
+- **Dúvida**: ao responder, escolher cadeira e assunto principal; **Anexar material** vira material no subtópico "Materiais das
+  dúvidas". Arquivo sem cadeira ("Geral") vai para a pasta **[Generalista]** no Drive.
+- **Fundir assuntos**: na página do assunto (**Fundir com outro**) ou na cadeira (botão no card Assuntos).
+- **Materiais**: **Selecionar vários** para baixar num **PDF único** (PDFs, Google Docs/Slides e imagens) ou **ZIP**, ou **copiar
+  os links** com cadeira e assunto para uma IA; busca por várias palavras (inclui observação, notas e nome do arquivo), filtros
+  de período, assunto e tipo (com contagem) e ordem "Mais recentes".
+
 **Importar do Anki (26/11):** Método Catarina › **Importar do Anki** aceita o baralho **.apkg** (e o backup
 **.colpkg**) dos formatos novo e antigo do Anki. Pergunta simples, básico com inverso, digitar a resposta,
 **omissão de palavras** (um cartão por lacuna, com dica) e **oclusão de imagem** (nativa e do complemento antigo)

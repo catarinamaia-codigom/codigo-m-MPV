@@ -12,9 +12,9 @@ import { atualizar } from '../dados/dataSource.js';
 import { novaAvaliacao, novaDuvida, novaQuestao, questoesPorTotais, novoMaterial, novoCartao, novoEstudo, editarEstudo, marcarEstudo } from './formularios.js';
 import { assuntosDaCadeira, dominioAssunto, dominioCadeira, mesmoAssunto, estatisticaQuestoes, NIVEIS, ligadoAoAssunto, atalhoDoAssunto, assuntosSecundarios, registroAssunto } from '../regras/dominio.js';
 import { cartaoDuvida, ligarDuvidas, chipsMotivo } from './duvidas.js';
-import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes } from './materiais.js';
+import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes, botaoSelecao } from './materiais.js';
 import { abrirAvaliacao } from './avaliacao.js';
-import { novoAssunto, renomearAssunto, formularioAula, atalhoEmOutraCadeira, novaCadeira, novaZona } from './estrutura.js';
+import { novoAssunto, renomearAssunto, fundirAssunto, formularioAula, atalhoEmOutraCadeira, novaCadeira, novaZona } from './estrutura.js';
 import { estudarAssunto, cartoesVencidos } from './metodo.js';
 import { calcularMedia } from '../regras/notas.js';
 import { mostrarImagens } from '../dados/drive.js';
@@ -25,6 +25,7 @@ import { rotaEstudar, rotaAula, tentativasDe } from '../regras/cadencia.js';
 import { desenharConexoes } from '../ui/conexoes.js';
 import { guardarQuestao } from './formularios.js';
 import { abrirModal, fecharModal } from '../ui/componentes.js';
+import { blocoNotas, ligarNotas, notasDe } from '../ui/notasRapidas.js';
 
 const dataCurta = (d) => `${DIAS_CURTOS[diaDaSemana(d)]} ${formatoCurto(d)}`;
 const pct = (x) => (x === null ? '—' : `${Math.round(x * 100)}%`);
@@ -109,13 +110,24 @@ function contadores(m, cadeiraId, assunto) {
 }
 
 /** Lista de materiais com filtro por tipo (Todos, Slide, Infográfico…). */
+// Tipos que ficam num subtópico à parte, para não poluir os materiais do assunto
+const SUBTOPICOS = [
+  { teste: /aprofundamento|resolu[cç][aã]o de quest/i, titulo: 'Aprofundamento e resolução de questões', icone: 'questoes' },
+  { teste: /material de d[uú]vida/i, titulo: 'Materiais das dúvidas', icone: 'duvidas' },
+];
 function blocoMateriais(m, materiais, chave, { mostrarAssunto = false, atalho = () => false } = {}) {
-  const tipos = [...new Set(materiais.map((x) => x.tipo))];
+  const ehSub = (x) => SUBTOPICOS.some((s) => s.teste.test(x.tipo));
+  const principais = materiais.filter((x) => !ehSub(x));
+  const tipos = [...new Set(principais.map((x) => x.tipo))];
   const atual = tipos.includes(filtroTipo[chave]) ? filtroTipo[chave] : '';
-  const visiveis = materiais.filter((x) => !atual || x.tipo === atual);
+  const visiveis = principais.filter((x) => !atual || x.tipo === atual);
+  const linha = (x) => linhaMaterial(m, x, { mostrarCadeira: false, mostrarAssunto, atalho: atalho(x) });
+  const subs = SUBTOPICOS.map((s) => ({ ...s, itens: materiais.filter((x) => s.teste.test(x.tipo)) })).filter((s) => s.itens.length);
   return `
     ${tipos.length > 1 ? `<div class="filtro-tipos" data-chave-tipo="${esc(chave)}">${chips('tipo', [['', 'Todos'], ...tipos.map((t) => [t, t])], atual)}</div>` : ''}
-    ${visiveis.length ? `<ul class="lista-materiais">${visiveis.map((x) => linhaMaterial(m, x, { mostrarCadeira: false, mostrarAssunto, atalho: atalho(x) })).join('')}</ul>` : vazio('Nenhum material ainda.')}`;
+    ${visiveis.length ? `<ul class="lista-materiais">${visiveis.map(linha).join('')}</ul>` : subs.length ? '' : vazio('Nenhum material ainda.')}
+    ${subs.map((s) => `<details class="materiais-subtopico"><summary>${icone(s.icone, 'ic-mini')} ${esc(s.titulo)} <small class="contagem-titulo">${s.itens.length}</small></summary>
+      <ul class="lista-materiais">${s.itens.map(linha).join('')}</ul></details>`).join('')}`;
 }
 
 function ligarFiltroTipo(el, redesenhar) {
@@ -169,7 +181,8 @@ function detalhe(el, m, id) {
     </div>
     <div class="grade-cadeira">
       <div class="coluna">
-        ${cartaoRecolhivel({ titulo: 'Assuntos', iconeNome: 'resumo', chave: `assuntos-${c.id}`, contagem: assuntos.length, extra: botaoMais('assunto', 'Novo assunto'), corpo: `
+        ${cartaoRecolhivel({ titulo: 'Assuntos', iconeNome: 'resumo', chave: `assuntos-${c.id}`, contagem: assuntos.length,
+          extra: `${assuntos.length > 1 ? `<button class="btn-mais" data-mais="fundir" title="Fundir dois assuntos" aria-label="Fundir dois assuntos">${icone('resumo', 'ic-mini')}</button>` : ''}${botaoMais('assunto', 'Novo assunto')}`, corpo: `
           <ol class="assuntos">${assuntos.map((a) => {
             const aulas = r.aulas.filter((x) => mesmoAssunto(x.assunto, a));
             const d = dominioAssunto(m, c.id, a);
@@ -189,9 +202,11 @@ function detalhe(el, m, id) {
               <span class="assunto-nome">${icone('link', 'ic-mini')} ${esc(s.assunto)}</span><span class="assunto-datas meta">${esc(nomeCadeira(m, s.cadeiraId))}</span>
               ${contadores(m, s.cadeiraId, s.assunto)}</a></li>`).join('')}</ol>` : ''}` })}
         ${cartaoRecolhivel({ titulo: 'Material geral da cadeira', iconeNome: 'materiais', chave: `material-${c.id}`, contagem: materiais.length,
-          extra: botaoMais('material', 'Adicionar material'), corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
+          extra: `${botaoSelecao()}${botaoMais('material', 'Adicionar material')}`, corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
       </div>
       <div class="coluna">
+        ${cartaoRecolhivel({ titulo: 'Notas rápidas', iconeNome: 'anotacao', chave: `notas-${c.id}`, contagem: notasDe(m, { cadeiraId: c.id }).length,
+          corpo: blocoNotas(m, { cadeiraId: c.id }, { vazioTexto: 'Anote algo sobre a cadeira: Enter salva.' }) })}
         ${cartaoRecolhivel({ titulo: 'Avaliações', iconeNome: 'avaliacoes', chave: `avaliacoes-${c.id}`, contagem: avs.length, extra: botaoMais('avaliacao', 'Nova avaliação'),
           corpo: avs.length ? `<ul class="linha-avaliacoes clicavel">${avs.map((a) => linhaAvaliacao(m, a)).join('')}</ul>` : vazio('Nenhuma avaliação cadastrada.') })}
         ${cartaoRecolhivel({ titulo: 'Atividades e trabalhos', iconeNome: 'trabalho', chave: `atividades-${c.id}`, contagem: atividades.length, extra: botaoMais('atividade', 'Nova atividade'),
@@ -207,10 +222,11 @@ function detalhe(el, m, id) {
   const ctx = { cadeiraId: c.id };
   const acoes = {
     duvida: novaDuvida, questao: novaQuestao, material: novoMaterial, avaliacao: novaAvaliacao, modoAula: abrirModoAula,
-    assunto: (mm, x) => novoAssunto(mm, x), atividade: (mm, x) => novoEstudo(mm, { ...x, tipo: 'Escrevendo trabalho' }),
+    assunto: (mm, x) => novoAssunto(mm, x), fundir: (mm, x) => fundirAssunto(mm, x.cadeiraId), atividade: (mm, x) => novoEstudo(mm, { ...x, tipo: 'Escrevendo trabalho' }),
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
   ligarAvaliacoes(el, m);
+  ligarNotas(el, m);
   ligarEstudos(el, m);
   ligarDuvidas(el, m);
   ligarMateriais(el, m);
@@ -290,6 +306,7 @@ function paginaAssunto(el, m, id, assunto) {
         <button class="btn" data-adicionar-assunto>${icone('pendencias', 'ic-mini')} Adicionar ao assunto</button>
         <button class="btn" data-renomear title="Mudar o nome ou a cadeira de todo o assunto (planilha e Drive)">${icone('anotacao', 'ic-mini')} Renomear / mudar cadeira</button>
         <button class="btn" data-atalho-cadeira title="Fazer o assunto aparecer também em outra cadeira">${icone('link', 'ic-mini')} Atalho em outra cadeira</button>
+        <button class="btn" data-fundir title="Juntar este assunto com outro (tudo passa para o outro)">${icone('resumo', 'ic-mini')} Fundir com outro</button>
         ${paraRevisar ? `<button class="btn btn-principal" data-revisar>${icone('metodo', 'ic-mini')} Revisar flashcards (${paraRevisar})</button>` : ''}
       </div>
     </header>
@@ -316,7 +333,7 @@ function paginaAssunto(el, m, id, assunto) {
               <label class="ap-check" title="Fui"><input type="checkbox" data-aula="${esc(a.id)}" data-campo="presente" ${a.presente ? 'checked' : ''} aria-label="Fui à aula de ${esc(dataCurta(a.data))}"></label>
             </li>`).join('')}</ul>` : vazio('Sem aula no cronograma para este assunto. Use + para inserir uma.') })}
         ${cartaoRecolhivel({ titulo: 'Materiais', iconeNome: 'materiais', chave: 'assunto-materiais', contagem: materiais.length,
-          extra: `<button class="btn-mais" data-mais="gravar" title="Gravar áudio da aula" aria-label="Gravar áudio da aula">${icone('microfone', 'ic-mini')}</button>${botaoMais('material', 'Adicionar material')}`,
+          extra: `${botaoSelecao()}<button class="btn-mais" data-mais="gravar" title="Gravar áudio da aula" aria-label="Gravar áudio da aula">${icone('microfone', 'ic-mini')}</button>${botaoMais('material', 'Adicionar material')}`,
           corpo: `${blocoMateriais(m, materiais, `ass-${id}-${assunto}`, { atalho: ehAtalho })}
             <div class="ferramenta-arquivo"><span class="meta">Nome de arquivo:</span>
               <select id="tipo-arquivo" aria-label="Tipo de material">${tipos.map((t, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select>
@@ -325,6 +342,8 @@ function paginaAssunto(el, m, id, assunto) {
           corpo: estudos.length ? `<ul class="lista-estudos">${estudos.map((e) => linhaEstudo(m, e, { mostrarCadeira: false })).join('')}</ul>` : vazio('Nenhum estudo marcado para este assunto.') })}
       </div>
       <div class="coluna">
+        ${cartaoRecolhivel({ titulo: 'Notas rápidas', iconeNome: 'anotacao', chave: 'assunto-notas', contagem: notasDe(m, { cadeiraId: id, assunto }).length,
+          corpo: blocoNotas(m, { cadeiraId: id, assunto }, { vazioTexto: 'Curiosidade, resumo, explicação melhor… Enter salva.', dosMateriais: true }) })}
         ${cartaoRecolhivel({ titulo: 'Dúvidas', iconeNome: 'duvidas', chave: celular() ? 'assunto-duvidas-cel' : 'assunto-duvidas', aberto: !celular(), contagem: `${todasDuvidas.filter((x) => !x.sanada).length} abertas`,
           extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
@@ -356,6 +375,7 @@ function paginaAssunto(el, m, id, assunto) {
   ligarDuvidas(el, m);
   ligarMateriais(el, m);
   ligarEstudos(el, m);
+  ligarNotas(el, m);
   ligarFiltroTipo(el, redesenhar);
   botoesNoTitulo(el);
   lembrarAberto(el);
@@ -373,6 +393,7 @@ function paginaAssunto(el, m, id, assunto) {
   el.querySelector('[data-revisar]')?.addEventListener('click', () => estudarAssunto(m, id, assunto));
   el.querySelectorAll('[data-estudar]').forEach((b) => b.addEventListener('click', () => estudarAssunto(m, id, assunto, { todos: b.dataset.estudar === 'todos' })));
   el.querySelector('[data-renomear]').addEventListener('click', () => renomearAssunto(m, id, assunto));
+  el.querySelector('[data-fundir]').addEventListener('click', () => fundirAssunto(m, id, assunto));
   desenharConexoes(el.querySelector('[data-conexoes]'), m, {
     texto: [assunto, ...todasDuvidas.filter((x) => !x.sanada && !x.de).map((x) => x.pergunta)].join(' · '), cadeiraId: id, assunto, dono: { tipo: 'assunto', cadeiraId: id, assunto },
   });

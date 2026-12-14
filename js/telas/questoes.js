@@ -107,7 +107,7 @@ export function render(el, m) {
       </tbody></table>` : vazio('Registre questões para ver o desempenho por assunto.')}</div></section>
     <section class="cartao"><header class="cartao-topo"><h2>${icone('relogio')}<span>Últimas registradas</span></h2></header>
       <div class="cartao-corpo">${qs.length ? `<table class="tabela"><thead><tr><th>Data</th><th>Resultado</th><th>Conf.</th><th>Cadeira · assunto</th><th>Motivos</th><th>Fonte</th></tr></thead><tbody>
-        ${qs.slice(0, 40).map((q) => `<tr><td>${q.data ? formatoCurto(q.data) : ''}</td><td><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}" title="Ver print">${icone('imagem', 'ic-mini')}</button>` : ''}${q.banco && q.resultado !== 'Acertou' ? ` <button class="btn-mini" data-rever="${esc(q.id)}" title="Rever a questão (enunciado, sua resposta e o gabarito)">Rever</button>` : ''}</td><td>${q.confianca}</td><td>${esc(nomeCadeira(m, q.cadeiraId))} · ${esc(q.assunto)}</td><td class="meta">${esc(q.motivos.join(', '))}</td><td class="meta">${esc(q.fonte)}</td></tr>`).join('')}
+        ${qs.slice(0, 40).map((q) => `<tr><td>${q.data ? formatoCurto(q.data) : ''}</td><td><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}" title="Ver print">${icone('imagem', 'ic-mini')}</button>` : ''}${q.banco && q.resultado !== 'Acertou' ? ` <button class="btn-mini" data-rever="${esc(q.id)}" title="Rever: responda de novo sem gabarito, depois veja a correção">Rever</button>` : !q.banco && q.enunciado ? ` <button class="btn-mini" data-rever-propria="${esc(q.id)}" title="Rever: responda de novo sem gabarito, depois veja a correção">Rever</button>` : ''}</td><td>${q.confianca}</td><td>${esc(nomeCadeira(m, q.cadeiraId))} · ${esc(q.assunto)}</td><td class="meta">${esc(q.motivos.join(', '))}</td><td class="meta">${esc(q.fonte)}</td></tr>`).join('')}
       </tbody></table>` : vazio('Nenhuma questão registrada ainda.')}</div></section>`;
 
   ligarFiltros(el, estado, redesenhar);
@@ -115,6 +115,7 @@ export function render(el, m) {
   el.querySelector('[data-nova]').addEventListener('click', () => novaQuestao(m, { cadeiraId: estado.cadeira }));
   el.querySelector('[data-banco]')?.addEventListener('click', async () => (await import('./bancoQuestoes.js')).abrirBanco(m, { cadeiraId: estado.cadeira }));
   el.querySelectorAll('[data-rever]').forEach((b) => b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestao(m, b.dataset.rever)));
+  el.querySelectorAll('[data-rever-propria]').forEach((b) => b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestaoPropria(m, m.questoes.find((q) => q.id === b.dataset.reverPropria))));
   mostrarUso(el, doBancoNoMes);
   el.querySelector('[data-uso-atualizar]')?.addEventListener('click', () => mostrarUso(el, doBancoNoMes, true));
   el.querySelector('[data-detalhada]').addEventListener('click', () => novaQuestao(m, { cadeiraId: lote.cadeira, assunto: lote.assunto, fonte: lote.fonte }));

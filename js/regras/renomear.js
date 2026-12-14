@@ -14,6 +14,7 @@ export function linhasDoAssunto(m, cadeiraId, assunto) {
     Questoes: m.questoes.filter(daqui),
     Cartoes: m.cartoes.filter(daqui),
     Materiais: [...m.materiais, ...m.materiaisAExcluir].filter(daqui),
+    Anotacoes: (m.anotacoes ?? []).filter((n) => !n.refId && daqui(n)), // notas do assunto (as de material seguem o material)
   };
 }
 
