@@ -12,7 +12,7 @@ import { atualizar } from '../dados/dataSource.js';
 import { novaAvaliacao, novaDuvida, novaQuestao, questoesPorTotais, novoMaterial, novoCartao, novoEstudo, editarEstudo, marcarEstudo } from './formularios.js';
 import { assuntosDaCadeira, dominioAssunto, dominioCadeira, mesmoAssunto, estatisticaQuestoes, NIVEIS, ligadoAoAssunto, atalhoDoAssunto, assuntosSecundarios, registroAssunto } from '../regras/dominio.js';
 import { cartaoDuvida, ligarDuvidas, chipsMotivo } from './duvidas.js';
-import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes } from './materiais.js';
+import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes, botaoSelecao } from './materiais.js';
 import { abrirAvaliacao } from './avaliacao.js';
 import { novoAssunto, renomearAssunto, fundirAssunto, formularioAula, atalhoEmOutraCadeira, novaCadeira, novaZona } from './estrutura.js';
 import { estudarAssunto, cartoesVencidos } from './metodo.js';
@@ -202,7 +202,7 @@ function detalhe(el, m, id) {
               <span class="assunto-nome">${icone('link', 'ic-mini')} ${esc(s.assunto)}</span><span class="assunto-datas meta">${esc(nomeCadeira(m, s.cadeiraId))}</span>
               ${contadores(m, s.cadeiraId, s.assunto)}</a></li>`).join('')}</ol>` : ''}` })}
         ${cartaoRecolhivel({ titulo: 'Material geral da cadeira', iconeNome: 'materiais', chave: `material-${c.id}`, contagem: materiais.length,
-          extra: botaoMais('material', 'Adicionar material'), corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
+          extra: `${botaoSelecao()}${botaoMais('material', 'Adicionar material')}`, corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
       </div>
       <div class="coluna">
         ${cartaoRecolhivel({ titulo: 'Notas rápidas', iconeNome: 'anotacao', chave: `notas-${c.id}`, contagem: notasDe(m, { cadeiraId: c.id }).length,
@@ -333,7 +333,7 @@ function paginaAssunto(el, m, id, assunto) {
               <label class="ap-check" title="Fui"><input type="checkbox" data-aula="${esc(a.id)}" data-campo="presente" ${a.presente ? 'checked' : ''} aria-label="Fui à aula de ${esc(dataCurta(a.data))}"></label>
             </li>`).join('')}</ul>` : vazio('Sem aula no cronograma para este assunto. Use + para inserir uma.') })}
         ${cartaoRecolhivel({ titulo: 'Materiais', iconeNome: 'materiais', chave: 'assunto-materiais', contagem: materiais.length,
-          extra: `<button class="btn-mais" data-mais="gravar" title="Gravar áudio da aula" aria-label="Gravar áudio da aula">${icone('microfone', 'ic-mini')}</button>${botaoMais('material', 'Adicionar material')}`,
+          extra: `${botaoSelecao()}<button class="btn-mais" data-mais="gravar" title="Gravar áudio da aula" aria-label="Gravar áudio da aula">${icone('microfone', 'ic-mini')}</button>${botaoMais('material', 'Adicionar material')}`,
           corpo: `${blocoMateriais(m, materiais, `ass-${id}-${assunto}`, { atalho: ehAtalho })}
             <div class="ferramenta-arquivo"><span class="meta">Nome de arquivo:</span>
               <select id="tipo-arquivo" aria-label="Tipo de material">${tipos.map((t, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}</select>

@@ -21,6 +21,7 @@ import { gravarAudio, estadoGravacao, tempoGravacao, pausarGravacao, pararGravac
 import { gravacaoDe, tocarNoMinuto } from '../ui/audio.js';
 import { formaDeVer } from '../dados/drive.js';
 import { novoMaterial, editarMaterial } from './formularios.js';
+import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
 
 const PENDENTES = 'codigom.aula.pendentes'; // dúvidas ainda não salvas (sobrevivem a recarregar a página)
 let relogioAula = 0;
@@ -166,10 +167,14 @@ function mostrarFonte(el, m, x) {
   const leitor = el.querySelector('[data-leitor]');
   if (!leitor || !x) return;
   const forma = formaDeVer(x);
+  const local = forma.tipo === 'youtube' || /grava|v[ií]deo|aula de outra/i.test(x.tipo) ? { rotulo: 'Minuto', dica: 'Ex.: 12:30' } : { rotulo: 'Página', dica: 'Página ou slide, ex.: 14' };
   leitor.innerHTML = forma.tipo
     ? `<div class="aula-leitor-topo"><b>${esc(x.titulo)}</b><a class="btn-mini" href="${esc(x.link)}" target="_blank" rel="noopener">Abrir na origem</a></div>
-       <iframe src="${esc(forma.url)}" title="${esc(x.titulo)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+       <iframe src="${esc(forma.url)}" title="${esc(x.titulo)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+       <details class="vis-notas aula-notas" open><summary>${icone('anotacao', 'ic-mini')} Notas deste material (${local.rotulo.toLowerCase()} + nota)</summary>
+         ${blocoNotas(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, refAba: 'Materiais', refId: x.id }, { local, vazioTexto: 'Anote com a página do slide ou o minuto do vídeo. Aparece de novo quando abrir este material.' })}</details>`
     : '';
+  ligarNotas(leitor, m);
 }
 
 function desenharLista(el, m, ctx, jaSalvas) {

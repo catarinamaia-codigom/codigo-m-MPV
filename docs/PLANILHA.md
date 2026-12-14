@@ -143,8 +143,10 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 
 `tipo`: um dos `tipo_material` da Config. `origem`: Minha / Turma / Professor / Livro / IA. `copiado`: TRUE/FALSE (material da turma já copiado para a sua pasta).
 
-### Cartoes (Método Catarina)
-`id | criado | cadeira_id | assunto | frente | verso | fonte | origem | vence | estabilidade | dificuldade | revisoes | lapsos | ultima | imagem_frente | imagem_verso | anki_id | duvida_id`
+### Cartoes (Flashcards)
+`id | criado | cadeira_id | assunto | frente | verso | fonte | origem | vence | estabilidade | dificuldade | revisoes | lapsos | ultima | imagem_frente | imagem_verso | anki_id | duvida_id | erro | erro_conserto | erro_em | suspenso`
+
+`erro`, `erro_conserto`, `erro_em`: erro anotado durante a revisão (botão **Erro no cartão**). `suspenso` = TRUE: fora da fila até corrigir.
 
 `anki_id`: identificação do cartão no Anki (nota + número do cartão) — reimportar o mesmo baralho não duplica.
 
@@ -182,6 +184,12 @@ Vários resumativos por assunto ao longo do curso.
 
 Print colado, prova antiga, PDF, questão própria ou do tutor. **Guardar não conta** no total de questões; só a resolução
 (linha em `Questoes` com `captura_id`). `imagem`: print no Drive. `material_id`: a prova original. `status`: `arquivada`.
+
+### Anotacoes (notas rápidas)
+`id | criada | atualizada | cadeira_id | assunto | texto | ref_aba | ref_id | local | status`
+
+Notas curtas da cadeira (sem assunto), do assunto, de um material (`ref_aba` = Materiais, `local` = página ou minuto) ou de uma
+questão revista (`ref_aba` = Questoes). `status` = Excluída esconde a nota. Data e hora em `criada` (AAAA-MM-DDTHH:MM).
 
 ### Atividades (retomadas e outras atividades do método)
 `id | data | momento | finalidade | formato | cadeira_id | assunto | ref_aba | ref_id | resultado | confianca | motivo | sessao_id | inicio | fim | obs`

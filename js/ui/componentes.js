@@ -150,6 +150,9 @@ export const casa = (texto, termo) =>
   String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .includes(String(termo).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim());
 
+/** Busca por palavras: todas precisam aparecer (em qualquer ordem, sem acento). */
+export const casaPalavras = (texto, termo) => String(termo ?? '').trim().split(/\s+/).filter(Boolean).every((p) => casa(texto, p));
+
 const CHAVE_RECOLHIDOS = 'codigom.recolhidos';
 const lerRecolhidos = () => {
   try {

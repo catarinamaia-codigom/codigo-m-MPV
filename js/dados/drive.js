@@ -335,6 +335,21 @@ export async function baixar(id, nomeSugerido = '') {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/**
+ * Lê um arquivo do Drive como Blob (Documentos/Apresentações do Google saem em PDF).
+ * @returns {Promise<{nome: string, tipo: string, blob: Blob}>}
+ */
+export async function lerArquivo(id) {
+  const meta = await req(`${API}/${id}?fields=name,size,mimeType`);
+  if (/^application\/vnd\.google-apps\.(document|presentation|spreadsheet|drawing)/.test(meta.mimeType)) {
+    const resp = await req(`${API}/${id}/export?mimeType=application/pdf`, { bruto: true });
+    return { nome: `${meta.name}.pdf`, tipo: 'application/pdf', blob: await resp.blob() };
+  }
+  if (/^application\/vnd\.google-apps/.test(meta.mimeType)) throw new ErroDrive(`“${meta.name}” é um tipo do Google que não dá para baixar.`);
+  const resp = await req(`${API}/${id}?alt=media`, { bruto: true });
+  return { nome: meta.name, tipo: meta.mimeType, blob: await resp.blob() };
+}
+
 /** Manda para a lixeira do Drive (dá para recuperar por 30 dias no próprio Drive). */
 export async function paraLixeira(id) {
   return req(`${API}/${id}?fields=id,trashed`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });

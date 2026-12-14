@@ -1845,3 +1845,16 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
 .materiais-subtopico { margin-top: 10px; border-top: 1px dashed var(--linha); padding-top: 8px; }
 .materiais-subtopico > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--texto-2); list-style: none; display: flex; align-items: center; gap: 6px; }
 .materiais-subtopico > summary::-webkit-details-marker { display: none; }
+
+/* ── Seleção de materiais ── */
+.sel-material { display: inline-flex; align-items: center; margin-right: 2px; }
+.sel-material input { width: 18px; height: 18px; accent-color: var(--vermelho); cursor: pointer; }
+.barra-selecao { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  padding: 10px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.88); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--vidro-borda); box-shadow: 0 10px 40px rgba(29, 27, 27, 0.16); max-width: calc(100vw - 24px); }
+.barra-selecao b { font-size: 13.5px; margin-right: 4px; }
+.barra-selecao .btn { font-size: 13px; padding: 6px 11px; }
+.baixar-varios { display: grid; gap: 8px; }
+.btn-selecao.ativo { color: var(--vermelho); border-color: var(--vermelho-borda); }
+.filtro-busca-materiais { min-width: 260px; flex: 1; }
+.resultado-busca { margin: 0 0 8px; font-size: 12.5px; }

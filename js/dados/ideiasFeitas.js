@@ -39,6 +39,16 @@ export const IDEIAS_FEITAS_TRECHOS = [
   'para questoes colocar', // registro rápido: certas, erradas e tempo total
   'quero comecar a computar as horas de aula',
   'que apareca nas pendencias a data que eu escrevi',
+  // Fase 2 (14/12/2026)
+  'adicionar um botao para erro no flshcard', // erro no flashcard, fora da fila, PDF
+  'ter um local de observacoes ou notas rapidas', // notas rápidas do assunto e da cadeira
+  'quando eu clico rever a questao eu veja a questao sem gabarito antes',
+  'que eu possa fundir assuntos',
+  'que eu possa selecionar varios materiais e clicar para baixar', // PDF único ou ZIP
+  'ter na ba de materiais um jeito mais interessante', // busca por palavras e filtros
+  'quando eu colocar responder duvida eu possa escolher o assunto principal', // + Geral -> Generalista
+  'materiais anexado nas duvidas devem ficar em um subtopico',
+  'quando eu estiver no modo aula poder anotar algumas notas associadas as paginas',
 ];
 
 const normal = (t) => semAcentos(String(t ?? '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
