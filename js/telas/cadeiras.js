@@ -6,10 +6,10 @@
 import { esc, nomeArquivo, formatar } from '../util/texto.js';
 import { formatoCurto, contagemDias, DIAS_CURTOS, diaDaSemana, diasEntre } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
-import { vazio, copiar, seloDominio, barra, kpi, aviso, cartaoRecolhivel, botaoMais, lembrarAberto, estaAberto, botoesNoTitulo, chips } from '../ui/componentes.js';
-import { cadeiraPorId, moduloPorId, aulasDaCadeira, avaliacoesDaCadeira, nomeCadeira, periodoCadeira, faltasDaCadeira, ehZona } from '../dados/consultas.js';
+import { vazio, copiar, seloDominio, barra, kpi, aviso, cartaoRecolhivel, botaoMais, lembrarAberto, estaAberto, botoesNoTitulo, chips, obsRecolhida } from '../ui/componentes.js';
+import { cadeiraPorId, moduloPorId, aulasDaCadeira, avaliacoesDaCadeira, nomeCadeira, periodoCadeira, faltasDaCadeira, ehZona, horasDeAula, textoHoras } from '../dados/consultas.js';
 import { atualizar } from '../dados/dataSource.js';
-import { novaAvaliacao, novaDuvida, novaQuestao, novoMaterial, novoCartao, novoEstudo, editarEstudo, marcarEstudo } from './formularios.js';
+import { novaAvaliacao, novaDuvida, novaQuestao, questoesPorTotais, novoMaterial, novoCartao, novoEstudo, editarEstudo, marcarEstudo } from './formularios.js';
 import { assuntosDaCadeira, dominioAssunto, dominioCadeira, mesmoAssunto, estatisticaQuestoes, NIVEIS, ligadoAoAssunto, atalhoDoAssunto, assuntosSecundarios, registroAssunto } from '../regras/dominio.js';
 import { cartaoDuvida, ligarDuvidas, chipsMotivo } from './duvidas.js';
 import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes } from './materiais.js';
@@ -144,6 +144,7 @@ function detalhe(el, m, id) {
   const duvidasVisiveis = todasDuvidas.filter((d) => filtroDuv === 'todas' || (filtroDuv === 'respondidas') === respondida(d));
   const notas = calcularMedia(m.notas.filter((n) => n.cadeiraId === c.id), m.config.notas);
   const faltas = faltasDaCadeira(m, c.id);
+  const horas = horasDeAula(m, r.aulas);
   const materiais = [...m.materiais.filter((x) => x.cadeiraId === c.id), ...materiaisDeAvaliacoes(m, { cadeiraId: c.id })];
   const secundarios = assuntosSecundarios(m, c.id);
   const atividades = m.estudos.filter((e) => e.cadeiraId === c.id && (e.tipo !== 'Estudo' || e.avaliacaoId));
@@ -160,6 +161,7 @@ function detalhe(el, m, id) {
     <div class="kpis">
       ${kpi({ rotulo: 'Aulas dadas', valor: `${r.dadas}/${r.aulas.length}` })}
       ${kpi({ rotulo: 'Faltas', valor: faltas, sub: 'aulas que tiveram e você não foi', tom: faltas ? 'alerta' : '' })}
+      ${horas.total ? kpi({ rotulo: 'Horas de aula', valor: textoHoras(horas.assistidos || horas.dados), sub: horas.assistidos ? `assistidas de ${textoHoras(horas.dados)} dadas` : `dadas de ${textoHoras(horas.total)} no semestre` }) : ''}
       ${kpi({ rotulo: 'Domínio médio', valor: dom.vistos ? `${String(dom.media).replace('.', ',')}/5` : '—', sub: dom.vistos ? NIVEIS[dom.nivel].nome : 'nenhum assunto visto' })}
       ${kpi({ rotulo: 'Dúvidas abertas', valor: abertas.length, tom: abertas.length ? 'alerta' : '', href: `#/duvidas/${encodeURIComponent(c.id)}` })}
       ${kpi({ rotulo: 'Dúvidas respondidas', valor: `${todasDuvidas.filter(respondida).length}/${todasDuvidas.length}`, sub: 'sanadas ou com resposta conferida', tom: todasDuvidas.length && todasDuvidas.every(respondida) ? 'ok' : '', href: `#/duvidas/${encodeURIComponent(c.id)}` })}
@@ -273,6 +275,7 @@ function paginaAssunto(el, m, id, assunto) {
   const dataBase = aulas.find((a) => a.data <= m.hoje)?.data ?? aulas[0]?.data ?? m.hoje;
   const faltas = aulas.filter((a) => a.aconteceu && !a.presente).length;
   const aulaDeHoje = aulas.find((a) => a.data === m.hoje);
+  const horasAssunto = horasDeAula(m, aulas);
   const producoes = (m.producoes ?? []).filter((p) => daqui(p) && p.tipo !== 'pre-aula');
   const capturas = (m.capturas ?? []).filter(daqui);
 
@@ -280,14 +283,14 @@ function paginaAssunto(el, m, id, assunto) {
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo"><a href="#/cadeiras/${encodeURIComponent(id)}">${esc(nomeCadeira(m, id))}</a>${reg?.secundaria ? ` · também em <a href="#/cadeiras/${encodeURIComponent(reg.secundaria)}">${esc(nomeCadeira(m, reg.secundaria))}</a>` : ''}</p><h1>${esc(assunto)}</h1>
         <p class="dominio-linha">${seloDominio(d)} <span class="meta">${esc(d.motivo)}</span></p>
-        ${reg?.obs ? `<p class="assunto-obs">${formatar(reg.obs)}</p>` : ''}</div>
+        ${obsRecolhida(reg?.obs, 'assunto-obs')}</div>
       <div class="acoes-topo">
         <a class="btn btn-principal" href="${rotaEstudar(id, assunto)}">${icone('estudo', 'ic-mini')} Estudar</a>
-        ${aulaDeHoje ? `<a class="btn" href="${rotaAula(aulaDeHoje.id)}">${icone('aula', 'ic-mini')} Entrar na aula</a>` : ''}
+        <a class="btn" href="${aulaDeHoje ? rotaAula(aulaDeHoje.id) : `#/aula/avulsa/${encodeURIComponent(id)}/${encodeURIComponent(assunto)}`}" title="${aulaDeHoje ? 'Abrir o modo aula da aula de hoje' : 'Abrir o modo aula deste assunto (aula avulsa, vídeo, reposição)'}">${icone('aula', 'ic-mini')} Entrar na aula</a>
         <button class="btn" data-adicionar-assunto>${icone('pendencias', 'ic-mini')} Adicionar ao assunto</button>
         <button class="btn" data-renomear title="Mudar o nome ou a cadeira de todo o assunto (planilha e Drive)">${icone('anotacao', 'ic-mini')} Renomear / mudar cadeira</button>
         <button class="btn" data-atalho-cadeira title="Fazer o assunto aparecer também em outra cadeira">${icone('link', 'ic-mini')} Atalho em outra cadeira</button>
-        ${paraRevisar ? `<button class="btn btn-principal" data-revisar>${icone('metodo', 'ic-mini')} Revisar cartões (${paraRevisar})</button>` : ''}
+        ${paraRevisar ? `<button class="btn btn-principal" data-revisar>${icone('metodo', 'ic-mini')} Revisar flashcards (${paraRevisar})</button>` : ''}
       </div>
     </header>
     <div class="atalhos-goodnotes">
@@ -302,7 +305,7 @@ function paginaAssunto(el, m, id, assunto) {
     <div class="grade-cadeira">
       <div class="coluna">
         ${cartaoRecolhivel({ titulo: 'Aulas', iconeNome: 'aula', chave: 'assunto-aulas', aberto: aulas.length <= 3, extra: botaoMais('aula', 'Nova aula'),
-          contagem: `${aulas.length} ${aulas.length === 1 ? 'data' : 'datas'}${faltas ? ` · ${faltas} falta${faltas > 1 ? 's' : ''}` : ''}`,
+          contagem: `${aulas.length} ${aulas.length === 1 ? 'data' : 'datas'}${horasAssunto.assistidos ? ` · ${textoHoras(horasAssunto.assistidos)} assistidas` : ''}${faltas ? ` · ${faltas} falta${faltas > 1 ? 's' : ''}` : ''}`,
           corpo: aulas.length ? `<ul class="aulas-presenca">
             <li class="ap-cab"><span></span><span>teve aula</span><span>fui</span></li>
             ${aulas.map((a) => `<li class="${a.data === m.hoje ? 'hoje' : ''}">
@@ -327,7 +330,7 @@ function paginaAssunto(el, m, id, assunto) {
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
             <div class="lista-duvidas compacta">${duvidas.map((x) => cartaoDuvida(m, x, { mostrarCadeira: false, atalho: ehAtalho(x) })).join('') || vazio(todasDuvidas.length ? 'Nenhuma dúvida desse tipo.' : 'Nenhuma dúvida registrada.')}</div>` })}
         ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: est.total,
-          extra: `${bancoVisivel(m) ? `<button class="btn-mais btn-banco" data-mais="banco" title="Banco de questões: questões de provas pelos temas das suas dúvidas" aria-label="Banco de questões">${icone('livro', 'ic-mini')}</button>` : ''}${botaoMais('questao', 'Registrar questão')}`,
+          extra: `${bancoVisivel(m) ? `<button class="btn-mais btn-banco" data-mais="banco" title="Banco de questões: questões de provas pelos temas das suas dúvidas" aria-label="Banco de questões">${icone('livro', 'ic-mini')}</button>` : ''}<button class="btn-mais" data-mais="totais" title="Registrar só os totais: certas, erradas e tempo" aria-label="Registrar questões pelos totais">#</button>${botaoMais('questao', 'Registrar questão')}`,
           corpo: est.total ? `<p><b>${pct(est.taxa)}</b> de acerto efetivo · ${est.chutes} chute(s) · ${est.aprofundar} pedem aprofundamento</p>
             <ul class="lista-simples">${qs.slice(0, 8).map((q) => `<li><span><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}">${icone('imagem', 'ic-mini')} print</button>` : ''}</span><span class="meta">${q.data ? formatoCurto(q.data) : ''} · conf. ${q.confianca}${q.motivos.length ? ` · ${esc(q.motivos.join(', '))}` : ''}</span></li>`).join('')}</ul>` : vazio('Nenhuma questão registrada.') })}
         ${cartaoRecolhivel({ titulo: 'Produções e tentativas', iconeNome: 'resumo', chave: celular() ? 'assunto-producoes-cel' : 'assunto-producoes', aberto: !celular(), contagem: producoes.length + capturas.length,
@@ -335,7 +338,7 @@ function paginaAssunto(el, m, id, assunto) {
             ${producoes.map((p) => `<li><span><a class="t-forte" href="${rotaEstudar(id, assunto)}">${esc(p.titulo || 'Resumativo')}</a><small class="meta">${esc(p.tipo === 'caso' ? 'caso clínico' : 'resumativo')} · ${p.estado === 'concluida' ? 'concluído' : 'rascunho'} · ${formatoCurto(String(p.atualizada).slice(0, 10))}</small></span></li>`).join('')}
             ${capturas.map((c) => { const t = tentativasDe(m, c.id); return `<li><span><a class="t-forte" href="#/revisar/questao/${encodeURIComponent(c.id)}">${esc([c.origem, c.prova, c.numero ? `q. ${c.numero}` : ''].filter(Boolean).join(' · '))}</a><small class="meta">${t.length ? t.map((x) => esc(x.resultado)).join(' → ') : 'guardada para resolver'}</small></span></li>`; }).join('')}
           </ul>` : vazio('Resumativos e questões guardadas deste assunto aparecem aqui.') })}
-        ${cartaoRecolhivel({ titulo: 'Cartões', iconeNome: 'flashcard', chave: celular() ? 'assunto-cartoes-cel' : 'assunto-cartoes', aberto: !celular(), contagem: cartoes.length, extra: botaoMais('cartao', 'Novo cartão'),
+        ${cartaoRecolhivel({ titulo: 'Flashcards', iconeNome: 'flashcard', chave: celular() ? 'assunto-cartoes-cel' : 'assunto-cartoes', aberto: !celular(), contagem: cartoes.length, extra: botaoMais('cartao', 'Novo flashcard'),
           corpo: cartoes.length ? `
             <div class="cartoes-resumo">
               <button class="cr-numero" data-estudar="todos" title="Estudar todos os cartões deste assunto"><b>${cartoes.length}</b><span>${cartoes.length === 1 ? 'cartão' : 'cartões'}</span></button>
@@ -364,6 +367,7 @@ function paginaAssunto(el, m, id, assunto) {
     gravar: gravarAudio,
     modoAula: abrirModoAula,
     banco: async (mm, x) => (await import('./bancoQuestoes.js')).abrirBanco(mm, x),
+    totais: questoesPorTotais,
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
   el.querySelector('[data-revisar]')?.addEventListener('click', () => estudarAssunto(m, id, assunto));
@@ -419,7 +423,7 @@ export function linhaEstudo(m, e, { mostrarCadeira = true, botaoHoje = false } =
       ${e.avaliacaoId && m.avaliacoes.some((a) => a.id === e.avaliacaoId) ? `<span class="tag tag-av">${icone('avaliacoes', 'ic-mini')} ${esc(m.avaliacoes.find((a) => a.id === e.avaliacaoId).titulo)}</span>` : ''}
       <p class="meta">${e.data ? `${esc(dataCurta(e.data))}${e.inicio ? ` ${esc(e.inicio)}` : ''}` : '<span class="tag">sem data</span>'}
         ${mostrarCadeira && e.cadeiraId ? ` · <a href="#/cadeiras/${encodeURIComponent(e.cadeiraId)}">${esc(nomeCadeira(m, e.cadeiraId))}</a>` : ''}${!e.cadeiraId ? ' · Pessoal' : ''}${e.assunto && !mostrarCadeira ? '' : e.assunto ? ` · ${esc(e.assunto)}` : ''}</p>
-      ${e.obs ? `<p class="estudo-obs">${formatar(e.obs)}</p>` : ''}
+      ${obsRecolhida(e.obs, 'estudo-obs')}
     </div>
     ${botaoHoje && !e.data ? `<button class="btn-mini" data-para-hoje="${esc(e.id)}">para hoje</button>` : ''}
     ${mostrarCadeira && e.cadeiraId && e.assunto ? `<a class="btn-mini btn-abrir" href="#/cadeiras/${encodeURIComponent(e.cadeiraId)}/${encodeURIComponent(e.assunto)}">Abrir assunto ${icone('seta', 'ic-mini')}</a>` : ''}

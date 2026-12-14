@@ -7,7 +7,7 @@
 import { esc, formatar } from '../util/texto.js';
 import { formatoCurto } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
-import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, kpi } from '../ui/componentes.js';
+import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, kpi, obsRecolhida } from '../ui/componentes.js';
 import { atualizar } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { novoMaterial, editarMaterial, novaDuvida } from './formularios.js';
@@ -54,7 +54,7 @@ export function linhaMaterial(m, x, { mostrarCadeira = true, mostrarAssunto = fa
         <p class="meta">${esc(x.tipo)}${onde ? ` · ${esc(onde)}` : ''}${x.criado ? ` · ${formatoCurto(x.criado)}` : ''}
           ${av ? ` · <span class="tag tag-av" title="Material da avaliação">${icone('avaliacoes', 'ic-mini')} ${esc(av.titulo)}</span>` : ''}
           ${atalho ? ` · <span class="tag tag-atalho" title="Ligado também a este assunto">${icone('link', 'ic-mini')} atalho de ${esc(x.assunto || nomeCadeira(m, x.cadeiraId))}</span>` : ''}</p>
-        ${x.obs ? `<p class="material-obs">${formatar(x.obs)}</p>` : ''}
+        ${obsRecolhida(x.obs)}
       </div>
       ${x.driveId ? `<span class="tag tag-ok" title="Guardado no Drive">${icone('nuvem', 'ic-mini')} Drive</span>` : ''}
       ${x.autor ? `<span class="tag tag-sigla" title="Enviado por colaboradora">${esc(x.autor)}</span>` : `<span class="tag ${x.origem === 'Turma' ? 'tag-turma' : ''}">${esc(x.origem)}</span>`}

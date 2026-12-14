@@ -11,6 +11,7 @@ import { novaDuvida, responderDuvida, novoCartao } from './formularios.js';
 import { mostrarImagens } from '../dados/drive.js';
 import { blocoConvidada, ligarConvidadas } from '../ui/convidadas.js';
 import { abrirModoAula } from '../ui/modoAula.js';
+import { promptDuvidas } from '../regras/promptDuvidas.js';
 
 const estado = { status: 'abertas', cadeira: '', busca: '', motivo: '' };
 
@@ -46,7 +47,7 @@ export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, some
           ${d.questaoId ? `<button class="btn-mini btn-rever" data-rever-questao="${esc(d.questaoId)}" title="Abre a questão com o que você marcou, o gabarito e os comentários">${icone('livro', 'ic-mini')} Rever questão</button>` : ''}
           <button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>
           <button class="btn-mini" data-tutor="${esc(d.id)}" title="Copia um prompt de tutor e abre o chat">${icone('ia', 'ic-mini')} Tutor</button>
-          <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em cartão do Método Código M">${icone('flashcard', 'ic-mini')} Cartão</button>
+          <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em flashcard">${icone('flashcard', 'ic-mini')} Cartão</button>
         </div>`}
       </div>
       ${d.imagem ? `<img class="duvida-imagem" data-imagem-drive="${esc(d.imagem)}" alt="Imagem da dúvida">` : ''}
@@ -158,11 +159,11 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
   }
   const redesenhar = () => render(el, m, [cadeiraDaRota]);
   const abertas = m.duvidas.filter((d) => !d.sanada);
-  const passa = (d) =>
-    (estado.status === 'todas' || (estado.status === 'abertas') !== d.sanada) &&
+  const passaFiltros = (d) =>
     (!estado.cadeira || d.cadeiraId === estado.cadeira) &&
     (!estado.motivo || d.motivo === estado.motivo) &&
     casa(`${d.pergunta} ${d.assunto} ${d.resposta} ${d.tentativa}`, estado.busca);
+  const passa = (d) => (estado.status === 'todas' || (estado.status === 'abertas') !== d.sanada) && passaFiltros(d);
   const lista = m.duvidas.filter(passa);
   // Dúvidas das alunas convidadas: à parte, com a sigla, sem misturar com as suas
   const dasAlunas = (m.convidadas ?? [])
@@ -182,6 +183,7 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Uma aba só na planilha</p><h1>Dúvidas</h1></div>
       <div class="acoes-topo">
+        <button class="btn" data-copiar-ia title="Copia as dúvidas em aberto (com os filtros de baixo) com cadeira, assunto e o pedido de resposta: objetiva, completa, como cai em prova e fontes">${icone('copiar', 'ic-mini')} Copiar para a IA</button>
         <button class="btn" data-varias title="Painel para anotar várias dúvidas seguidas (dá para trocar a qualquer momento, inclusive no meio de uma dúvida)">${icone('questoes', 'ic-mini')} Várias em sequência</button>
         <button class="btn btn-principal" data-nova>${icone('duvidas', 'ic-mini')} + Dúvida</button>
       </div>
@@ -209,4 +211,10 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
   mostrarImagens(el);
   el.querySelector('[data-nova]').addEventListener('click', () => novaDuvida(m, { cadeiraId: estado.cadeira }));
   el.querySelector('[data-varias]').addEventListener('click', () => abrirModoAula(m, { cadeiraId: estado.cadeira }));
+  el.querySelector('[data-copiar-ia]').addEventListener('click', async () => {
+    const paraIa = m.duvidas.filter((d) => !d.sanada && passaFiltros(d));
+    if (!paraIa.length) return aviso('Nenhuma dúvida em aberto com esses filtros.');
+    const texto = promptDuvidas(paraIa.map((d) => ({ ...d, cadeira: nomeCadeira(m, d.cadeiraId) })), { curso: `Medicina, ${m.config.periodo || '1M'}` });
+    if (await copiar(texto, `${paraIa.length} dúvida(s) copiadas com o pedido de resposta. Cole na IA.`)) window.open(m.config.iaUrl, '_blank', 'noopener');
+  });
 }

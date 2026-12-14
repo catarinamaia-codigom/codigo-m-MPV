@@ -2,7 +2,7 @@
 // usado pelas telas: tipos corretos, datas padronizadas, Config organizada.
 // Funções puras — fáceis de testar e iguais para JSON ou planilha.
 
-import { normalizarData, normalizarHora } from '../util/datas.js';
+import { normalizarData, normalizarHora, dataDoId } from '../util/datas.js';
 import { lista } from '../util/texto.js';
 import { GOOGLE } from '../config.js';
 
@@ -249,6 +249,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       prazo: normalizarData(p.prazo),
       feita: ['feita', 'concluida', 'concluída', 'ok'].includes(txt(p.status).toLowerCase()),
       prioridade: txt(p.prioridade) || 'Média',
+      criada: dataDoId(p.id), // dia em que foi escrita (lido do id)
     }))
     .filter((p) => p.descricao);
 
@@ -321,6 +322,8 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
       capturaId: txt(q.captura_id),
       resposta: txt(q.resposta),
       correcao: txt(q.correcao),
+      enunciado: txt(q.enunciado),
+      alternativas: txt(q.alternativas).split('\n').map((l) => l.trim()).filter(Boolean),
       sessaoId: txt(q.sessao_id),
       tema: txt(q.tema),
     }))

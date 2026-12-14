@@ -1101,6 +1101,10 @@ details[open] > summary .seta-recolher { transform: rotate(90deg); }
 .campo-arquivo input { font-size: 12.5px; }
 .arquivo-escolhido { font-size: 12.5px; color: var(--texto-2); }
 .arquivo-previa { max-height: 140px; max-width: 100%; border-radius: 8px; object-fit: contain; background: #fff; }
+.campo-arquivo { position: relative; }
+.arquivo-remover { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--linha); background: rgba(255, 255, 255, 0.92); color: var(--texto); font-size: 17px; line-height: 1; cursor: pointer; box-shadow: var(--sombra); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.arquivo-remover:hover { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+.arquivo-remover[hidden] { display: none; }
 .formulario-previa { margin-top: 10px; font-size: 12.5px; }
 .formulario-previa code { font-size: 12px; background: rgba(255, 255, 255, 0.8); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
 .duvida-imagem { display: block; max-width: min(360px, 100%); max-height: 220px; margin: 8px 0 0 28px; border-radius: 8px; border: 1px solid var(--linha); }
@@ -1726,6 +1730,14 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
 .est-trabalhar textarea, .est-trabalhar input { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--neutro-borda); width: 100%; }
 .obs-recolhida summary { cursor: pointer; font-size: 12px; color: var(--texto-2); list-style: none; display: inline-flex; align-items: center; gap: 4px; }
 .obs-recolhida p { margin: 4px 0 0; font-size: 13px; }
+.obs-recolhida summary::-webkit-details-marker { display: none; }
+.obs-recolhida { margin-top: 3px; max-width: 100%; }
+.obs-recolhida summary { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--neutro); border: 1px solid var(--linha); width: fit-content; }
+.obs-recolhida summary:hover { color: var(--texto); }
+.obs-recolhida[open] summary .obs-previa { display: none; }
+.obs-recolhida .obs-indicador { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--vermelho); vertical-align: middle; }
+.obs-recolhida[open] .obs-indicador { background: var(--texto-2); }
+.obs-previa { color: var(--texto-2); opacity: .85; }
 .estudar-pe { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px 0; background: linear-gradient(transparent, var(--fundo-app) 35%); }
 .estudar-salvo { margin-right: auto; font-size: 12.5px; color: var(--verde); }
 .estudar-salvo.rascunho, .estudar-salvo.salvando { color: var(--texto-2); }

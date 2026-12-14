@@ -78,7 +78,8 @@ e **Curiosidade**; tipos de material **Gravação de aula**, **Goodnotes | Pesso
 ## Pendencias
 `id | descricao | cadeira_id | prazo | status | prioridade`
 
-`status`: Aberta / Feita. `prioridade`: Alta / Média / Baixa.
+`status`: Aberta / Feita. `prioridade`: Alta / Média / Baixa. A data em que foi escrita é lida do próprio `id`
+(o fim do id é o horário em base 36), por isso não tem coluna.
 
 ## Feriados
 `data | nome`
@@ -102,7 +103,10 @@ continua visível). `prioridade` (alta/média/baixa) é independente do andament
 `imagem`: ID do arquivo no Drive. `status`: Aberta / Sanada. `tentativa` = o que você respondeu sem consultar; `resposta` = conferida com fonte.
 
 ### Questoes
-`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem | banco | banco_id | origem | banca | ano | caderno | marcada | gabarito | tempo_s | tema | momento | finalidade | formato | captura_id | resposta | correcao | sessao_id`
+`id | data | cadeira_id | assunto | fonte | resultado | confianca | motivos | obs | imagem | banco | banco_id | origem | banca | ano | caderno | marcada | gabarito | tempo_s | tema | momento | finalidade | formato | captura_id | resposta | correcao | sessao_id | enunciado | alternativas`
+
+`enunciado`, `alternativas` (13/12): texto colado no **Registrar questão** (alternativas uma por linha). Registro **pelos totais**
+vira uma linha por questão com `formato` = `totais` e o tempo dividido igualmente em `tempo_s`.
 
 `banco` … `tema`: só nas questões resolvidas no **banco de questões** (Mediciner): id da questão na Mediciner, origem
 (R1, R3, ENARE/ENAMED, Revalida), banca, ano, caderno, letra marcada, gabarito, segundos até responder e temas.
