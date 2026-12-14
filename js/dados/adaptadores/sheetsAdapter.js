@@ -202,6 +202,18 @@ export class SheetsAdapter {
       const faltam = COLUNAS[aba].filter((c) => !cab.includes(c));
       return faltam.length ? [{ range: `${aspas(aba)}!${letraColuna(cab.length)}1`, values: [faltam] }] : [];
     });
+    // A grade da aba precisa ter colunas suficientes (abas novas nascem com 26; a API recusa escrever além)
+    const precisa = Object.fromEntries(ABAS.map((aba, i) => {
+      const cab = cabecalhos[i];
+      const extra = cab.some(Boolean) ? COLUNAS[aba].filter((c) => !cab.includes(c)).length : 0;
+      return [aba, Math.max(cab.length + extra, cab.some(Boolean) ? 0 : COLUNAS[aba].length)];
+    }));
+    const grades = (await this.req('?fields=sheets.properties(sheetId,title,gridProperties.columnCount)')).sheets.map((s) => s.properties);
+    const alargar = grades
+      .filter((p) => (precisa[p.title] ?? 0) > (p.gridProperties?.columnCount ?? 0))
+      .map((p) => ({ appendDimension: { sheetId: p.sheetId, dimension: 'COLUMNS', length: precisa[p.title] - (p.gridProperties?.columnCount ?? 0) } }));
+    if (alargar.length) await this.req(':batchUpdate', { method: 'POST', body: { requests: alargar } }).catch(somenteLeitura);
+
     if (colunasNovas.length) {
       await this.req('/values:batchUpdate', { method: 'POST', body: { valueInputOption: 'RAW', data: colunasNovas } }).catch(somenteLeitura);
     }

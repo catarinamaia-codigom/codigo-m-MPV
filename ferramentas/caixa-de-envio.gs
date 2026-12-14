@@ -158,6 +158,12 @@ function aluna_(email) {
   return convidada_(email, ['aluna']);
 }
 
+/** Garante que a aba tenha pelo menos `total` colunas (a grade não cresce sozinha). */
+function alargar_(aba, total) {
+  var max = aba.getMaxColumns();
+  if (total > max) aba.insertColumnsAfter(max, total - max);
+}
+
 /** Grava um valor na linha do convite (cria a coluna se faltar). */
 function gravarNoConvite_(pessoa, coluna, valor) {
   var aba = SpreadsheetApp.openById(PLANILHA_ID).getSheetByName('Convites');
@@ -165,6 +171,7 @@ function gravarNoConvite_(pessoa, coluna, valor) {
   var c = cab.indexOf(coluna);
   if (c < 0) {
     c = cab.length;
+    alargar_(aba, c + 1);
     aba.getRange(1, c + 1).setValue(coluna);
   }
   aba.getRange(pessoa.linha, c + 1).setValue(valor);
@@ -216,12 +223,16 @@ function garantirAbas_(ss) {
     }
     var cols = COLUNAS_DELA[nome];
     if (aba.getLastRow() === 0) {
+      alargar_(aba, cols.length);
       aba.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
       aba.setFrozenRows(1);
     } else {
       var cab = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0].map(function (c) { return String(c).trim(); });
       var faltam = cols.filter(function (c) { return cab.indexOf(c) < 0; });
-      if (faltam.length) aba.getRange(1, cab.length + 1, 1, faltam.length).setValues([faltam]);
+      if (faltam.length) {
+        alargar_(aba, cab.length + faltam.length);
+        aba.getRange(1, cab.length + 1, 1, faltam.length).setValues([faltam]);
+      }
     }
   });
   cache.put(chave, '1', 21600);
@@ -236,6 +247,7 @@ function abaDela_(ss, nome) {
   var cols = COLUNAS_DELA[nome] || SOB_DEMANDA_DELA[nome];
   if (!cols) return null;
   aba = ss.insertSheet(nome);
+  alargar_(aba, cols.length);
   aba.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
   aba.setFrozenRows(1);
   return aba;
