@@ -1799,3 +1799,42 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
 }
 /* O botão flutuante "Ideia" não cobre as ações do rodapé do Estudar */
 @media (min-width: 761px) { .estudar-pe { padding-right: 104px; } }
+
+/* ── Flashcards: revisão curta, para hoje, erros ── */
+.revisao-curta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.chip-tempo { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--linha); background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--texto); cursor: pointer; box-shadow: var(--sombra); }
+.chip-tempo:hover:not([disabled]) { border-color: var(--vermelho-borda); color: var(--vermelho); }
+.chip-tempo[disabled] { opacity: 0.45; cursor: default; }
+.tag-tempo { font-variant-numeric: tabular-nums; }
+.grupo-hoje { border-top: 1px solid var(--linha); padding: 8px 0; }
+.grupo-hoje:first-child { border-top: 0; }
+.grupo-hoje summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.grupo-hoje summary::-webkit-details-marker { display: none; }
+.grupo-hoje summary::before { content: '›'; color: var(--texto-3); transition: transform 0.15s; }
+.grupo-hoje[open] summary::before { transform: rotate(90deg); }
+.grupo-hoje summary .btn-mini { margin-left: auto; }
+.grupo-contagem { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: var(--neutro); font-size: 12px; font-weight: 600; text-align: center; }
+.grupo-hoje .lista-simples { margin: 6px 0 0 18px; }
+
+/* ── Notas rápidas ── */
+.nota-nova { display: flex; gap: 6px; align-items: flex-start; }
+.nota-nova textarea { flex: 1; resize: none; min-height: 34px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--linha); background: rgba(255, 255, 255, 0.75); font: inherit; font-size: 13.5px; }
+.nota-nova textarea:focus, .nota-local:focus { outline: 2px solid var(--vermelho-borda); outline-offset: 0; }
+.nota-local { width: 92px; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--linha); background: rgba(255, 255, 255, 0.75); font: inherit; font-size: 13px; }
+.nota-nova .btn-mini { margin-top: 4px; }
+.nota-editando { flex-direction: column; align-items: stretch; width: 100%; }
+.lista-notas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.nota-rapida { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.55); border: 1px solid var(--linha); }
+.nota-rapida .nota-texto { margin: 0; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota-rapida summary { cursor: pointer; list-style: none; }
+.nota-rapida summary::-webkit-details-marker { display: none; }
+.nota-inteira { margin-top: 4px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nota-pe { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 4px; }
+.nota-pe small { margin-right: auto; }
+.nota-vazia { font-size: 13px; }
+.vis-notas { flex: 0 1 auto; min-height: 0; max-height: 38vh; overflow: auto; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--linha); }
+.vis-notas > summary { cursor: pointer; font-size: 13px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.vis-notas > summary::-webkit-details-marker { display: none; }
+.vis-drive .vis-notas { max-height: 30vh; }
+.notas-materiais { margin-top: 8px; }
+.notas-materiais > summary { cursor: pointer; font-size: 12.5px; }

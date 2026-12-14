@@ -30,7 +30,7 @@ export const COLUNAS = {
   // localização (página, minuto, "caderno 1, p. 18"), conferido, originais citados, slide de que é a versão anotada
   Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status',
     'aula_ids', 'proveniencia', 'localizacao', 'conferido', 'originais', 'anotado_de', 'sessao_id', 'conceitos'],
-  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
+  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id', 'erro', 'erro_conserto', 'erro_em', 'suspenso'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
   // planilha_id e aceite_em: só para alunas (preenchidos pelo portal)
   // limite_questoes: respostas por mês no banco de questões (vazio = 20); banco_aluno: código dela na Mediciner (o script cria)
@@ -49,6 +49,8 @@ export const COLUNAS = {
   Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status'],
   // Retomadas e outras atividades do método (tutor, caso, pergunta ativa…): momento, finalidade e formato separados
   Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
+  // Notas rápidas do assunto/cadeira, de um material (local = página do slide ou minuto do vídeo) ou da aula
+  Anotacoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'texto', 'ref_aba', 'ref_id', 'local', 'status'],
 };
 export const ABAS = Object.keys(COLUNAS);
 /** Abas grandes, lidas só quando precisa (não pesam na abertura do site). */
@@ -56,7 +58,7 @@ export const ABAS_SOB_DEMANDA = ['BancoErros'];
 const ABAS_LIDAS = ABAS.filter((a) => !ABAS_SOB_DEMANDA.includes(a));
 
 /** Abas que NÃO recebem os dados de exemplo do JSON (começam vazias na planilha). */
-const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades'];
+const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'];
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 

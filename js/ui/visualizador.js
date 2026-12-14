@@ -16,8 +16,9 @@ import { aviso } from './componentes.js';
  * @param {() => Promise<void>} [o.aoBaixar]
  * @param {() => void} [o.aoNovaDuvida]
  * @param {() => Promise<boolean>} [o.aoExcluir]  true = excluído (fecha o painel)
+ * @param {{html: string, ligar: (painel: HTMLElement) => void}} [o.notas]  notas do material, abaixo dos botões
  */
-export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoBaixar, aoNovaDuvida, aoModoAula, aoExcluir }) {
+export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoBaixar, aoNovaDuvida, aoModoAula, aoExcluir, notas = null }) {
   fecharVisualizador();
   const painel = document.createElement('aside');
   painel.className = `visualizador vis-${forma.tipo}`;
@@ -38,10 +39,12 @@ export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoB
       ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${icone('externo', 'ic-mini')} Abrir em outra aba</a>` : ''}
       ${aoExcluir ? `<button class="btn btn-perigo" data-vis-excluir>${icone('lixeira', 'ic-mini')} Excluir</button>` : ''}
     </div>
+    ${notas ? `<details class="vis-notas" open><summary>${icone('anotacao', 'ic-mini')} Minhas notas deste material</summary>${notas.html}</details>` : ''}
     ${forma.tipo === 'drive' ? '<p class="vis-nota meta">Se o arquivo não aparecer, confira se o navegador está com a mesma conta Google do Código M.</p>' : ''}`;
   document.body.appendChild(painel);
   document.body.classList.add('com-visualizador');
 
+  notas?.ligar(painel);
   painel.querySelector('[data-vis-fechar]').addEventListener('click', fecharVisualizador);
   painel.querySelector('[data-vis-largura]').addEventListener('click', () => painel.classList.toggle('largo'));
   painel.querySelector('[data-vis-duvida]')?.addEventListener('click', aoNovaDuvida);

@@ -7,6 +7,7 @@
 import { esc, formatar } from '../util/texto.js';
 import { formatoCurto } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
+import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
 import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, kpi, obsRecolhida } from '../ui/componentes.js';
 import { atualizar } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
@@ -97,6 +98,12 @@ export function abrirMaterial(m, x) {
     aoNovaDuvida: () => novaDuvida(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, materialId: x.virtual ? '' : x.id }),
     aoModoAula: () => abrirModoAula(m, { cadeiraId: x.cadeiraId, assunto: x.assunto }),
     aoExcluir: x.virtual ? null : () => pedirExclusao(m, x),
+    notas: x.virtual ? null : {
+      html: blocoNotas(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, refAba: 'Materiais', refId: x.id },
+        { local: forma.tipo === 'youtube' || /grava|v[ií]deo/i.test(x.tipo) ? { rotulo: 'Minuto', dica: 'Ex.: 12:30' } : { rotulo: 'Página', dica: 'Página ou slide, ex.: 14' },
+          vazioTexto: 'Anote detalhes, resumos ou curiosidades deste material. Ficam aqui e na página do assunto.' }),
+      ligar: (painel) => ligarNotas(painel, m),
+    },
   });
 }
 

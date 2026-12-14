@@ -524,6 +524,50 @@ export function novoCartao(m, { cadeiraId = '', assunto = '', frente = '', verso
 
 // ── Calculadora de notas ────────────────────────────────
 
+/** Editar um flashcard seu (frente, verso, fonte, cadeira, assunto). Apaga o erro anotado, se marcar. */
+export function editarCartao(m, c, { aoSalvo = null } = {}) {
+  if (c.de === 'dona') return aviso('Este flashcard é da Catarina: só ela altera. Use “Erro no cartão” para avisar.');
+  abrirFormulario({
+    titulo: 'Editar flashcard',
+    intro: c.erro ? `Erro anotado: ${c.erro}${c.erroConserto ? ` · Conserto sugerido: ${c.erroConserto}` : ''}` : '',
+    campos: [
+      { nome: 'frente', rotulo: 'Frente (pergunta)', tipo: 'textarea', obrigatorio: true, largo: true, valor: c.frente },
+      { nome: 'verso', rotulo: 'Verso (resposta)', tipo: 'textarea', obrigatorio: true, largo: true, valor: c.erroConserto && !c.verso.includes(c.erroConserto) ? `${c.verso}\n\n${c.erroConserto}` : c.verso },
+      campoCadeira(m, c.cadeiraId),
+      campoAssunto(m, c.assunto),
+      { nome: 'fonte', rotulo: 'Fonte', largo: true, valor: c.fonte },
+      ...(c.erro || c.suspenso ? [{ nome: 'corrigido', rotulo: 'Corrigido', tipo: 'check', textoCheck: 'Corrigido: tirar o aviso de erro e voltar para a fila', valor: true, largo: true }] : []),
+    ],
+    aoSalvar: async (v) => {
+      const { corrigido, ...campos } = v;
+      await atualizar('Cartoes', c.id, { ...campos, ...(corrigido ? { erro: '', erro_conserto: '', erro_em: '', suspenso: '' } : {}) });
+      salvo('Flashcard');
+      aoSalvo?.();
+    },
+  });
+}
+
+/** Anotar um erro no flashcard (durante a revisão): o que está errado, o conserto e se sai da fila. */
+export function erroNoCartao(m, c, { aoSalvo = null } = {}) {
+  abrirFormulario({
+    titulo: 'Erro no flashcard',
+    intro: `“${c.frente.slice(0, 120)}${c.frente.length > 120 ? '…' : ''}”. Fica na lista “Flashcards com erro”, de onde dá para baixar em PDF e corrigir depois.`,
+    campos: [
+      { nome: 'erro', rotulo: 'O que está errado', tipo: 'textarea', obrigatorio: true, largo: true, valor: c.erro },
+      { nome: 'erro_conserto', rotulo: 'Conserto (se já souber)', tipo: 'textarea', largo: true, valor: c.erroConserto },
+      { nome: 'suspenso', rotulo: 'Fila', tipo: 'check', textoCheck: 'Tirar da fila de revisão até corrigir', valor: true, largo: true },
+    ],
+    textoBotao: 'Anotar erro',
+    aoSalvar: async (v) => {
+      const campos = { erro: v.erro, erro_conserto: v.erro_conserto, erro_em: m.hoje, suspenso: v.suspenso ? 'TRUE' : '' };
+      await atualizar('Cartoes', c.id, campos, { silencioso: true });
+      Object.assign(c, { erro: v.erro, erroConserto: v.erro_conserto, erroEm: m.hoje, suspenso: Boolean(v.suspenso) });
+      aviso(v.suspenso ? 'Erro anotado. O flashcard saiu da fila até você corrigir.' : 'Erro anotado.');
+      aoSalvo?.();
+    },
+  });
+}
+
 export function novaNota(m, { cadeiraId = '', nota = null } = {}) {
   const editar = Boolean(nota);
   abrirFormulario({

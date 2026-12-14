@@ -25,6 +25,7 @@ import { rotaEstudar, rotaAula, tentativasDe } from '../regras/cadencia.js';
 import { desenharConexoes } from '../ui/conexoes.js';
 import { guardarQuestao } from './formularios.js';
 import { abrirModal, fecharModal } from '../ui/componentes.js';
+import { blocoNotas, ligarNotas, notasDe } from '../ui/notasRapidas.js';
 
 const dataCurta = (d) => `${DIAS_CURTOS[diaDaSemana(d)]} ${formatoCurto(d)}`;
 const pct = (x) => (x === null ? '—' : `${Math.round(x * 100)}%`);
@@ -192,6 +193,8 @@ function detalhe(el, m, id) {
           extra: botaoMais('material', 'Adicionar material'), corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
       </div>
       <div class="coluna">
+        ${cartaoRecolhivel({ titulo: 'Notas rápidas', iconeNome: 'anotacao', chave: `notas-${c.id}`, contagem: notasDe(m, { cadeiraId: c.id }).length,
+          corpo: blocoNotas(m, { cadeiraId: c.id }, { vazioTexto: 'Anote algo sobre a cadeira: Enter salva.' }) })}
         ${cartaoRecolhivel({ titulo: 'Avaliações', iconeNome: 'avaliacoes', chave: `avaliacoes-${c.id}`, contagem: avs.length, extra: botaoMais('avaliacao', 'Nova avaliação'),
           corpo: avs.length ? `<ul class="linha-avaliacoes clicavel">${avs.map((a) => linhaAvaliacao(m, a)).join('')}</ul>` : vazio('Nenhuma avaliação cadastrada.') })}
         ${cartaoRecolhivel({ titulo: 'Atividades e trabalhos', iconeNome: 'trabalho', chave: `atividades-${c.id}`, contagem: atividades.length, extra: botaoMais('atividade', 'Nova atividade'),
@@ -211,6 +214,7 @@ function detalhe(el, m, id) {
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
   ligarAvaliacoes(el, m);
+  ligarNotas(el, m);
   ligarEstudos(el, m);
   ligarDuvidas(el, m);
   ligarMateriais(el, m);
@@ -325,6 +329,8 @@ function paginaAssunto(el, m, id, assunto) {
           corpo: estudos.length ? `<ul class="lista-estudos">${estudos.map((e) => linhaEstudo(m, e, { mostrarCadeira: false })).join('')}</ul>` : vazio('Nenhum estudo marcado para este assunto.') })}
       </div>
       <div class="coluna">
+        ${cartaoRecolhivel({ titulo: 'Notas rápidas', iconeNome: 'anotacao', chave: 'assunto-notas', contagem: notasDe(m, { cadeiraId: id, assunto }).length,
+          corpo: blocoNotas(m, { cadeiraId: id, assunto }, { vazioTexto: 'Curiosidade, resumo, explicação melhor… Enter salva.', dosMateriais: true }) })}
         ${cartaoRecolhivel({ titulo: 'Dúvidas', iconeNome: 'duvidas', chave: celular() ? 'assunto-duvidas-cel' : 'assunto-duvidas', aberto: !celular(), contagem: `${todasDuvidas.filter((x) => !x.sanada).length} abertas`,
           extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
@@ -356,6 +362,7 @@ function paginaAssunto(el, m, id, assunto) {
   ligarDuvidas(el, m);
   ligarMateriais(el, m);
   ligarEstudos(el, m);
+  ligarNotas(el, m);
   ligarFiltroTipo(el, redesenhar);
   botoesNoTitulo(el);
   lembrarAberto(el);

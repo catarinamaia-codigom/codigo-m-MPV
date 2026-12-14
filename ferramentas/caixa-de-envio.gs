@@ -52,7 +52,7 @@ var COLUNAS_DELA = {
   Questoes: ['id', 'data', 'cadeira_id', 'assunto', 'fonte', 'resultado', 'confianca', 'motivos', 'obs', 'imagem', 'banco', 'banco_id', 'origem', 'banca', 'ano', 'caderno', 'marcada', 'gabarito', 'tempo_s', 'tema',
     'momento', 'finalidade', 'formato', 'captura_id', 'resposta', 'correcao', 'sessao_id', 'enunciado', 'alternativas'],
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
-  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id'],
+  Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id', 'erro', 'erro_conserto', 'erro_em', 'suspenso'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
   Avaliacoes: ['id', 'data', 'hora', 'fim', 'cadeira_id', 'titulo', 'tipo', 'conteudo', 'turma', 'local', 'obs', 'link', 'vale', 'nota', 'entrega'],
   // Método Código M (as mesmas colunas da planilha da Catarina)
@@ -60,13 +60,14 @@ var COLUNAS_DELA = {
   Producoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'etapas', 'material_id', 'fontes', 'sessao_id', 'estado', 'roteiro', 'conceitos', 'obs'],
   Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status'],
   Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
+  Anotacoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'texto', 'ref_aba', 'ref_id', 'local', 'status'],
   Ajustes: ['aba', 'id', 'campos', 'atualizado'],
   Compartilhados: ['drive_id', 'em', 'status'],
 };
 // Abas dela lidas só quando precisa (não entram na leitura de toda entrada)
 var SOB_DEMANDA_DELA = { BancoErros: ['id', 'questao_id', 'banco_id', 'criado', 'dados'] };
 // Abas em que a aluna grava linhas novas (na planilha dela)
-var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades'];
+var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'];
 // Abas da Catarina que a aluna lê (sem as pessoais: Estudos, Dúvidas, Notas…)
 var COMPARTILHADAS = ['Config', 'Modulos', 'Cadeiras', 'Aulas', 'Avaliacoes', 'Feriados', 'Materiais', 'Cartoes', 'Assuntos'];
 // Campos pessoais de linhas compartilhadas: cada uma tem o seu (vão para Ajustes)
@@ -296,7 +297,7 @@ function montarVisaoAluna_(daDona, minhas, pessoa) {
   abas.Avaliacoes = abas.Avaliacoes.map(function (a) { return marcar_(limpar_(a, EM_BRANCO.Avaliacoes), 'dona'); });
   abas.Aulas = abas.Aulas.map(function (a) { return limpar_(a, EM_BRANCO.Aulas); });
 
-  ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes', 'Sessoes', 'Producoes', 'Capturas', 'Atividades'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
+  ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
   abas.Cartoes = abas.Cartoes.concat(minhas.Cartoes || []);
   abas.Avaliacoes = abas.Avaliacoes.concat(minhas.Avaliacoes || []);
   abas.Convites = [{ email: pessoa.email, nome: pessoa.nome, sigla: pessoa.sigla, papel: 'aluna', status: pessoa.status, aceite_em: pessoa.aceite }];
