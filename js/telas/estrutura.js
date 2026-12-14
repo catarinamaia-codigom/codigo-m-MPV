@@ -46,6 +46,71 @@ export function novoAssunto(m, { cadeiraId }) {
   });
 }
 
+/** No Drive, leva os arquivos do assunto (materiais e prints) para o lugar novo. */
+async function acertarDrive(m, linhas, de, para, progresso) {
+  if (emSimulacao()) return '';
+  progresso('Acertando o Drive…');
+  const itens = [
+    ...linhas.Materiais.filter((x) => ehIdDrive(x.driveId)).map((x) => ({ id: x.driveId, categoria: 'material', origem: x.origem })),
+    ...linhas.Duvidas.filter((x) => ehIdDrive(x.imagem)).map((x) => ({ id: x.imagem, categoria: 'duvida' })),
+    ...linhas.Questoes.filter((x) => ehIdDrive(x.imagem)).map((x) => ({ id: x.imagem, categoria: 'questao' })),
+    ...linhas.Cartoes.flatMap((x) => [x.imagemFrente, x.imagemVerso]).filter(ehIdDrive).map((id) => ({ id, categoria: 'cartao' })),
+  ];
+  try {
+    return await renomearAssuntoNoDrive(m, { de, para, itens });
+  } catch (e) {
+    return `não consegui mudar o Drive (${e.message}). A planilha já foi atualizada.`;
+  }
+}
+
+/**
+ * Fundir: junta este assunto em outro (aulas, materiais, dúvidas, questões,
+ * flashcards, estudos e notas passam para o outro; no Drive, os arquivos vão
+ * para a pasta dele). As observações dos dois ficam somadas.
+ */
+export function fundirAssunto(m, cadeiraId, assuntoFixo = '') {
+  const total = (a) => Object.values(linhasDoAssunto(m, cadeiraId, a)).reduce((t, l) => t + l.length, 0);
+  const outros = (cad) => assuntosDaCadeira(m, cad).filter((a) => !(cad === cadeiraId && assuntoFixo && mesmoAssunto(a, assuntoFixo)));
+  abrirFormulario({
+    titulo: assuntoFixo ? `Fundir “${assuntoFixo}” com outro assunto` : `Fundir assuntos de ${nomeCadeira(m, cadeiraId)}`,
+    intro: `${assuntoFixo ? `Os ${total(assuntoFixo)} registro(s) deste assunto` : 'Tudo do primeiro assunto'} passa para o assunto escolhido, que fica sendo o único. As aulas continuam nas datas delas. Não dá para desfazer com um clique: depois, só renomeando item por item.`,
+    campos: [
+      ...(assuntoFixo ? [] : [{ nome: 'origem', rotulo: 'Assunto que vai sumir', tipo: 'select', obrigatorio: true, largo: true,
+        opcoes: [{ valor: '', texto: '— escolha —' }, ...assuntosDaCadeira(m, cadeiraId).map((a) => ({ valor: a, texto: `${a} (${total(a)})` }))] }]),
+      { nome: 'cadeira_id', rotulo: 'Cadeira do outro assunto', tipo: 'select', opcoes: opcoesCadeira(m), valor: cadeiraId, obrigatorio: true },
+      { nome: 'assunto', rotulo: 'Juntar com', obrigatorio: true, largo: true, dependeDe: 'cadeira_id', sugestoes: (cad) => outros(cad || cadeiraId),
+        dica: 'Comece a digitar e escolha um assunto da lista.' },
+    ],
+    textoBotao: 'Fundir',
+    aoSalvar: async (v, progresso) => {
+      const assunto = assuntoFixo || v.origem;
+      const linhas = linhasDoAssunto(m, cadeiraId, assunto);
+      const destino = assuntosDaCadeira(m, v.cadeira_id).find((a) => mesmoAssunto(a, v.assunto));
+      if (!destino) throw new Error('Escolha um assunto que já existe nessa cadeira (da lista).');
+      if (v.cadeira_id === cadeiraId && mesmoAssunto(destino, assunto)) throw new Error('Escolha um assunto diferente deste.');
+      if (!confirm(`Fundir “${assunto}” em “${destino}”? Tudo deste assunto passa para lá.`)) return;
+      const para = { cadeiraId: v.cadeira_id, assunto: destino };
+      progresso('Atualizando a planilha…');
+      for (const [aba, mudancas] of Object.entries(mudancasRenomear(m, { cadeiraId, assunto }, para))) {
+        await atualizarVarias(aba, mudancas, { silencioso: true });
+      }
+      // Observações: a do assunto que some vai para o que fica
+      const regDe = registroAssunto(m, cadeiraId, assunto);
+      const regPara = registroAssunto(m, para.cadeiraId, para.assunto);
+      if (regDe?.obs) {
+        const obs = [regPara?.obs, `${assunto}: ${regDe.obs}`].filter(Boolean).join('\n\n');
+        if (regPara) await atualizar('Assuntos', regPara.id, { obs }, { silencioso: true });
+        else await adicionar('Assuntos', { id: novoId('AS'), cadeira_id: para.cadeiraId, assunto: para.assunto, cadeira_secundaria: '', criado: m.hoje, obs }, { silencioso: true });
+      }
+      if (regDe) await atualizar('Assuntos', regDe.id, { cadeira_id: para.cadeiraId, assunto: para.assunto, obs: '', cadeira_secundaria: regPara ? '' : regDe.secundaria }, { silencioso: true });
+      const drive = await acertarDrive(m, linhas, { cadeiraId, assunto }, para, progresso);
+      avisarMudanca();
+      aviso(`Assuntos fundidos em “${destino}”.${drive ? ` Drive: ${drive}.` : ''}`);
+      irPara(para.cadeiraId, para.assunto);
+    },
+  });
+}
+
 /** Renomear / mudar de cadeira / ligar a cadeira secundária. */
 export function renomearAssunto(m, cadeiraId, assunto) {
   const reg = registroAssunto(m, cadeiraId, assunto);
@@ -77,21 +142,7 @@ export function renomearAssunto(m, cadeiraId, assunto) {
       if (reg) await atualizar('Assuntos', reg.id, registro, { silencioso: true });
       else if (registro.cadeira_secundaria || registro.obs) await adicionar('Assuntos', { id: novoId('AS'), criado: m.hoje, ...registro }, { silencioso: true });
 
-      let drive = '';
-      if (mudouNome && !emSimulacao()) {
-        progresso('Acertando o Drive…');
-        const itens = [
-          ...linhas.Materiais.filter((x) => ehIdDrive(x.driveId)).map((x) => ({ id: x.driveId, categoria: 'material', origem: x.origem })),
-          ...linhas.Duvidas.filter((x) => ehIdDrive(x.imagem)).map((x) => ({ id: x.imagem, categoria: 'duvida' })),
-          ...linhas.Questoes.filter((x) => ehIdDrive(x.imagem)).map((x) => ({ id: x.imagem, categoria: 'questao' })),
-          ...linhas.Cartoes.flatMap((x) => [x.imagemFrente, x.imagemVerso]).filter(ehIdDrive).map((id) => ({ id, categoria: 'cartao' })),
-        ];
-        try {
-          drive = await renomearAssuntoNoDrive(m, { de: { cadeiraId, assunto }, para, itens });
-        } catch (e) {
-          drive = `não consegui mudar o Drive (${e.message}). A planilha já foi atualizada.`;
-        }
-      }
+      const drive = mudouNome ? await acertarDrive(m, linhas, { cadeiraId, assunto }, para, progresso) : '';
       avisarMudanca();
       aviso(mudouNome ? `Assunto atualizado.${drive ? ` Drive: ${drive}.` : ''}` : 'Assunto atualizado.');
       if (mudouNome) irPara(para.cadeiraId, para.assunto);

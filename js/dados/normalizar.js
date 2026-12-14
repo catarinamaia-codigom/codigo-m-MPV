@@ -112,6 +112,8 @@ export function lerConfig(linhas = []) {
         // Método: fontes e produções
         ['Vídeo do YouTube', 'video'], ['Aula de outra plataforma', 'video'], ['Foto / lâmina', 'imagem'], ['Áudio', 'gravacao'],
         ['Conversa com tutor (IA)', 'ia'], ['Prova antiga', 'prova'], ['Resumativo', 'resumo'],
+        // Subtópicos à parte (não poluem os materiais do assunto)
+        ['Aprofundamento e resolução de questão', 'questoes'], ['Material de dúvida', 'duvidas'],
       ];
       for (const [nome, icone] of padrao) if (!tipos.some((t) => t.nome.toLowerCase() === nome.toLowerCase())) tipos.push({ nome, icone });
       return tipos;

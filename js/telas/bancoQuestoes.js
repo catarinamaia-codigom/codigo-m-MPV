@@ -21,6 +21,9 @@ import {
   assuntoTemTema, juntarRepetidas, linhaQuestao, linhaDuvidaDoErro, copiaParaRever, lerCopia, promptTutorQuestao, resultadoDe, usoDe,
 } from '../regras/bancoQuestoes.js';
 import { papelAtual } from '../dados/arquivos.js';
+import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
+
+export const TIPO_APROFUNDAMENTO = 'Aprofundamento e resolução de questão';
 
 let s = null; // estado da janela aberta
 const copias = new Map(); // id da linha em Questões -> cópia (rever sem reler a planilha)
@@ -423,7 +426,7 @@ async function virarCartao(m, copia, cadeiraId, assunto) {
     cadeiraId, assunto,
     frente: `${copia.enunciado}\n\n${copia.alternativas.map((a, i) => `${letra(i)}) ${a.texto}`).join('\n')}`,
     verso: [`${letra(idx)}) ${certa?.texto ?? ''}`, certa?.comentario, copia.ia?.dica_memorizacao ? `Dica: ${copia.ia.dica_memorizacao}` : ''].filter(Boolean).join('\n\n'),
-    fonte: `Mediciner · ${[copia.origem?.dominio, copia.origem?.banca, copia.origem?.ano].filter(Boolean).join(' · ')}`,
+    fonte: copia.fonteTexto ?? `Mediciner · ${[copia.origem?.dominio, copia.origem?.banca, copia.origem?.ano].filter(Boolean).join(' · ')}`,
   });
 }
 
@@ -451,27 +454,79 @@ export async function reverQuestao(m, questaoLinhaId) {
   const q = m.questoes.find((x) => x.id === questaoLinhaId);
   const cadeiraId = q?.cadeiraId ?? '';
   const assunto = q?.assunto ?? '';
+  rever(m, { copia, cadeiraId, assunto, questaoLinhaId });
+}
+
+/**
+ * Rever: primeiro a questão SEM gabarito para responder de novo; depois o
+ * gabarito, a comparação com a primeira vez, a análise e um espaço de notas e
+ * materiais de aprofundamento (ficam num subtópico à parte nos materiais).
+ */
+function rever(m, { copia, cadeiraId, assunto, questaoLinhaId, nova = null }) {
+  const temAlternativas = copia.alternativas?.length > 1;
+  if (temAlternativas && nova === null) {
+    corpo().innerHTML = `
+      <p class="bq-resultado bq-rever">${icone('questoes', 'ic-mini')} Responda de novo, sem olhar o gabarito.</p>
+      ${blocoQuestao({ ...copia, midias: copia.midias })}
+      <div class="bq-acoes"><button class="btn" data-rv="pular">Só ver o gabarito</button></div>`;
+    corpo().querySelectorAll('[data-alt]').forEach((b) => b.addEventListener('click', () => rever(m, { copia, cadeiraId, assunto, questaoLinhaId, nova: b.dataset.alt })));
+    corpo().querySelector('[data-rv="pular"]').addEventListener('click', () => rever(m, { copia, cadeiraId, assunto, questaoLinhaId, nova: '' }));
+    return;
+  }
   const res = {
-    alternativa_selecionada_id: copia.marcada, alternativa_correta_id: copia.correta,
+    alternativa_selecionada_id: nova || copia.marcada, alternativa_correta_id: copia.correta,
     alternativas: copia.alternativas.map((a) => ({ id: a.id, esta_correta: a.correta, comentario_ia: a.comentario })),
   };
   const foco = copia.taxonomia?.focos?.[0];
-  const marcou = letra(copia.alternativas.findIndex((a) => Number(a.id) === Number(copia.marcada)));
-  const gabarito = letra(copia.alternativas.findIndex((a) => Number(a.id) === Number(copia.correta)));
-  const acertou = Number(copia.marcada) === Number(copia.correta);
+  const idx = (id) => copia.alternativas.findIndex((a) => String(a.id) === String(id));
+  const L = (i) => (i >= 0 ? letra(i) : '—');
+  const marcou = L(idx(copia.marcada));
+  const gabarito = L(idx(copia.correta));
+  const acertou = String(copia.marcada) === String(copia.correta);
+  const agora = nova ? String(nova) === String(copia.correta) : null;
+  const resumo = nova
+    ? `${agora ? icone('check', 'ic-mini') : icone('fechar', 'ic-mini')} Agora você marcou ${L(idx(nova))} e ${agora ? 'acertou' : 'errou'} (gabarito ${gabarito}). Na primeira vez: ${marcou}${acertou ? ', certa' : ''}.`
+    : acertou ? `? Você marcou ${marcou} e acertou${copia.certeza === 'chute' ? ' no chute' : ''}: vale rever o porquê.` : `${icone('fechar', 'ic-mini')} Você marcou ${marcou}; o gabarito é ${gabarito}.`;
   corpo().innerHTML = `
-    <p class="bq-resultado ${acertou ? 'bq-chutou' : 'bq-errou'}">${acertou ? `? Você marcou ${marcou} e acertou${copia.certeza === 'chute' ? ' no chute' : ''}: vale rever o porquê.` : `${icone('fechar', 'ic-mini')} Você marcou ${marcou}; o gabarito é ${gabarito}.`}</p>
+    <p class="bq-resultado ${nova ? (agora ? 'bq-acertou' : 'bq-errou') : acertou ? 'bq-chutou' : 'bq-errou'}">${resumo}</p>
     ${blocoQuestao({ ...copia, midias: copia.midias }, { res })}
     ${blocoIA(copia.ia)}
+    <section class="bq-estudo">
+      <h3>${icone('anotacao', 'ic-mini')} Nota de estudo desta questão</h3>
+      ${blocoNotas(m, { cadeiraId, assunto, refAba: 'Questoes', refId: questaoLinhaId }, { vazioTexto: 'O que faltou saber, a regra que resolve, um link… Enter salva.' })}
+      <button class="btn-mini" data-rv="material">${icone('materiais', 'ic-mini')} + Material de aprofundamento (link, vídeo, PDF)</button>
+    </section>
     <div class="bq-acoes">
+      ${nova !== null && temAlternativas ? '<button class="btn" data-rv="denovo">Responder de novo</button>' : ''}
       <button class="btn" data-rv="tutor">${icone('ia', 'ic-mini')} Estudar com a IA</button>
       <button class="btn" data-rv="cartao">${icone('flashcard', 'ic-mini')} Virar cartão</button>
       ${foco ? `<button class="btn btn-principal" data-rv="mais">Mais questões de ${esc(foco[1])}</button>` : ''}
     </div>`;
+  ligarNotas(corpo(), m);
+  corpo().querySelector('[data-rv="denovo"]')?.addEventListener('click', () => rever(m, { copia, cadeiraId, assunto, questaoLinhaId }));
+  corpo().querySelector('[data-rv="material"]').addEventListener('click', async () => {
+    const { novoMaterial } = await import('./formularios.js');
+    novoMaterial(m, { cadeiraId, assunto, tipo: TIPO_APROFUNDAMENTO });
+  });
   corpo().querySelector('[data-rv="tutor"]').addEventListener('click', () => estudarComIA(m, copia, cadeiraId, assunto));
   corpo().querySelector('[data-rv="cartao"]').addEventListener('click', () => virarCartao(m, copia, cadeiraId, assunto));
   corpo().querySelector('[data-rv="mais"]')?.addEventListener('click', () => {
     fecharModal();
     abrirBanco(m, { cadeiraId, assunto, tema: { id: foco[0], nome: foco[1], nivel: 'foco', filtro: 'foco_id', caminho: [] } });
   });
+}
+
+/**
+ * Questão registrada à mão (com enunciado e alternativas colados): rever do
+ * mesmo jeito, sem gabarito primeiro.
+ */
+export function reverQuestaoPropria(m, q) {
+  abrirModal('Rever questão', '<div class="bq"></div>');
+  document.querySelector('.modal')?.classList.add('modal-largo', 'modal-bq');
+  const letraDe = (t) => String(t ?? '').trim().charAt(0).toUpperCase();
+  const posicao = (t) => q.alternativas.findIndex((a, i) => (letraDe(a) || letra(i)) === letraDe(t)) + 1; // ids 1, 2, 3…
+  const correta = posicao(q.gabarito);
+  const alternativas = q.alternativas.map((t, i) => ({ id: i + 1, texto: String(t).replace(/^\(?[A-Ea-e]\s?[).\-–]\s*/, ''), correta: i + 1 === correta }));
+  const copia = { enunciado: q.enunciado, alternativas, marcada: posicao(q.marcada) || '', correta: correta || '', midias: [], dominio: 'Questão própria', origem: { caderno: q.fonte }, fonteTexto: q.fonte };
+  rever(m, { copia, cadeiraId: q.cadeiraId, assunto: q.assunto, questaoLinhaId: q.id, nova: correta ? null : '' });
 }

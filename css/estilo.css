@@ -1838,3 +1838,10 @@ body[data-papel="aluna"] .chip[data-filtro="status"][data-valor="excluir"] { dis
 .vis-drive .vis-notas { max-height: 30vh; }
 .notas-materiais { margin-top: 8px; }
 .notas-materiais > summary { cursor: pointer; font-size: 12.5px; }
+.bq-rever { background: var(--neutro); color: var(--texto); }
+.bq-estudo { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--linha); display: grid; gap: 8px; }
+.bq-estudo h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.bq-estudo > .btn-mini { justify-self: start; }
+.materiais-subtopico { margin-top: 10px; border-top: 1px dashed var(--linha); padding-top: 8px; }
+.materiais-subtopico > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--texto-2); list-style: none; display: flex; align-items: center; gap: 6px; }
+.materiais-subtopico > summary::-webkit-details-marker { display: none; }

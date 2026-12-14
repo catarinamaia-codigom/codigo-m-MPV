@@ -247,8 +247,20 @@ export function novaDuvida(m, { cadeiraId = '', assunto = '', materialId = '', p
       },
     },
     aoSalvar: async (v, progresso) => {
-      const { imagem, ...campos } = v;
+      const { imagem, anexo, ...campos } = v;
       const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
+      if (anexo) {
+        const ra = await guardarArquivo(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Material de duvida', progresso, sufixo: Date.now().toString(36) });
+        const idMat = novoId('M');
+        const linha = {
+          id: idMat, criado: m.hoje, cadeira_id: v.cadeira_id, assunto: v.assunto, tipo: 'Material de dúvida', titulo: anexo.name.replace(/\.[^.]+$/, ''),
+          link: ra.simulado ? ra.id : ra.link, origem: 'Minha', obs: `Anexado à dúvida: ${d.pergunta.slice(0, 120)}`, drive_id: ra.simulado ? '' : ra.id, hash: ra.hash ?? '', nome_original: anexo.name,
+        };
+        if (!ra.simulado) lembrarEnvio({ driveId: ra.id, aba: 'Materiais', linha, titulo: linha.titulo });
+        await adicionar('Materiais', linha, { silencioso: true });
+        if (!ra.simulado) esquecerEnvio(ra.id);
+        if (!campos.material_id) campos.material_id = idMat;
+      }
       await adicionar('Duvidas', { id: novoId('D'), criada: m.hoje, status: 'Aberta', ...campos, imagem: r?.id ?? '' });
       aoSalvo?.(campos);
       salvo('Dúvida');
@@ -261,20 +273,39 @@ export function responderDuvida(m, d, { resposta = d.resposta } = {}) {
     titulo: 'Dúvida',
     campos: [
       { nome: 'pergunta', rotulo: 'Pergunta', tipo: 'textarea', valor: d.pergunta, largo: true, obrigatorio: true },
+      campoCadeira(m, d.cadeiraId, { vazio: true, textoVazio: 'Geral (generalista)', incluirModulos: true }),
+      { ...campoAssunto(m, d.assunto), dica: 'Assunto principal: escolha aqui para não precisar classificar depois.' },
       { nome: 'tentativa', rotulo: 'Minha tentativa (sem consultar)', tipo: 'textarea', valor: d.tentativa, largo: true },
       { nome: 'resposta', rotulo: 'Resposta conferida', tipo: 'textarea', valor: resposta, largo: true, linhas: 5 },
       { nome: 'fonte', rotulo: 'Fonte (livro, página, artigo)', valor: d.fonte, largo: true },
       { nome: 'link', rotulo: 'Link (IA, vídeo, artigo)', tipo: 'url', valor: d.link, largo: true },
       campoImagem('imagem', 'Imagem', d.imagem),
+      { nome: 'anexo', rotulo: 'Anexar material (PDF, artigo, slide…)', tipo: 'arquivo', largo: true, dica: 'Vira material do assunto, no subtópico “Materiais das dúvidas”, e fica ligado a esta dúvida.' },
       { nome: 'motivo', rotulo: 'Motivo', tipo: 'radios', opcoes: ops(m.config.motivosDuvida), valor: d.motivo, largo: true },
       ...campoMaterial(m, d.cadeiraId, d.assunto, d.materialId),
       ...campoAtalhos(m, d.cadeiraId, d.assunto, d.assuntosExtra),
       { nome: 'status', rotulo: 'Situação', tipo: 'radios', opcoes: ops(['Aberta', 'Sanada']), valor: d.sanada ? 'Sanada' : 'Aberta' },
     ],
-    previa: (v) => (v.imagem ? previaDestino(m, { cadeiraId: d.cadeiraId, assunto: d.assunto, categoria: 'duvida' }) : ''),
+    previa: (v) => (v.imagem ? previaDestino(m, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida' }) : ''),
     aoSalvar: async (v, progresso) => {
-      const { imagem, ...campos } = v;
-      const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: d.cadeiraId, assunto: d.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
+      const { imagem, anexo, ...campos } = v;
+      const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
+      if (anexo) {
+        const ra = await guardarArquivo(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Material de duvida', progresso, sufixo: Date.now().toString(36) });
+        const idMat = novoId('M');
+        const linha = {
+          id: idMat, criado: m.hoje, cadeira_id: v.cadeira_id, assunto: v.assunto, tipo: 'Material de dúvida', titulo: anexo.name.replace(/\.[^.]+$/, ''),
+          link: ra.simulado ? ra.id : ra.link, origem: 'Minha', obs: `Anexado à dúvida: ${d.pergunta.slice(0, 120)}`, drive_id: ra.simulado ? '' : ra.id, hash: ra.hash ?? '', nome_original: anexo.name,
+        };
+        if (!ra.simulado) lembrarEnvio({ driveId: ra.id, aba: 'Materiais', linha, titulo: linha.titulo });
+        await adicionar('Materiais', linha, { silencioso: true });
+        if (!ra.simulado) esquecerEnvio(ra.id);
+        if (!campos.material_id) campos.material_id = idMat;
+      }
+      // Mudou a cadeira ou o assunto: o print que já estava no Drive acompanha
+      if (!r && d.imagem && (v.cadeira_id !== d.cadeiraId || v.assunto !== d.assunto)) {
+        await reclassificar(m, d.imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida' }).catch(() => {});
+      }
       await atualizar('Duvidas', d.id, { ...campos, sanada_em: v.status === 'Sanada' ? d.sanadaEm || m.hoje : '', ...(r ? { imagem: r.id } : {}) });
       salvo('Dúvida');
     },

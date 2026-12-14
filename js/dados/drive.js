@@ -31,7 +31,7 @@ export const bloco = (t) => `[${semAcentos(t).replace(/[\\/:*?"<>|[\]]/g, ' ').r
  * @returns {{raiz: 'conhecimento'|'periodos', pastas: string[]}}
  */
 export function destino({ periodo, semestre, cadeira, assunto, categoria = 'material', origem = 'Minha' }) {
-  const cad = bloco(cadeira || 'Sem cadeira');
+  const cad = bloco(cadeira || 'Generalista'); // sem cadeira ("Geral"): pasta Generalista
   semestre ||= semestreDoPeriodo(periodo);
   if (categoria === 'avaliacao' || categoria === 'atividade') {
     return { raiz: 'periodos', pastas: [`${bloco(periodo)} ${bloco(semestre)}`, cad, categoria === 'avaliacao' ? '[Avaliacoes]' : '[Atividades]'] };
