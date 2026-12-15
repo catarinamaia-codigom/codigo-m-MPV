@@ -286,16 +286,12 @@ function painelDuvidaRapida() {
     <form class="est-duvida-rapida" data-duvida-rapida>
       <textarea name="pergunta" rows="2" placeholder="Qual é a dúvida?" aria-label="Dúvida" required></textarea>
       <textarea name="resposta" rows="3" placeholder="Resposta, se já achou (com resposta escrita ou colada, a dúvida entra como sanada)" aria-label="Resposta"></textarea>
-      <div class="edr-colar" data-colar tabindex="0" role="button" aria-label="Colar ou arrastar imagem ou PDF da resposta">
-        <span data-colar-vazio>${icone('colar', 'ic-mini')} Cole aqui (Ctrl+V) ou arraste a <b>imagem ou o PDF da resposta</b>, ou <u>escolha o arquivo</u></span>
-        <span class="edr-colado" data-colado hidden></span>
-      </div>
+      ${zonaColar()}
       <div class="edr-linha">
         <input name="link" type="url" placeholder="Link (vídeo, artigo, IA)" aria-label="Link">
         <input name="fonte" placeholder="Fonte (livro, página, minuto)" aria-label="Fonte">
       </div>
       <div class="edr-pe">
-        <input type="file" name="anexo" accept="image/*,application/pdf,.pdf,.doc,.docx,.ppt,.pptx" hidden>
         <button class="btn btn-principal" type="submit">Salvar dúvida</button>
       </div>
     </form>`;
@@ -304,7 +300,49 @@ function painelDuvidaRapida() {
 function ligarDuvidaRapida(el, m, cadeiraId, assunto) {
   const f = el.querySelector('[data-duvida-rapida]');
   if (!f) return;
-  // Imagem ou PDF da resposta: colar (em qualquer campo do formulário), arrastar ou escolher
+  const colar = ligarColar(f);
+  f.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      f.requestSubmit();
+    }
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pergunta = f.pergunta.value.trim();
+    if (!pergunta) return;
+    const resposta = f.resposta.value.trim() || (colar.arquivo() ? 'Resposta no anexo.' : '');
+    const botao = f.querySelector('[type="submit"]');
+    botao.disabled = true;
+    botao.textContent = 'Salvando…';
+    try {
+      const materialId = colar.arquivo() ? await anexarMaterialDuvida(m, colar.arquivo(), { cadeiraId, assunto, pergunta }) : '';
+      st.focarRapida = true;
+      await adicionar('Duvidas', {
+        id: novoId('D'), criada: m.hoje, cadeira_id: cadeiraId, assunto, pergunta, resposta, link: f.link.value.trim(), fonte: f.fonte.value.trim(),
+        status: resposta ? 'Sanada' : 'Aberta', sanada_em: resposta ? m.hoje : '', sessao_id: st.sessaoId, fila: '', material_id: materialId,
+      });
+      aviso(resposta ? 'Dúvida salva como sanada.' : 'Dúvida salva.');
+    } catch (falha) {
+      st.focarRapida = false;
+      botao.disabled = false;
+      botao.textContent = 'Salvar dúvida';
+      aviso(falha.message);
+    }
+  });
+}
+
+/** Área para colar (Ctrl+V), arrastar ou escolher a imagem ou o PDF da resposta. */
+function zonaColar() {
+  return `<div class="edr-colar" data-colar tabindex="0" role="button" aria-label="Colar ou arrastar imagem ou PDF da resposta">
+        <span data-colar-vazio>${icone('colar', 'ic-mini')} Cole aqui (Ctrl+V) ou arraste a <b>imagem ou o PDF da resposta</b>, ou <u>escolha o arquivo</u></span>
+        <span class="edr-colado" data-colado hidden></span>
+        <input type="file" name="anexo" accept="image/*,application/pdf,.pdf,.doc,.docx,.ppt,.pptx" hidden>
+      </div>`;
+}
+
+/** Liga a área de colar do formulário f. Colar funciona em qualquer campo dele. */
+function ligarColar(f) {
   let arquivo = null;
   let previa = '';
   const zona = f.querySelector('[data-colar]');
@@ -349,35 +387,7 @@ function ligarDuvidaRapida(el, m, cadeiraId, assunto) {
     usar(e.dataTransfer.files[0]);
   });
   f.anexo.addEventListener('change', () => usar(f.anexo.files[0]));
-  f.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      f.requestSubmit();
-    }
-  });
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pergunta = f.pergunta.value.trim();
-    if (!pergunta) return;
-    const resposta = f.resposta.value.trim() || (arquivo ? 'Resposta no anexo.' : '');
-    const botao = f.querySelector('[type="submit"]');
-    botao.disabled = true;
-    botao.textContent = 'Salvando…';
-    try {
-      const materialId = arquivo ? await anexarMaterialDuvida(m, arquivo, { cadeiraId, assunto, pergunta }) : '';
-      st.focarRapida = true;
-      await adicionar('Duvidas', {
-        id: novoId('D'), criada: m.hoje, cadeira_id: cadeiraId, assunto, pergunta, resposta, link: f.link.value.trim(), fonte: f.fonte.value.trim(),
-        status: resposta ? 'Sanada' : 'Aberta', sanada_em: resposta ? m.hoje : '', sessao_id: st.sessaoId, fila: '', material_id: materialId,
-      });
-      aviso(resposta ? 'Dúvida salva como sanada.' : 'Dúvida salva.');
-    } catch (falha) {
-      st.focarRapida = false;
-      botao.disabled = false;
-      botao.textContent = 'Salvar dúvida';
-      aviso(falha.message);
-    }
-  });
+  return { arquivo: () => arquivo };
 }
 
 // ── Flashcards do assunto ──────────────────────────────────────────────
@@ -590,7 +600,10 @@ function painelDuvidas(m, cadeiraId, assunto) {
         ${aberta ? `<form class="est-trabalhar" data-trabalhar-form="${esc(d.id)}">
           <label>Minha tentativa (explique com suas palavras, sem consultar)<textarea name="tentativa" rows="3">${esc(d.tentativa)}</textarea></label>
           <label>Resposta conferida<textarea name="resposta" rows="3">${esc(d.resposta)}</textarea></label>
-          <label>Fonte (livro, página, minuto)<input name="fonte" value="${esc(d.fonte)}"></label>
+          ${zonaColar()}
+          <div class="edr-linha"><label>Link (vídeo, artigo, IA)<input name="link" type="url" value="${esc(d.link)}"></label>
+            <label>Fonte (livro, página, minuto)<input name="fonte" value="${esc(d.fonte)}"></label></div>
+          ${d.materialId ? `<p class="meta">Anexo atual: <button type="button" class="link-botao" data-ver-anexo="${esc(d.materialId)}">${esc(m.materiais.find((x) => x.id === d.materialId)?.titulo ?? 'material')}</button></p>` : ''}
           <div class="bq-acoes"><button type="button" class="btn-mini" data-tutor-duvida="${esc(d.id)}">${icone('ia', 'ic-mini')} Tutor</button><button type="button" class="btn-mini" data-cartao-duvida="${esc(d.id)}">${icone('flashcard', 'ic-mini')} Cartão</button><button class="btn btn-principal" type="submit">Salvar</button></div>
           <div class="cx-duvida"><p class="sug-grupo">Conexões desta dúvida</p><div data-conexoes-duvida="${esc(d.id)}"><p class="carregando">Procurando…</p></div></div>
         </form>` : ''}
@@ -736,18 +749,32 @@ function ligarDuvidas(el, m, cadeiraId, assunto) {
       aviso(falha.message);
     }
   }));
-  el.querySelectorAll('[data-trabalhar-form]').forEach((f) => f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const d = m.duvidas.find((x) => x.id === f.dataset.trabalharForm);
-    const campos = { tentativa: f.tentativa.value.trim(), resposta: f.resposta.value.trim(), fonte: f.fonte.value.trim() };
-    try {
-      await atualizar('Duvidas', d.id, { ...campos, ...(d.andamento === 'Aberta' ? { status: 'Em estudo' } : {}) }, { silencioso: true });
-      Object.assign(d, campos, d.andamento === 'Aberta' ? { andamento: 'Em estudo' } : {});
-      aviso('Dúvida salva.');
-    } catch (falha) {
-      aviso(falha.message);
-    }
-  }));
+  el.querySelectorAll('[data-trabalhar-form]').forEach((f) => {
+    const colar = ligarColar(f);
+    f.querySelectorAll('[data-ver-anexo]').forEach((b) => b.addEventListener('click', () => abrirMaterial(m, m.materiais.find((x) => x.id === b.dataset.verAnexo))));
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = m.duvidas.find((x) => x.id === f.dataset.trabalharForm);
+      const botao = f.querySelector('[type="submit"]');
+      const campos = { tentativa: f.tentativa.value.trim(), resposta: f.resposta.value.trim(), fonte: f.fonte.value.trim(), link: f.link.value.trim() };
+      botao.disabled = true;
+      try {
+        const arquivo = colar.arquivo();
+        if (arquivo) {
+          const idMat = await anexarMaterialDuvida(m, arquivo, { cadeiraId: d.cadeiraId || cadeiraId, assunto: d.assunto || assunto, pergunta: d.pergunta });
+          campos.material_id = idMat;
+          if (!campos.resposta) campos.resposta = 'Resposta no anexo.';
+        }
+        await atualizar('Duvidas', d.id, { ...campos, ...(d.andamento === 'Aberta' ? { status: 'Em estudo' } : {}) }, { silencioso: !arquivo });
+        Object.assign(d, { tentativa: campos.tentativa, resposta: campos.resposta, fonte: campos.fonte, link: campos.link }, campos.material_id ? { materialId: campos.material_id } : {}, d.andamento === 'Aberta' ? { andamento: 'Em estudo' } : {});
+        aviso(arquivo ? 'Resposta e anexo salvos.' : 'Dúvida salva.');
+      } catch (falha) {
+        aviso(falha.message);
+      } finally {
+        botao.disabled = false;
+      }
+    });
+  });
   el.querySelectorAll('[data-cartao-duvida]').forEach((b) => b.addEventListener('click', () => {
     const d = m.duvidas.find((x) => x.id === b.dataset.cartaoDuvida);
     novoCartao(m, { cadeiraId, assunto, frente: d.pergunta, verso: d.resposta || d.tentativa, fonte: d.fonte, duvidaId: d.id });
