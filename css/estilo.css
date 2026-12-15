@@ -1927,3 +1927,9 @@ body.vis-arrastando iframe { pointer-events: none; }
   .est-lado { position: static; max-height: none; }
   .est-placar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.edr-colar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1.5px dashed var(--neutro-borda); background: rgba(255, 255, 255, 0.5); font-size: 13px; color: var(--texto-2); cursor: pointer; }
+.edr-colar:hover, .edr-colar:focus-visible, .edr-colar.sobre { border-color: var(--vermelho); color: var(--texto); outline: none; }
+.edr-colar.com-arquivo { border-style: solid; cursor: default; }
+.edr-colado { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.edr-colado img { max-height: 96px; max-width: 160px; border-radius: 8px; border: 1px solid var(--linha); object-fit: contain; }
+.edr-colado span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
