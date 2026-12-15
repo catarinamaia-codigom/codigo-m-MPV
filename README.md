@@ -123,7 +123,7 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 - **Formas de estudar** no mesmo lugar: Resumativo, Dúvidas, Flashcards (os do assunto, revisar os de hoje ou todos) e
   Questões (placar de certas/erradas/chutes/tempo, link ou nome da lista, colar a questão que errou para o caderno de erros).
 - **Dúvidas: escrever e sanar** num só formulário: pergunta, resposta (com resposta entra como sanada), link, fonte e anexo.
-  Ctrl+Enter salva e já volta para a próxima.
+  Dá para colar (Ctrl+V) ou arrastar a imagem ou o PDF da resposta. Ctrl+Enter salva e já volta para a próxima.
 - **Cronômetro** do estudo no topo. Depois de 40 min sem mexer na plataforma, pausa e pergunta: continuar contando tudo,
   continuar sem a pausa ou parar e registrar. O tempo vai para a aba `Atividades` (formato "tempo de estudo") ao concluir.
 - **Fontes, Notas e Dúvidas** ao lado, embaixo ou escondidas (lembrado no navegador). **Foco** esconde o menu e o resto.

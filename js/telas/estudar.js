@@ -285,14 +285,17 @@ function painelDuvidaRapida() {
     <header class="est-cabeca"><h2>${icone('duvidas', 'ic-mini')} Escrever e sanar</h2><small class="meta">Ctrl+Enter salva e já abre a próxima</small></header>
     <form class="est-duvida-rapida" data-duvida-rapida>
       <textarea name="pergunta" rows="2" placeholder="Qual é a dúvida?" aria-label="Dúvida" required></textarea>
-      <textarea name="resposta" rows="3" placeholder="Resposta, se já achou (com resposta, a dúvida entra como sanada)" aria-label="Resposta"></textarea>
+      <textarea name="resposta" rows="3" placeholder="Resposta, se já achou (com resposta escrita ou colada, a dúvida entra como sanada)" aria-label="Resposta"></textarea>
+      <div class="edr-colar" data-colar tabindex="0" role="button" aria-label="Colar ou arrastar imagem ou PDF da resposta">
+        <span data-colar-vazio>${icone('colar', 'ic-mini')} Cole aqui (Ctrl+V) ou arraste a <b>imagem ou o PDF da resposta</b>, ou <u>escolha o arquivo</u></span>
+        <span class="edr-colado" data-colado hidden></span>
+      </div>
       <div class="edr-linha">
         <input name="link" type="url" placeholder="Link (vídeo, artigo, IA)" aria-label="Link">
         <input name="fonte" placeholder="Fonte (livro, página, minuto)" aria-label="Fonte">
       </div>
       <div class="edr-pe">
-        <label class="btn-mini edr-anexo">${icone('anexo', 'ic-mini')} Anexar arquivo<input type="file" name="anexo" hidden></label>
-        <span class="meta" data-anexo-nome></span>
+        <input type="file" name="anexo" accept="image/*,application/pdf,.pdf,.doc,.docx,.ppt,.pptx" hidden>
         <button class="btn btn-principal" type="submit">Salvar dúvida</button>
       </div>
     </form>`;
@@ -301,7 +304,51 @@ function painelDuvidaRapida() {
 function ligarDuvidaRapida(el, m, cadeiraId, assunto) {
   const f = el.querySelector('[data-duvida-rapida]');
   if (!f) return;
-  f.anexo.addEventListener('change', () => (f.querySelector('[data-anexo-nome]').textContent = f.anexo.files[0]?.name ?? ''));
+  // Imagem ou PDF da resposta: colar (em qualquer campo do formulário), arrastar ou escolher
+  let arquivo = null;
+  let previa = '';
+  const zona = f.querySelector('[data-colar]');
+  const mostrar = () => {
+    if (previa) URL.revokeObjectURL(previa);
+    previa = arquivo && arquivo.type.startsWith('image/') ? URL.createObjectURL(arquivo) : '';
+    zona.querySelector('[data-colar-vazio]').hidden = Boolean(arquivo);
+    const alvo = zona.querySelector('[data-colado]');
+    alvo.hidden = !arquivo;
+    alvo.innerHTML = arquivo ? `${previa ? `<img src="${previa}" alt="">` : icone('arquivo', 'ic-mini')}<span>${esc(arquivo.name)}</span><button type="button" class="btn-mini btn-mini-perigo" data-tirar-colado aria-label="Tirar arquivo">×</button>` : '';
+    zona.classList.toggle('com-arquivo', Boolean(arquivo));
+  };
+  const usar = (file) => {
+    if (!file) return false;
+    const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+    arquivo = /^image\.(png|jpe?g)$|^image$/i.test(file.name) || !file.name ? new File([file], `resposta-${Date.now().toString(36)}.${ext}`, { type: file.type }) : file;
+    mostrar();
+    return true;
+  };
+  const doClipboard = (dt) => [...(dt?.files ?? [])].find((x) => /^image\/|pdf/.test(x.type)) ?? [...(dt?.files ?? [])][0];
+  f.addEventListener('paste', (e) => {
+    const file = doClipboard(e.clipboardData);
+    if (file && usar(file)) e.preventDefault();
+  });
+  zona.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tirar-colado]')) {
+      arquivo = null;
+      f.anexo.value = '';
+      return mostrar();
+    }
+    if (!arquivo) f.anexo.click();
+  });
+  zona.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && !arquivo && (e.preventDefault(), f.anexo.click()));
+  zona.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    zona.classList.add('sobre');
+  });
+  zona.addEventListener('dragleave', () => zona.classList.remove('sobre'));
+  zona.addEventListener('drop', (e) => {
+    e.preventDefault();
+    zona.classList.remove('sobre');
+    usar(e.dataTransfer.files[0]);
+  });
+  f.anexo.addEventListener('change', () => usar(f.anexo.files[0]));
   f.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
@@ -312,12 +359,11 @@ function ligarDuvidaRapida(el, m, cadeiraId, assunto) {
     e.preventDefault();
     const pergunta = f.pergunta.value.trim();
     if (!pergunta) return;
-    const resposta = f.resposta.value.trim();
+    const resposta = f.resposta.value.trim() || (arquivo ? 'Resposta no anexo.' : '');
     const botao = f.querySelector('[type="submit"]');
     botao.disabled = true;
     botao.textContent = 'Salvando…';
     try {
-      const arquivo = f.anexo.files[0];
       const materialId = arquivo ? await anexarMaterialDuvida(m, arquivo, { cadeiraId, assunto, pergunta }) : '';
       st.focarRapida = true;
       await adicionar('Duvidas', {
