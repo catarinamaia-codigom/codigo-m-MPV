@@ -148,11 +148,12 @@ export function abrirFormulario({ titulo, campos, aoSalvar, textoBotao = 'Salvar
     });
   });
   form.addEventListener('paste', (e) => {
-    const item = [...(e.clipboardData?.items ?? [])].find((i) => i.kind === 'file' && i.type.startsWith('image/'));
+    const item = [...(e.clipboardData?.items ?? [])].find((i) => i.kind === 'file' && (i.type.startsWith('image/') || i.type === 'application/pdf'));
     if (!item || !ultimoArquivo.nome) return;
     e.preventDefault();
     const f = item.getAsFile();
-    definirArquivo(ultimoArquivo.nome, new File([f], `print-${Date.now()}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }));
+    // PDF copiado no Finder/Explorer chega com o nome original; print chega como "image.png"
+    definirArquivo(ultimoArquivo.nome, f.type === 'application/pdf' ? f : new File([f], `print-${Date.now()}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }));
   });
 
   // Texto de questão colado inteiro: enunciado fica aqui, alternativas vão para o campo indicado
