@@ -26,12 +26,9 @@ jobs:
           node-version: 22
       - run: npm test
 
-  publicar:
+  montar:
     needs: testes
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -40,5 +37,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  # Publicar num job separado (como no modelo oficial do GitHub): no mesmo job, o deploy às vezes
+  # procurava o pacote antes de o GitHub registrá-lo ("No artifacts named github-pages").
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
