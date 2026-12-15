@@ -49,6 +49,11 @@ export const IDEIAS_FEITAS_TRECHOS = [
   'quando eu colocar responder duvida eu possa escolher o assunto principal', // + Geral -> Generalista
   'materiais anexado nas duvidas devem ficar em um subtopico',
   'quando eu estiver no modo aula poder anotar algumas notas associadas as paginas',
+  // Fase 3 (15/12/2026): área de Estudar
+  'que eu possa puxar e aumentar a proporcao do meu material', // puxador, painel ao lado/embaixo, foco
+  'ter um modo de duvidas que eu ja va escrevendo a duvida e sanando', // dúvida rápida + cronômetro de 40 min
+  'a area de estudo esta bem ruim', // modos: resumativo, dúvidas, flashcards, questões
+  'adicionar mais tipos de estudo',
 ];
 
 const normal = (t) => semAcentos(String(t ?? '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

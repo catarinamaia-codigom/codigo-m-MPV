@@ -24,8 +24,10 @@ export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoB
   painel.className = `visualizador vis-${forma.tipo}`;
   painel.setAttribute('aria-label', `Visualizando: ${titulo}`);
   painel.innerHTML = `
+    <div class="vis-puxador" data-vis-puxador title="Arraste para aumentar ou diminuir" aria-hidden="true"></div>
     <header class="vis-topo">
       <div class="vis-titulo"><strong title="${esc(titulo)}">${esc(titulo)}</strong>${contexto ? `<small class="meta">${esc(contexto)}</small>` : ''}</div>
+      <button class="btn-icone" data-vis-foco title="Foco: esconde o menu e dá mais espaço" aria-label="Modo foco">${icone('foco', 'ic-mini')}</button>
       <button class="btn-icone" data-vis-largura title="Painel mais largo / mais estreito" aria-label="Mudar largura do painel">${icone('seta', 'ic-mini')}</button>
       <button class="btn-icone" data-vis-fechar title="Fechar" aria-label="Fechar visualizador">${icone('fechar')}</button>
     </header>
@@ -46,7 +48,13 @@ export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoB
 
   notas?.ligar(painel);
   painel.querySelector('[data-vis-fechar]').addEventListener('click', fecharVisualizador);
-  painel.querySelector('[data-vis-largura]').addEventListener('click', () => painel.classList.toggle('largo'));
+  painel.querySelector('[data-vis-largura]').addEventListener('click', () => {
+    const larga = Math.round(window.innerWidth * 0.62);
+    definirLargura(lerLargura() >= larga - 10 ? Math.round(window.innerWidth * 0.42) : larga);
+  });
+  painel.querySelector('[data-vis-foco]').addEventListener('click', alternarFoco);
+  ligarPuxador(painel);
+  definirLargura(lerLargura());
   painel.querySelector('[data-vis-duvida]')?.addEventListener('click', aoNovaDuvida);
   painel.querySelector('[data-vis-modo-aula]')?.addEventListener('click', aoModoAula);
   painel.querySelector('[data-vis-baixar]')?.addEventListener('click', async (e) => {
@@ -68,4 +76,63 @@ export function abrirVisualizador({ titulo, forma, link = '', contexto = '', aoB
 export function fecharVisualizador() {
   document.querySelector('.visualizador')?.remove();
   document.body.classList.remove('com-visualizador');
+}
+
+// ── Largura arrastável (lembrada neste navegador) ──────────────────────
+
+const CHAVE_LARGURA = 'codigom.visLargura';
+const limites = (px) => Math.round(Math.min(Math.max(px, 320), window.innerWidth - 300));
+
+function lerLargura() {
+  try {
+    const px = Number(localStorage.getItem(CHAVE_LARGURA));
+    if (px) return limites(px);
+  } catch {
+    /* sem armazenamento */
+  }
+  return limites(Math.min(560, window.innerWidth * 0.42));
+}
+
+function definirLargura(px, { guardar = true } = {}) {
+  const v = limites(px);
+  document.documentElement.style.setProperty('--vis-w', `${v}px`);
+  if (guardar) {
+    try {
+      localStorage.setItem(CHAVE_LARGURA, String(v));
+    } catch {
+      /* sem armazenamento */
+    }
+  }
+}
+
+function ligarPuxador(painel) {
+  const puxador = painel.querySelector('[data-vis-puxador]');
+  puxador.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    puxador.setPointerCapture(e.pointerId);
+    document.body.classList.add('vis-arrastando');
+    const mover = (ev) => definirLargura(window.innerWidth - ev.clientX - 12, { guardar: false });
+    const soltar = (ev) => {
+      puxador.removeEventListener('pointermove', mover);
+      puxador.removeEventListener('pointerup', soltar);
+      puxador.removeEventListener('pointercancel', soltar);
+      document.body.classList.remove('vis-arrastando');
+      definirLargura(window.innerWidth - ev.clientX - 12);
+    };
+    puxador.addEventListener('pointermove', mover);
+    puxador.addEventListener('pointerup', soltar);
+    puxador.addEventListener('pointercancel', soltar);
+  });
+  puxador.addEventListener('dblclick', () => definirLargura(window.innerWidth * 0.42));
+}
+
+/**
+ * Modo foco: esconde o menu lateral, o botão de ideias e os enfeites da página,
+ * deixando o estudo e o material aberto com a tela toda. Devolve se ficou ligado.
+ */
+export function alternarFoco() {
+  const ligado = document.body.classList.toggle('modo-foco');
+  document.querySelector('.visualizador [data-vis-foco]')?.classList.toggle('ativo', ligado);
+  document.querySelector('[data-foco]')?.classList.toggle('ativo', ligado);
+  return ligado;
 }

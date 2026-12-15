@@ -17,7 +17,12 @@ import { filaDeDuvidas, minutoAudio, etapasComRoteiro, textoOndeParei, rotaEstud
 import { abrirSessao, marcarSessao, encerrarSessao, agora } from '../dados/sessoes.js';
 import { gravacaoDe, tocarNoMinuto } from '../ui/audio.js';
 import { barraFormatacao, ligarFormatacao } from '../ui/formulario.js';
-import { novoMaterial, novoCartao, guardarQuestao } from './formularios.js';
+import { novoMaterial, novoCartao, guardarQuestao, novaQuestao, anexarMaterialDuvida, registrarTotais } from './formularios.js';
+import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
+import { montarFila, estudarAssunto } from './metodo.js';
+import { separarQuestao } from '../regras/textoQuestao.js';
+import { textoHoras } from '../dados/consultas.js';
+import { alternarFoco } from '../ui/visualizador.js';
 import { abrirMaterial } from './materiais.js';
 import { resolverCaptura } from '../ui/resolverQuestao.js';
 import { desenharConexoes } from '../ui/conexoes.js';
@@ -55,7 +60,8 @@ export function render(el, m, [cadeiraId = '', assunto = '', vista = ''] = []) {
   const chave = `${cadeiraId}|${assunto.toLowerCase()}`;
   if (st?.chave !== chave) {
     const ponto = (m.sessoes ?? []).find((s) => s.cadeiraId === cadeiraId && mesmoAssunto(s.assunto, assunto) && s.momento === 'estudar');
-    st = { chave, sessaoId: '', aba: 'producao', painel: 'fontes', producaoId: ponto?.registroId && m.producoes.some((p) => p.id === ponto.registroId) ? ponto.registroId : (m.producoes.find((p) => p.cadeiraId === cadeiraId && mesmoAssunto(p.assunto, assunto) && p.tipo === 'resumativo')?.id ?? ''), salvo: 'ok', filtroFila: 'todas', duvidaAberta: '', fixacao: null };
+    st = { chave, sessaoId: '', aba: 'producao', painel: 'fontes', producaoId: ponto?.registroId && m.producoes.some((p) => p.id === ponto.registroId) ? ponto.registroId : (m.producoes.find((p) => p.cadeiraId === cadeiraId && mesmoAssunto(p.assunto, assunto) && p.tipo === 'resumativo')?.id ?? ''), salvo: 'ok', filtroFila: 'todas', duvidaAberta: '', fixacao: null, modo: 'resumativo' };
+    iniciarRelogio(chave);
     abrirSessao(m, { momento: 'estudar', cadeiraId, assunto })
       .then((id) => {
         st.sessaoId = id;
@@ -67,22 +73,35 @@ export function render(el, m, [cadeiraId = '', assunto = '', vista = ''] = []) {
 
   const ondeParei = textoOndeParei(m, cadeiraId, assunto);
   const sessao = (m.sessoes ?? []).find((s) => s.id === st.sessaoId) ?? (m.sessoes ?? []).find((s) => s.cadeiraId === cadeiraId && mesmoAssunto(s.assunto, assunto));
+  const layout = lerLayout();
+  // Dúvidas no centro (modo Dúvidas) ou no painel ao lado, nunca nos dois
+  const lados = [['fontes', 'Fontes'], ['notas', 'Notas'], ...(st.modo === 'duvidas' ? [] : [['duvidas', 'Dúvidas']])];
+  if (!lados.some(([id]) => id === st.painel)) st.painel = 'fontes';
+  const jaEstudado = minutosEstudados(m, cadeiraId, assunto);
   el.innerHTML = `
     <section class="estudar">
       <header class="estudar-topo">
         <div><p class="sobretitulo">Estudar · ${esc(nomeCadeira(m, cadeiraId))}</p><h1>${esc(assunto)}</h1>
-          <p class="meta">${ondeParei ? `Onde parei: ${esc(ondeParei)}` : 'Primeira sessão neste assunto.'}</p></div>
-        <label class="estudar-objetivo">Objetivo desta sessão <input data-objetivo class="filtro-texto" value="${esc(sessao?.objetivo ?? '')}" placeholder="Ex.: entender o barorreflexo"></label>
+          <p class="meta">${ondeParei ? `Onde parei: ${esc(ondeParei)}` : 'Primeira sessão neste assunto.'}${jaEstudado ? ` · ${textoHoras(jaEstudado)} estudadas aqui` : ''}</p></div>
+        <div class="estudar-topo-dir">
+          <span class="est-relogio" data-relogio title="Tempo de estudo desta sessão. Depois de 40 min sem mexer na plataforma, o Código M pergunta se continua contando.">${icone('relogio', 'ic-mini')} <b>${textoRelogio()}</b></span>
+          <label class="estudar-objetivo">Objetivo desta sessão <input data-objetivo class="filtro-texto" value="${esc(sessao?.objetivo ?? '')}" placeholder="Ex.: entender o barorreflexo"></label>
+        </div>
       </header>
-      <nav class="estudar-abas" role="tablist" aria-label="Área de estudo">
-        ${[['fontes', 'Fontes', 'materiais'], ['producao', 'Produção', 'resumo'], ['duvidas', 'Dúvidas', 'duvidas']].map(([id, nome, ic]) => `<button role="tab" class="estudar-aba ${st.aba === id ? 'ativa' : ''}" data-aba="${id}" aria-selected="${st.aba === id}">${icone(ic, 'ic-mini')} ${nome}</button>`).join('')}
+      <nav class="estudar-modos" aria-label="Formas de estudar">
+        <div class="seg" role="tablist">${MODOS.map(([id, nome, ic]) => `<button role="tab" class="seg-item ${st.modo === id ? 'ativo' : ''}" data-modo="${id}" aria-selected="${st.modo === id}">${icone(ic, 'ic-mini')} ${nome}</button>`).join('')}</div>
+        <span class="estudar-layout" role="group" aria-label="Painel de fontes e notas">
+          ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo'], ['oculto', 'Esconder']].map(([v, t]) => `<button class="chip ${layout === v ? 'ativo' : ''}" data-layout="${v}" title="Fontes, notas e dúvidas: ${t.toLowerCase()}">${t}</button>`).join('')}
+          <button class="chip ${document.body.classList.contains('modo-foco') ? 'ativo' : ''}" data-foco title="Esconde o menu e o que não é estudo">Foco</button>
+        </span>
       </nav>
-      <div class="estudar-corpo" data-aba-atual="${st.aba}" data-painel="${st.painel}">
-        <section class="est-producao" data-area="producao">${painelProducao(m, cadeiraId, assunto)}</section>
+      <div class="estudar-corpo" data-aba-atual="producao" data-layout="${layout}" data-painel="${st.painel}">
+        <section class="est-producao est-principal" data-area="principal">${painelPrincipal(m, cadeiraId, assunto)}</section>
         <aside class="est-lado">
-          <div class="est-lado-abas" role="tablist">${[['fontes', 'Fontes'], ['duvidas', 'Dúvidas']].map(([id, nome]) => `<button class="chip ${st.painel === id ? 'ativo' : ''}" data-painel-lado="${id}">${nome}</button>`).join('')}</div>
+          <div class="est-lado-abas" role="tablist">${lados.map(([id, nome]) => `<button class="chip ${st.painel === id ? 'ativo' : ''}" data-painel-lado="${id}">${nome}</button>`).join('')}</div>
           <section class="est-fontes" data-area="fontes">${painelFontes(m, cadeiraId, assunto)}</section>
-          <section class="est-duvidas" data-area="duvidas">${painelDuvidas(m, cadeiraId, assunto)}</section>
+          <section class="est-notas" data-area="notas"><header class="est-cabeca"><h2>${icone('anotacao', 'ic-mini')} Notas do assunto</h2></header>${blocoNotas(m, { cadeiraId, assunto }, { dosMateriais: true })}</section>
+          ${st.modo === 'duvidas' ? '' : `<section class="est-duvidas" data-area="duvidas">${painelDuvidas(m, cadeiraId, assunto)}</section>`}
         </aside>
       </div>
       <footer class="estudar-pe">
@@ -93,7 +112,329 @@ export function render(el, m, [cadeiraId = '', assunto = '', vista = ''] = []) {
     </section>`;
   desenharSalvo(el);
   ligar(el, m, cadeiraId, assunto);
+  if (st.focarRapida) {
+    st.focarRapida = false;
+    el.querySelector('[data-duvida-rapida] [name="pergunta"]')?.focus();
+  }
 }
+
+const MODOS = [
+  ['resumativo', 'Resumativo', 'resumo'],
+  ['duvidas', 'Dúvidas', 'duvidas'],
+  ['flashcards', 'Flashcards', 'flashcard'],
+  ['questoes', 'Questões', 'questoes'],
+];
+
+const CHAVE_LAYOUT = 'codigom.estudarLayout';
+function lerLayout() {
+  try {
+    return localStorage.getItem(CHAVE_LAYOUT) || 'lado';
+  } catch {
+    return 'lado';
+  }
+}
+
+function painelPrincipal(m, cadeiraId, assunto) {
+  if (st.modo === 'duvidas') return painelDuvidaRapida() + `<div data-area="duvidas">${painelDuvidas(m, cadeiraId, assunto)}</div>`;
+  if (st.modo === 'flashcards') return painelFlashcards(m, cadeiraId, assunto);
+  if (st.modo === 'questoes') return painelQuestoes(m, cadeiraId, assunto);
+  return painelProducao(m, cadeiraId, assunto);
+}
+
+// ── Relógio do estudo ──────────────────────────────────────────────────
+// Conta o tempo com a tela de Estudar aberta. Depois de 40 min sem mexer
+// na plataforma (vídeo assistido conta como parado), pausa e pergunta.
+
+const INATIVO_MS = 40 * 60 * 1000;
+const RELOGIO = 'codigom.relogio.';
+let relogio = null; // { chave, ativoMs, ultimaTick, ultimaAtividade, pausadoEm, inicio }
+
+function iniciarRelogio(chave) {
+  let salvo = null;
+  try {
+    salvo = JSON.parse(localStorage.getItem(RELOGIO + chave) || 'null');
+  } catch {
+    /* sem armazenamento */
+  }
+  const agoraMs = Date.now();
+  relogio = { chave, ativoMs: salvo?.ativoMs ?? 0, inicio: salvo?.inicio ?? agoraMs, ultimaTick: agoraMs, ultimaAtividade: agoraMs, pausadoEm: 0 };
+  if (!iniciarRelogio.ligado) {
+    iniciarRelogio.ligado = true;
+    const mexeu = () => {
+      if (relogio && !relogio.pausadoEm) relogio.ultimaAtividade = Date.now();
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, mexeu, { passive: true, capture: true }));
+    setInterval(tique, 10_000);
+  }
+}
+
+function tique() {
+  if (!relogio) return;
+  const agoraMs = Date.now();
+  const delta = Math.min(agoraMs - relogio.ultimaTick, 60_000);
+  relogio.ultimaTick = agoraMs;
+  if (!document.querySelector('.estudar') || relogio.pausadoEm) return;
+  relogio.ativoMs += delta;
+  guardarRelogio();
+  if (agoraMs - relogio.ultimaAtividade >= INATIVO_MS) {
+    relogio.pausadoEm = agoraMs;
+    perguntarSeContinua();
+  }
+  desenharRelogio();
+}
+
+function guardarRelogio() {
+  try {
+    localStorage.setItem(RELOGIO + relogio.chave, JSON.stringify({ ativoMs: relogio.ativoMs, inicio: relogio.inicio }));
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+const minutosRelogio = () => Math.floor((relogio?.ativoMs ?? 0) / 60000);
+function textoRelogio() {
+  const min = minutosRelogio();
+  return min < 60 ? `${min} min` : textoHoras(min);
+}
+function desenharRelogio() {
+  const alvo = document.querySelector('[data-relogio] b');
+  if (alvo) alvo.textContent = textoRelogio();
+  document.querySelector('[data-relogio]')?.classList.toggle('pausado', Boolean(relogio?.pausadoEm));
+}
+
+function perguntarSeContinua() {
+  const ctx = estudoAtual;
+  if (!ctx) return;
+  abrirModal('Ainda estudando?', `
+    <div class="formulario">
+      <p class="formulario-intro">Faz 40 minutos que você não mexe no Código M. Se estava lendo ou assistindo a um vídeo, conte esse tempo.</p>
+      <div class="formulario-acoes relogio-opcoes">
+        <button class="btn" data-relogio-parar>Parar e registrar</button>
+        <button class="btn" data-relogio-sem-pausa>Continuar sem contar a pausa</button>
+        <button class="btn btn-principal" data-relogio-contar>Continuar e contar tudo</button>
+      </div>
+    </div>`);
+  const modal = document.querySelector('.modal');
+  const retomar = (contarPausa) => {
+    const agoraMs = Date.now();
+    if (contarPausa) relogio.ativoMs += agoraMs - relogio.pausadoEm;
+    else relogio.ativoMs = Math.max(0, relogio.ativoMs - INATIVO_MS);
+    relogio.pausadoEm = 0;
+    relogio.ultimaAtividade = relogio.ultimaTick = agoraMs;
+    guardarRelogio();
+    desenharRelogio();
+    fecharModal();
+  };
+  modal.querySelector('[data-relogio-contar]').addEventListener('click', () => retomar(true));
+  modal.querySelector('[data-relogio-sem-pausa]').addEventListener('click', () => retomar(false));
+  modal.querySelector('[data-relogio-parar]').addEventListener('click', async () => {
+    relogio.ativoMs = Math.max(0, relogio.ativoMs - INATIVO_MS);
+    fecharModal();
+    await concluirSessao(ctx.m, ctx.cadeiraId, ctx.assunto);
+  });
+}
+
+/** Grava o tempo da sessão (aba Atividades) e zera o relógio deste assunto. */
+async function registrarTempo(m, cadeiraId, assunto) {
+  const min = minutosRelogio();
+  const chave = relogio?.chave;
+  if (min >= 1) {
+    const hhmm = (ms) => new Date(ms).toTimeString().slice(0, 5);
+    const linha = { id: novoId('AT'), data: m.hoje, momento: 'estudar', finalidade: '', formato: 'tempo de estudo', cadeira_id: cadeiraId, assunto, ref_aba: 'Sessoes', ref_id: st?.sessaoId ?? '', resultado: `${min} min`, confianca: '', motivo: '', sessao_id: st?.sessaoId ?? '', inicio: hhmm(relogio.inicio), fim: hhmm(Date.now()), obs: '' };
+    await adicionar('Atividades', linha, { silencioso: true });
+    (m.atividades ??= []).unshift({ id: linha.id, data: m.hoje, momento: 'estudar', finalidade: '', formato: 'tempo de estudo', cadeiraId, assunto, refAba: 'Sessoes', refId: linha.ref_id, resultado: linha.resultado, confianca: null, motivo: '', sessaoId: linha.sessao_id, inicio: linha.inicio, fim: linha.fim, obs: '' });
+  }
+  try {
+    if (chave) localStorage.removeItem(RELOGIO + chave);
+  } catch {
+    /* tudo bem */
+  }
+  relogio = null;
+  return min;
+}
+
+/** Minutos de estudo já registrados neste assunto (sessões anteriores). */
+export function minutosEstudados(m, cadeiraId, assunto) {
+  return (m.atividades ?? [])
+    .filter((a) => a.formato === 'tempo de estudo' && a.cadeiraId === cadeiraId && mesmoAssunto(a.assunto, assunto))
+    .reduce((t, a) => t + (parseInt(a.resultado, 10) || 0), 0);
+}
+
+let estudoAtual = null; // { m, cadeiraId, assunto } para a pergunta dos 40 min
+
+async function concluirSessao(m, cadeiraId, assunto) {
+  clearTimeout(st?.timer);
+  await salvarProducao(m, cadeiraId, assunto);
+  const min = await registrarTempo(m, cadeiraId, assunto).catch((e) => {
+    aviso(`Não consegui registrar o tempo: ${e.message}`);
+    return 0;
+  });
+  await encerrarSessao(m, st.sessaoId, { proximaAcao: 'revisar' }).catch((e) => aviso(e.message));
+  aviso(`Sessão concluída${min ? ` · ${min < 60 ? `${min} min` : textoHoras(min)} de estudo` : ''}. O Código M propõe a retomada quando for a hora.`);
+  st = null;
+  estudoAtual = null;
+  document.body.classList.remove('modo-foco');
+  avisarMudanca();
+  location.hash = '#/inicio';
+}
+
+// ── Dúvida rápida: escrever, já responder, link e anexo ────────────────
+
+function painelDuvidaRapida() {
+  return `
+    <header class="est-cabeca"><h2>${icone('duvidas', 'ic-mini')} Escrever e sanar</h2><small class="meta">Ctrl+Enter salva e já abre a próxima</small></header>
+    <form class="est-duvida-rapida" data-duvida-rapida>
+      <textarea name="pergunta" rows="2" placeholder="Qual é a dúvida?" aria-label="Dúvida" required></textarea>
+      <textarea name="resposta" rows="3" placeholder="Resposta, se já achou (com resposta, a dúvida entra como sanada)" aria-label="Resposta"></textarea>
+      <div class="edr-linha">
+        <input name="link" type="url" placeholder="Link (vídeo, artigo, IA)" aria-label="Link">
+        <input name="fonte" placeholder="Fonte (livro, página, minuto)" aria-label="Fonte">
+      </div>
+      <div class="edr-pe">
+        <label class="btn-mini edr-anexo">${icone('anexo', 'ic-mini')} Anexar arquivo<input type="file" name="anexo" hidden></label>
+        <span class="meta" data-anexo-nome></span>
+        <button class="btn btn-principal" type="submit">Salvar dúvida</button>
+      </div>
+    </form>`;
+}
+
+function ligarDuvidaRapida(el, m, cadeiraId, assunto) {
+  const f = el.querySelector('[data-duvida-rapida]');
+  if (!f) return;
+  f.anexo.addEventListener('change', () => (f.querySelector('[data-anexo-nome]').textContent = f.anexo.files[0]?.name ?? ''));
+  f.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      f.requestSubmit();
+    }
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pergunta = f.pergunta.value.trim();
+    if (!pergunta) return;
+    const resposta = f.resposta.value.trim();
+    const botao = f.querySelector('[type="submit"]');
+    botao.disabled = true;
+    botao.textContent = 'Salvando…';
+    try {
+      const arquivo = f.anexo.files[0];
+      const materialId = arquivo ? await anexarMaterialDuvida(m, arquivo, { cadeiraId, assunto, pergunta }) : '';
+      st.focarRapida = true;
+      await adicionar('Duvidas', {
+        id: novoId('D'), criada: m.hoje, cadeira_id: cadeiraId, assunto, pergunta, resposta, link: f.link.value.trim(), fonte: f.fonte.value.trim(),
+        status: resposta ? 'Sanada' : 'Aberta', sanada_em: resposta ? m.hoje : '', sessao_id: st.sessaoId, fila: '', material_id: materialId,
+      });
+      aviso(resposta ? 'Dúvida salva como sanada.' : 'Dúvida salva.');
+    } catch (falha) {
+      st.focarRapida = false;
+      botao.disabled = false;
+      botao.textContent = 'Salvar dúvida';
+      aviso(falha.message);
+    }
+  });
+}
+
+// ── Flashcards do assunto ──────────────────────────────────────────────
+
+function painelFlashcards(m, cadeiraId, assunto) {
+  const daqui = (c) => c.cadeiraId === cadeiraId && mesmoAssunto(c.assunto, assunto);
+  const todos = m.cartoes.filter(daqui);
+  const fila = montarFila(m, daqui);
+  const recentes = [...todos].sort((a, b) => String(b.criado).localeCompare(String(a.criado))).slice(0, 8);
+  return `
+    <header class="est-cabeca"><h2>${icone('flashcard', 'ic-mini')} Flashcards do assunto</h2>
+      <span class="est-cabeca-botoes"><button class="btn-mini" data-novo-cartao>+ Flashcard</button></span></header>
+    <div class="kpis est-kpis">
+      <div class="kpi"><span class="kpi-valor">${todos.length}</span><span class="kpi-rotulo">no assunto</span></div>
+      <div class="kpi"><span class="kpi-valor">${fila.length}</span><span class="kpi-rotulo">para hoje</span></div>
+      <div class="kpi"><span class="kpi-valor">${todos.reduce((t, c) => t + (Number(c.revisoes) || 0), 0)}</span><span class="kpi-rotulo">respostas</span></div>
+    </div>
+    <div class="bq-acoes">
+      <button class="btn btn-principal" data-revisar-cartoes ${fila.length ? '' : 'disabled'}>Revisar os de hoje${fila.length ? ` (${fila.length})` : ''}</button>
+      <button class="btn" data-revisar-todos ${todos.length ? '' : 'disabled'}>Revisar todos do assunto</button>
+    </div>
+    ${recentes.length ? `<p class="sug-grupo">Mais recentes</p><ul class="lista-simples empilhada">${recentes.map((c) => `<li><span>${esc(String(c.frente).slice(0, 140))}</span></li>`).join('')}</ul>`
+      : vazio('Nenhum flashcard neste assunto ainda. Crie um ou transforme uma dúvida em cartão.')}`;
+}
+
+// ── Questões: placar, link da lista e as que errei ─────────────────────
+
+function painelQuestoes(m, cadeiraId, assunto) {
+  const hoje = m.questoes.filter((q) => q.cadeiraId === cadeiraId && mesmoAssunto(q.assunto, assunto) && q.data === m.hoje);
+  const certas = hoje.filter((q) => /acert/i.test(q.resultado)).length;
+  const lista = st.listaQuestoes ?? '';
+  return `
+    <header class="est-cabeca"><h2>${icone('questoes', 'ic-mini')} Questões</h2>
+      <span class="meta">${hoje.length ? `Hoje: ${hoje.length} feitas · ${Math.round((certas / hoje.length) * 100)}% certas` : 'Nenhuma registrada hoje neste assunto'}</span></header>
+    <form class="est-lista-questoes" data-lista-questoes>
+      <input name="lista" value="${esc(lista)}" placeholder="Lista de hoje: link do PDF ou site, ou o nome (ex.: Mediciner, prova 2024.1)" aria-label="Lista de questões">
+      ${/^https?:\/\//.test(lista) ? `<a class="btn-mini" href="${esc(lista)}" target="_blank" rel="noopener">${icone('externo', 'ic-mini')} Abrir</a>` : ''}
+    </form>
+    <form class="est-placar" data-placar>
+      <label>Certas<input name="certas" type="number" min="0" inputmode="numeric"></label>
+      <label>Erradas<input name="erradas" type="number" min="0" inputmode="numeric"></label>
+      <label>Chutes certos<input name="chutes" type="number" min="0" inputmode="numeric"></label>
+      <label>Tempo (min)<input name="minutos" type="number" min="0" inputmode="numeric"></label>
+      <button class="btn btn-principal" type="submit">Registrar placar</button>
+    </form>
+    <form class="est-errei" data-errei>
+      <label for="errei-texto"><b>Questão que errei</b> <small class="meta">cole o enunciado com as alternativas; vai para o caderno de erros</small></label>
+      <textarea id="errei-texto" name="texto" rows="4" placeholder="Cole aqui a questão inteira"></textarea>
+      <div class="edr-linha">
+        <input name="marcada" placeholder="Minha resposta (ex.: C)" aria-label="Minha resposta" maxlength="2">
+        <input name="gabarito" placeholder="Gabarito (ex.: B)" aria-label="Gabarito" maxlength="2">
+        <input name="motivo" placeholder="Por que errei?" aria-label="Motivo do erro">
+      </div>
+      <div class="edr-pe"><span></span><button class="btn" type="submit">Guardar questão errada</button></div>
+    </form>
+    <div class="bq-acoes">
+      <a class="btn" href="${rotaEstudar(cadeiraId, assunto)}/fixacao">Questões guardadas (fixação)</a>
+      <button class="btn" data-banco-questoes>${icone('livro', 'ic-mini')} Banco de questões</button>
+      <button class="btn" data-questao-completa>Registrar uma questão com detalhes</button>
+    </div>
+    <p class="meta">Dúvidas que surgirem: use o painel <b>Dúvidas</b> (ao lado ou embaixo).</p>`;
+}
+
+function ligarModos(el, m, cadeiraId, assunto) {
+  ligarDuvidaRapida(el, m, cadeiraId, assunto);
+  el.querySelector('[data-novo-cartao]')?.addEventListener('click', () => novoCartao(m, { cadeiraId, assunto }));
+  el.querySelector('[data-revisar-cartoes]')?.addEventListener('click', () => estudarAssunto(m, cadeiraId, assunto));
+  el.querySelector('[data-revisar-todos]')?.addEventListener('click', () => estudarAssunto(m, cadeiraId, assunto, { todos: true }));
+  el.querySelector('[data-lista-questoes]')?.addEventListener('submit', (e) => e.preventDefault());
+  el.querySelector('[data-lista-questoes] input')?.addEventListener('change', (e) => {
+    st.listaQuestoes = e.target.value.trim();
+    render(el, m, [cadeiraId, assunto]);
+  });
+  el.querySelector('[data-placar]')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const total = await registrarTotais({ certas: f.certas.value, erradas: f.erradas.value, chutes: f.chutes.value, minutos: f.minutos.value, data: m.hoje, cadeira_id: cadeiraId, assunto, fonte: st.listaQuestoes ?? '' });
+      aviso(`${total} questões registradas.`);
+    } catch (falha) {
+      aviso(falha.message);
+    }
+  });
+  el.querySelector('[data-errei]')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const texto = f.texto.value.trim();
+    if (!texto) return aviso('Cole a questão primeiro.');
+    const { enunciado, alternativas } = separarQuestao(texto);
+    try {
+      await adicionar('Questoes', {
+        id: novoId('Q'), data: m.hoje, cadeira_id: cadeiraId, assunto, fonte: st.listaQuestoes ?? '', resultado: 'Errou', confianca: '3', motivos: '',
+        obs: f.motivo.value.trim(), enunciado, alternativas: alternativas.join('\n'), marcada: f.marcada.value.trim().toUpperCase(), gabarito: f.gabarito.value.trim().toUpperCase(),
+      });
+      aviso('Questão errada guardada no caderno de erros.');
+    } catch (falha) {
+      aviso(falha.message);
+    }
+  });
+  el.querySelector('[data-banco-questoes]')?.addEventListener('click', async () => (await import('./bancoQuestoes.js')).abrirBanco(m, { cadeiraId, assunto, finalidade: 'fixacao', momento: 'estudar' }));
+  el.querySelector('[data-questao-completa]')?.addEventListener('click', () => novaQuestao(m, { cadeiraId, assunto, fonte: st.listaQuestoes ?? '' }));
+}
+
 
 // ── Produção (resumativo) ──────────────────────────────────────────────
 
@@ -187,7 +528,7 @@ function painelDuvidas(m, cadeiraId, assunto) {
   const grav = (d) => gravacaoDe(m, { aulaId: d.aulaId, sessaoId: d.sessaoId });
   return `
     <header class="est-cabeca"><h2>${icone('duvidas', 'ic-mini')} Dúvidas <small class="meta">${todas.filter((d) => !d.sanada).length} abertas</small></h2></header>
-    <form class="est-nova-duvida" data-nova-duvida><input name="pergunta" class="filtro-texto" placeholder="Nova dúvida (só a pergunta)" aria-label="Nova dúvida"><button class="btn-mini" type="submit">Salvar</button></form>
+    ${st.modo === 'duvidas' ? '' : `<form class="est-nova-duvida" data-nova-duvida><input name="pergunta" class="filtro-texto" placeholder="Nova dúvida (só a pergunta)" aria-label="Nova dúvida"><button class="btn-mini" type="submit">Salvar</button></form>`}
     <div class="chips est-filas" role="group" aria-label="Fila">${[['todas', 'Todas'], ...FILAS_DUVIDA.map((f) => [f.id, f.nome.split(' ')[0]]), ['sem', 'Sem classificação']].map(([v, t]) => `<button class="chip ${st.filtroFila === v ? 'ativo' : ''}" data-fila-filtro="${v}">${esc(t)}</button>`).join('')}</div>
     ${fila.length ? `<ol class="est-duvidas-lista">${fila.map((d) => {
       const g = grav(d);
@@ -215,29 +556,41 @@ function painelDuvidas(m, cadeiraId, assunto) {
 
 function ligar(el, m, cadeiraId, assunto) {
   const corpo = el.querySelector('.estudar-corpo');
-  // Abas (no iPad em pé): só esconde/mostra — o rascunho e a rolagem ficam
-  el.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => {
-    st.aba = b.dataset.aba;
-    if (st.aba !== 'producao') st.painel = st.aba;
-    corpo.dataset.abaAtual = st.aba;
-    corpo.dataset.painel = st.painel;
-    el.querySelectorAll('[data-aba]').forEach((x) => {
-      x.classList.toggle('ativa', x === b);
-      x.setAttribute('aria-selected', String(x === b));
-    });
-    el.querySelectorAll('[data-painel-lado]').forEach((x) => x.classList.toggle('ativo', x.dataset.painelLado === st.painel));
+  estudoAtual = { m, cadeiraId, assunto };
+  desenharRelogio();
+  // Formas de estudar: troca o centro (o rascunho do resumativo fica guardado no aparelho)
+  el.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', async () => {
+    if (st.modo === b.dataset.modo) return;
+    if (st.modo === 'resumativo') {
+      clearTimeout(st.timer);
+      salvarProducao(m, cadeiraId, assunto);
+    }
+    st.modo = b.dataset.modo;
+    render(el, m, [cadeiraId, assunto]);
   }));
   el.querySelectorAll('[data-painel-lado]').forEach((b) => b.addEventListener('click', () => {
     st.painel = b.dataset.painelLado;
     corpo.dataset.painel = st.painel;
     el.querySelectorAll('[data-painel-lado]').forEach((x) => x.classList.toggle('ativo', x === b));
   }));
+  el.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
+    corpo.dataset.layout = b.dataset.layout;
+    try {
+      localStorage.setItem(CHAVE_LAYOUT, b.dataset.layout);
+    } catch {
+      /* sem armazenamento */
+    }
+    el.querySelectorAll('[data-layout]').forEach((x) => x.classList.toggle('ativo', x === b));
+  }));
+  el.querySelector('[data-foco]').addEventListener('click', (e) => e.currentTarget.classList.toggle('ativo', alternarFoco()));
+  ligarNotas(el.querySelector('.est-notas'), m);
+  ligarModos(el, m, cadeiraId, assunto);
 
   // Objetivo da sessão
   el.querySelector('[data-objetivo]').addEventListener('change', (e) => marcarSessao(m, st.sessaoId, { objetivo: e.target.value.trim() }).catch((f) => aviso(f.message)));
 
   // Resumativo: rascunho no aparelho na hora, planilha em instantes
-  ligarFormatacao(el.querySelector('.est-etapas'));
+  if (el.querySelector('.est-etapas')) ligarFormatacao(el.querySelector('.est-etapas'));
   el.querySelectorAll('[data-etapa]').forEach((t) => t.addEventListener('input', () => {
     st.salvo = 'rascunho';
     desenharSalvo(el);
@@ -252,15 +605,15 @@ function ligar(el, m, cadeiraId, assunto) {
     if (st.producaoId) marcarSessao(m, st.sessaoId, { registro_id: st.producaoId }).catch(() => {});
     render(el, m, [cadeiraId, assunto]);
   });
-  el.querySelector('[data-novo-resumativo]').addEventListener('click', async () => {
+  el.querySelector('[data-novo-resumativo]')?.addEventListener('click', async () => {
     clearTimeout(st.timer);
     await salvarProducao(m, cadeiraId, assunto);
     st.producaoId = '';
     apagarRascunho('novo');
     render(el, m, [cadeiraId, assunto]);
   });
-  el.querySelector('[data-anexar-resumativo]').addEventListener('click', () => novoMaterial(m, { cadeiraId, assunto, tipo: 'Resumativo', proveniencia: 'estudante', sessaoId: st.sessaoId, aoSalvo: () => avisarMudanca() }));
-  el.querySelector('[data-concluir-resumativo]').addEventListener('click', async () => {
+  el.querySelector('[data-anexar-resumativo]')?.addEventListener('click', () => novoMaterial(m, { cadeiraId, assunto, tipo: 'Resumativo', proveniencia: 'estudante', sessaoId: st.sessaoId, aoSalvo: () => avisarMudanca() }));
+  el.querySelector('[data-concluir-resumativo]')?.addEventListener('click', async () => {
     clearTimeout(st.timer);
     await salvarProducao(m, cadeiraId, assunto, { concluir: true });
     await marcarSessao(m, st.sessaoId, { proxima_acao: 'fixacao' }).catch(() => {});
@@ -273,6 +626,10 @@ function ligar(el, m, cadeiraId, assunto) {
   el.querySelectorAll('[data-ver-material]').forEach((b) => b.addEventListener('click', () => abrirMaterial(m, m.materiais.find((x) => x.id === b.dataset.verMaterial))));
   el.querySelectorAll('[data-citar]').forEach((b) => b.addEventListener('click', async () => {
     const x = m.materiais.find((y) => y.id === b.dataset.citar);
+    if (st.modo !== 'resumativo') {
+      st.modo = 'resumativo';
+      render(el, m, [cadeiraId, assunto]);
+    }
     const campo = el.querySelector('.est-etapa:focus-within textarea') ?? el.querySelectorAll('[data-etapa]')[1] ?? el.querySelector('[data-etapa]');
     campo.setRangeText(`\n[Fonte: ${x.titulo}${x.localizacao ? `, ${x.localizacao}` : ''}]`, campo.selectionStart, campo.selectionEnd, 'end');
     campo.dispatchEvent(new Event('input', { bubbles: true }));
@@ -281,21 +638,12 @@ function ligar(el, m, cadeiraId, assunto) {
       p.fontes.push(x.id);
       await atualizar('Producoes', p.id, { fontes: p.fontes.join('; ') }, { silencioso: true }).catch(() => {});
     }
-    if (st.aba !== 'producao') el.querySelector('[data-aba="producao"]').click();
   }));
 
   ligarDuvidas(el, m, cadeiraId, assunto);
 
   // Concluir sessão
-  el.querySelector('[data-concluir]').addEventListener('click', async () => {
-    clearTimeout(st.timer);
-    await salvarProducao(m, cadeiraId, assunto);
-    await encerrarSessao(m, st.sessaoId, { proximaAcao: 'revisar' }).catch((e) => aviso(e.message));
-    aviso('Sessão concluída. O Código M propõe a retomada quando for a hora.');
-    st = null;
-    avisarMudanca();
-    location.hash = '#/inicio';
-  });
+  el.querySelector('[data-concluir]').addEventListener('click', () => concluirSessao(m, cadeiraId, assunto));
 }
 
 /** Redesenha só o painel de dúvidas (filtro, abrir uma dúvida) sem mexer no resto. */
@@ -311,7 +659,7 @@ function ligarDuvidas(el, m, cadeiraId, assunto) {
     st.filtroFila = b.dataset.filaFiltro;
     redesenharDuvidas(raiz, m, cadeiraId, assunto);
   }));
-  el.querySelector('[data-nova-duvida]').addEventListener('submit', async (e) => {
+  el.querySelector('[data-nova-duvida]')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const pergunta = e.target.pergunta.value.trim();
     if (!pergunta) return;
