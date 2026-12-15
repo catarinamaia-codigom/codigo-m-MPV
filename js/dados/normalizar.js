@@ -120,7 +120,8 @@ export function lerConfig(linhas = []) {
     })(),
     motivosDuvida: comPadroes((grupos.motivo_duvida ?? []).map((i) => i.chave).filter(Boolean), ['Errei questão', 'Não conhecia', 'Curiosidade']),
     tiposAtividade: comPadroes((grupos.tipo_atividade ?? []).map((i) => i.chave).filter(Boolean), [
-      'Estudo', 'Escrevendo trabalho', 'Atividade extra', 'Atividade estratégica', 'Atividade de foco residência',
+      'Estudo', 'Solucionar dúvidas', 'Resolver questões', 'Responder flashcards', 'Fazer infográfico', 'Leitura de artigo', 'Procurar artigos',
+      'Escrevendo trabalho', 'Atividade extra', 'Atividade estratégica', 'Atividade de foco residência',
     ]),
     perguntasAtivas: (grupos.pergunta_ativa ?? []).map((i) => i.valor || i.chave).filter(Boolean),
     // Roteiro do resumativo (aba Config, grupo "resumativo": uma linha por passo, na ordem). Editável para amadurecer com o uso.

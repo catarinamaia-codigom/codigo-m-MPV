@@ -217,6 +217,23 @@ export function novaPendencia(m, { cadeiraId = '' } = {}) {
  * pergunta/tentativa/motivo: rascunho vindo do modo aula ("Formulário completo").
  * aoSalvo(campos): avisa quem abriu (o modo aula conta a dúvida como salva).
  */
+/**
+ * Arquivo anexado a uma dúvida: vai para o Drive e vira material do assunto
+ * (tipo "Material de dúvida", subtópico próprio). Devolve o id do material.
+ */
+export async function anexarMaterialDuvida(m, anexo, { cadeiraId = '', assunto = '', pergunta = '', progresso = () => {} } = {}) {
+  const ra = await guardarArquivo(m, anexo, { cadeiraId, assunto, categoria: 'duvida', tipo: 'Material de duvida', progresso, sufixo: Date.now().toString(36) });
+  const idMat = novoId('M');
+  const linha = {
+    id: idMat, criado: m.hoje, cadeira_id: cadeiraId, assunto, tipo: 'Material de dúvida', titulo: anexo.name.replace(/\.[^.]+$/, ''),
+    link: ra.simulado ? ra.id : ra.link, origem: 'Minha', obs: `Anexado à dúvida: ${String(pergunta).slice(0, 120)}`, drive_id: ra.simulado ? '' : ra.id, hash: ra.hash ?? '', nome_original: anexo.name,
+  };
+  if (!ra.simulado) lembrarEnvio({ driveId: ra.id, aba: 'Materiais', linha, titulo: linha.titulo });
+  await adicionar('Materiais', linha, { silencioso: true });
+  if (!ra.simulado) esquecerEnvio(ra.id);
+  return idMat;
+}
+
 export function novaDuvida(m, { cadeiraId = '', assunto = '', materialId = '', pergunta = '', tentativa = '', motivo = '', aoSalvo = null } = {}) {
   abrirFormulario({
     titulo: 'Nova dúvida',
@@ -250,15 +267,7 @@ export function novaDuvida(m, { cadeiraId = '', assunto = '', materialId = '', p
       const { imagem, anexo, ...campos } = v;
       const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
       if (anexo) {
-        const ra = await guardarArquivo(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Material de duvida', progresso, sufixo: Date.now().toString(36) });
-        const idMat = novoId('M');
-        const linha = {
-          id: idMat, criado: m.hoje, cadeira_id: v.cadeira_id, assunto: v.assunto, tipo: 'Material de dúvida', titulo: anexo.name.replace(/\.[^.]+$/, ''),
-          link: ra.simulado ? ra.id : ra.link, origem: 'Minha', obs: `Anexado à dúvida: ${d.pergunta.slice(0, 120)}`, drive_id: ra.simulado ? '' : ra.id, hash: ra.hash ?? '', nome_original: anexo.name,
-        };
-        if (!ra.simulado) lembrarEnvio({ driveId: ra.id, aba: 'Materiais', linha, titulo: linha.titulo });
-        await adicionar('Materiais', linha, { silencioso: true });
-        if (!ra.simulado) esquecerEnvio(ra.id);
+        const idMat = await anexarMaterialDuvida(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, pergunta: v.pergunta, progresso });
         if (!campos.material_id) campos.material_id = idMat;
       }
       await adicionar('Duvidas', { id: novoId('D'), criada: m.hoje, status: 'Aberta', ...campos, imagem: r?.id ?? '' });
@@ -291,15 +300,7 @@ export function responderDuvida(m, d, { resposta = d.resposta } = {}) {
       const { imagem, anexo, ...campos } = v;
       const r = imagem && (await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Duvida', progresso, sufixo: Date.now().toString(36) }));
       if (anexo) {
-        const ra = await guardarArquivo(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'duvida', tipo: 'Material de duvida', progresso, sufixo: Date.now().toString(36) });
-        const idMat = novoId('M');
-        const linha = {
-          id: idMat, criado: m.hoje, cadeira_id: v.cadeira_id, assunto: v.assunto, tipo: 'Material de dúvida', titulo: anexo.name.replace(/\.[^.]+$/, ''),
-          link: ra.simulado ? ra.id : ra.link, origem: 'Minha', obs: `Anexado à dúvida: ${d.pergunta.slice(0, 120)}`, drive_id: ra.simulado ? '' : ra.id, hash: ra.hash ?? '', nome_original: anexo.name,
-        };
-        if (!ra.simulado) lembrarEnvio({ driveId: ra.id, aba: 'Materiais', linha, titulo: linha.titulo });
-        await adicionar('Materiais', linha, { silencioso: true });
-        if (!ra.simulado) esquecerEnvio(ra.id);
+        const idMat = await anexarMaterialDuvida(m, anexo, { cadeiraId: v.cadeira_id, assunto: v.assunto, pergunta: d.pergunta, progresso });
         if (!campos.material_id) campos.material_id = idMat;
       }
       // Mudou a cadeira ou o assunto: o print que já estava no Drive acompanha
@@ -353,6 +354,23 @@ export function novaQuestao(m, { cadeiraId = '', assunto = '', fonte = '' } = {}
  * tempo total do bloco. Vira uma linha por questão (para entrar no acerto e
  * no domínio), com o tempo dividido igualmente.
  */
+export async function registrarTotais(v, { silencioso = false } = {}) {
+  const inteiro = (x) => Math.max(0, Math.floor(Number(String(x).replace(',', '.')) || 0));
+  const [certas, erradas, chutes] = [inteiro(v.certas), inteiro(v.erradas), inteiro(v.chutes)];
+  const total = certas + erradas + chutes;
+  if (!total) throw new Error('Informe pelo menos uma questão.');
+  if (total > 500) throw new Error('Mais de 500 de uma vez? Divida em blocos menores.');
+  const segundos = Math.round((Number(String(v.minutos).replace(',', '.')) || 0) * 60 / total) || '';
+  const base = { data: v.data, cadeira_id: v.cadeira_id, assunto: v.assunto, fonte: v.fonte, motivos: '', obs: v.obs || 'Registro pelos totais', tempo_s: segundos, formato: 'totais' };
+  const linhas = [
+    ...Array.from({ length: certas }, () => ({ resultado: 'Acertou', confianca: '4' })),
+    ...Array.from({ length: erradas }, () => ({ resultado: 'Errou', confianca: '3' })),
+    ...Array.from({ length: chutes }, () => ({ resultado: 'Chutou', confianca: '2' })),
+  ].map((x) => ({ id: novoId('Q'), ...base, ...x }));
+  await adicionarVarias('Questoes', linhas, silencioso ? { silencioso: true } : undefined);
+  return total;
+}
+
 export function questoesPorTotais(m, { cadeiraId = '', assunto = '', fonte = '' } = {}) {
   abrirFormulario({
     titulo: 'Registrar questões pelos totais',
@@ -375,19 +393,7 @@ export function questoesPorTotais(m, { cadeiraId = '', assunto = '', fonte = '' 
     },
     textoBotao: 'Registrar',
     aoSalvar: async (v) => {
-      const inteiro = (x) => Math.max(0, Math.floor(Number(String(x).replace(',', '.')) || 0));
-      const [certas, erradas, chutes] = [inteiro(v.certas), inteiro(v.erradas), inteiro(v.chutes)];
-      const total = certas + erradas + chutes;
-      if (!total) throw new Error('Informe pelo menos uma questão.');
-      if (total > 500) throw new Error('Mais de 500 de uma vez? Divida em blocos menores.');
-      const segundos = Math.round((Number(String(v.minutos).replace(',', '.')) || 0) * 60 / total) || '';
-      const base = { data: v.data, cadeira_id: v.cadeira_id, assunto: v.assunto, fonte: v.fonte, motivos: '', obs: 'Registro pelos totais', tempo_s: segundos, formato: 'totais' };
-      const linhas = [
-        ...Array.from({ length: certas }, () => ({ resultado: 'Acertou', confianca: '4' })),
-        ...Array.from({ length: erradas }, () => ({ resultado: 'Errou', confianca: '3' })),
-        ...Array.from({ length: chutes }, () => ({ resultado: 'Chutou', confianca: '2' })),
-      ].map((x) => ({ id: novoId('Q'), ...base, ...x }));
-      await adicionarVarias('Questoes', linhas);
+      const total = await registrarTotais(v);
       aviso(`${total} questões registradas ${onde()}.`);
     },
   });

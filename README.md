@@ -119,6 +119,17 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 - **Dúvidas › Copiar para a IA**: copia as dúvidas em aberto (com os filtros) por cadeira e assunto, com o pedido de resposta
   objetiva, completa, como cai em prova (UPE, ENAMED, Residência) e fontes (PubMed e livros), no formato que o Código M mostra.
 
+**Pendências de 15/12 (fase 3), área de Estudar:**
+- **Formas de estudar** no mesmo lugar: Resumativo, Dúvidas, Flashcards (os do assunto, revisar os de hoje ou todos) e
+  Questões (placar de certas/erradas/chutes/tempo, link ou nome da lista, colar a questão que errou para o caderno de erros).
+- **Dúvidas: escrever e sanar** num só formulário: pergunta, resposta (com resposta entra como sanada), link, fonte e anexo.
+  Ctrl+Enter salva e já volta para a próxima.
+- **Cronômetro** do estudo no topo. Depois de 40 min sem mexer na plataforma, pausa e pergunta: continuar contando tudo,
+  continuar sem a pausa ou parar e registrar. O tempo vai para a aba `Atividades` (formato "tempo de estudo") ao concluir.
+- **Fontes, Notas e Dúvidas** ao lado, embaixo ou escondidas (lembrado no navegador). **Foco** esconde o menu e o resto.
+- **Material aberto ao lado**: arraste a borda esquerda para aumentar ou diminuir (duplo clique volta ao normal); botão de foco.
+- Mais tipos de atividade: solucionar dúvidas, resolver questões, responder flashcards, fazer infográfico, ler e procurar artigos.
+
 **Pendências de 14/12 (fase 2):**
 - **Flashcards**: card **Para hoje** com a fila separada por cadeira e assunto (cada grupo com Revisar), número de
   **respondidos**, **revisão curta** de 5, 10 ou 15 minutos (para quando o tempo acaba), **Erro no cartão** durante a revisão
