@@ -1,23 +1,77 @@
-// SIMULAÇÃO PARA UM AMIGO — calculadora separada, só na memória da tela.
+// NOTAS DE AMIGOS — calculadora separada das suas notas.
 // Usa os mesmos módulos, cadeiras e avaliações (nome e quanto vale) da
-// Catarina, mas com as notas em branco para digitar as do amigo. Nada é
-// gravado na planilha; some ao recarregar a página ou ao clicar em "Zerar".
+// Catarina, com as notas em branco para digitar as do amigo. Cada amigo com
+// nome fica guardado na planilha (aba Amigos, notas num JSON) e volta depois.
+// As suas notas nunca mudam aqui.
 
 import { esc } from '../util/texto.js';
 import { icone } from '../ui/icones.js';
 import { calcularMedia, mediaAtual, mediaGeral, combinarModulo } from '../regras/notas.js';
+import { adicionar, atualizar, novoId, emSimulacao } from '../dados/dataSource.js';
+import { agora } from '../dados/sessoes.js';
+import { aviso } from '../ui/componentes.js';
 import { itensDe, painelMinimo, SITUACAO, n2, modulosDoCurso, cadeirasDoModulo } from './notas.js';
 
-let amigo = null; // { nome, itens: { [moduloOuCadeiraId]: [{nome, vale, nota}] } }
+let amigo = null; // { id, nome, itens: { [moduloOuCadeiraId]: [{nome, vale, nota}] } }
+let estadoSalvo = 'ok'; // ok | salvando | erro | sem-nome
+let timer = null;
 
-function iniciar(m) {
+/** Começa um amigo novo (avaliações das suas, notas em branco) ou abre um salvo. */
+function iniciar(m, salvo = null) {
   const itens = {};
   for (const mod of modulosDoCurso(m)) {
     for (const id of [mod.id, ...cadeirasDoModulo(m, mod.id).map((c) => c.id)]) {
-      itens[id] = itensDe(m, id).itens.filter((it) => !it.bonus).map((it) => ({ nome: it.nome, vale: it.vale, nota: null }));
+      itens[id] = Array.isArray(salvo?.notas?.[id])
+        ? salvo.notas[id].map((it) => ({ nome: String(it.nome ?? 'Avaliação'), vale: Number(it.vale) || 0, nota: it.nota === null || it.nota === '' || it.nota === undefined ? null : Number(it.nota) }))
+        : itensDe(m, id).itens.filter((it) => !it.bonus).map((it) => ({ nome: it.nome, vale: it.vale, nota: null }));
     }
   }
-  amigo = { nome: '', itens };
+  amigo = { id: salvo?.id ?? '', nome: salvo?.nome ?? '', itens };
+  estadoSalvo = salvo ? 'ok' : 'sem-nome';
+}
+
+/** Grava o amigo na planilha (cria na primeira vez que tem nome). */
+async function salvar(m) {
+  clearTimeout(timer);
+  timer = null;
+  if (!amigo?.nome) {
+    estadoSalvo = 'sem-nome';
+    return desenharSalvo();
+  }
+  const alvo = amigo;
+  const linha = { nome: alvo.nome, atualizado: agora(), notas: JSON.stringify(alvo.itens) };
+  estadoSalvo = 'salvando';
+  desenharSalvo();
+  try {
+    m.amigos ??= [];
+    if (!alvo.id) {
+      alvo.id = novoId('AM');
+      await adicionar('Amigos', { id: alvo.id, criado: linha.atualizado, status: '', ...linha }, { silencioso: true });
+      m.amigos.push({ id: alvo.id, nome: alvo.nome, criado: linha.atualizado, atualizado: linha.atualizado, notas: alvo.itens, status: '' });
+      m.amigos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    } else {
+      await atualizar('Amigos', alvo.id, linha, { silencioso: true });
+      const a = m.amigos.find((x) => x.id === alvo.id);
+      if (a) Object.assign(a, { nome: alvo.nome, atualizado: linha.atualizado, notas: JSON.parse(linha.notas) });
+    }
+    estadoSalvo = 'ok';
+  } catch (e) {
+    estadoSalvo = 'erro';
+    aviso(`Não salvou as notas de ${alvo.nome}: ${e.message}`);
+  }
+  desenharSalvo();
+}
+const agendar = (m) => {
+  clearTimeout(timer);
+  timer = setTimeout(() => salvar(m), 700);
+};
+
+function desenharSalvo() {
+  const alvo = document.querySelector('[data-amigo-salvo]');
+  if (!alvo) return;
+  alvo.className = `meta amigo-salvo ${estadoSalvo}`;
+  alvo.textContent = estadoSalvo === 'salvando' ? 'Salvando…' : estadoSalvo === 'erro' ? 'Não salvou (tente de novo)'
+    : estadoSalvo === 'sem-nome' ? 'Escreva o nome para guardar' : emSimulacao() ? 'Simulação: nada é salvo' : 'Salvo na planilha';
 }
 
 const paraCalculo = (lista) => lista.filter((it) => it.vale > 0).map((it) => ({ ...it, peso: it.vale, bonus: false }));
@@ -76,23 +130,32 @@ function blocoModulo(m, mod) {
 }
 
 export function renderAmigo(el, m, { sair }) {
-  if (!amigo) iniciar(m);
+  if (!amigo) {
+    // Abre direto no último amigo usado, se houver
+    iniciar(m, (m.amigos ?? []).slice().sort((a, b) => String(b.atualizado).localeCompare(String(a.atualizado)))[0] ?? null);
+  }
   const modulos = modulosDoCurso(m);
   const g = mediaGeral(modulos.map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcular(m, mod).r), cadeiras: [] })));
   const aprov = m.config.notas.mediaAprovacao;
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
-      <div><p class="sobretitulo">Nada aqui é gravado · suas notas não mudam</p><h1>Simulação para um amigo</h1></div>
+      <div><p class="sobretitulo">Guardadas à parte · suas notas não mudam</p><h1>Notas de amigos</h1></div>
       <div class="acoes-topo">
-        <button class="btn" data-zerar>Zerar simulação</button>
+        ${amigo.id ? '<button class="btn btn-perigo" data-excluir-amigo>Excluir amigo</button>' : ''}
+        <button class="btn" data-zerar>Limpar notas</button>
         <button class="btn" data-sair>${icone('anterior', 'ic-mini')} Voltar às minhas notas</button>
       </div>
     </header>
+    <nav class="chips amigos-lista" aria-label="Amigos salvos">
+      ${(m.amigos ?? []).map((a) => `<button class="chip ${a.id === amigo.id ? 'ativo' : ''}" data-amigo="${esc(a.id)}">${icone('pessoa', 'ic-mini')} ${esc(a.nome)}</button>`).join('')}
+      <button class="chip ${amigo.id ? '' : 'ativo'}" data-novo-amigo>+ Novo amigo</button>
+    </nav>
     <section class="cartao media-geral">
       <div class="media-geral-total">
-        <label class="meta" for="nome-amigo">Nome do amigo (opcional)</label>
+        <label class="meta" for="nome-amigo">Nome do amigo</label>
         <input id="nome-amigo" class="entrada-amigo entrada-nome" value="${esc(amigo.nome)}" placeholder="Ex.: Ana">
+        <small data-amigo-salvo></small>
       </div>
       <div class="media-geral-total">
         <span class="meta">Média geral${amigo.nome ? ` de ${esc(amigo.nome)}` : ''}</span>
@@ -101,7 +164,7 @@ export function renderAmigo(el, m, { sair }) {
       </div>
       <ul class="media-geral-modulos">${g.modulos.map((x) => `<li><span>${esc(x.nome)}</span><b>${n2(x.valor)}</b>${x.valor !== null && !x.fechada ? '<small class="meta">parcial</small>' : ''}</li>`).join('')}</ul>
     </section>
-    <p class="nota">As avaliações vêm das suas (nome e quanto vale), com as notas em branco. Ajuste, tire ou acrescente o que for diferente para o seu amigo. Deixe a nota em branco se ainda não saiu: o quadro mostra a nota mínima que ele precisa.</p>
+    <p class="nota">Cada amigo fica salvo na sua planilha (aba Amigos): é só escrever o nome e as notas. As avaliações vêm das suas (nome e quanto vale), com as notas em branco. Ajuste, tire ou acrescente o que for diferente para o seu amigo. Deixe a nota em branco se ainda não saiu: o quadro mostra a nota mínima que ele precisa.</p>
     ${modulos.map((mod) => blocoModulo(m, mod)).join('')}`;
 
   const redesenhar = () => {
@@ -110,13 +173,42 @@ export function renderAmigo(el, m, { sair }) {
     window.scrollTo(0, y);
   };
   el.querySelector('[data-sair]').addEventListener('click', sair);
+  desenharSalvo();
   el.querySelector('[data-zerar]').addEventListener('click', () => {
-    if (!confirm('Zerar a simulação do amigo? As notas digitadas aqui somem.')) return;
-    amigo = null;
+    if (!confirm(`Limpar as notas${amigo.nome ? ` de ${amigo.nome}` : ''}? As avaliações voltam a ser as suas, com as notas em branco.`)) return;
+    const { id, nome } = amigo;
+    iniciar(m);
+    Object.assign(amigo, { id, nome });
+    if (nome) agendar(m);
     redesenhar();
   });
-  el.querySelector('#nome-amigo').addEventListener('change', (ev) => {
+  el.querySelectorAll('[data-amigo]').forEach((b) => b.addEventListener('click', async () => {
+    if (timer) await salvar(m);
+    iniciar(m, (m.amigos ?? []).find((a) => a.id === b.dataset.amigo));
+    redesenhar();
+  }));
+  el.querySelector('[data-novo-amigo]').addEventListener('click', async () => {
+    if (timer) await salvar(m);
+    iniciar(m);
+    redesenhar();
+    el.querySelector('#nome-amigo')?.focus();
+  });
+  el.querySelector('[data-excluir-amigo]')?.addEventListener('click', async () => {
+    if (!confirm(`Excluir ${amigo.nome} e as notas dele(a)?`)) return;
+    clearTimeout(timer);
+    timer = null;
+    try {
+      await atualizar('Amigos', amigo.id, { status: 'Excluído' }, { silencioso: true });
+      m.amigos = (m.amigos ?? []).filter((a) => a.id !== amigo.id);
+      iniciar(m);
+      redesenhar();
+    } catch (e) {
+      aviso(e.message);
+    }
+  });
+  el.querySelector('#nome-amigo').addEventListener('change', async (ev) => {
     amigo.nome = ev.target.value.trim();
+    await salvar(m);
     redesenhar();
   });
   el.querySelectorAll('.amigo-grupo').forEach((grupo) => {
@@ -126,14 +218,17 @@ export function renderAmigo(el, m, { sair }) {
       const v = inp.value.trim().replace(',', '.');
       if (inp.dataset.campo === 'nome') it.nome = inp.value.trim() || 'Avaliação';
       else it[inp.dataset.campo] = v === '' ? (inp.dataset.campo === 'vale' ? 0 : null) : Number(v);
+      agendar(m);
       redesenhar();
     }));
     grupo.querySelectorAll('[data-remover]').forEach((b) => b.addEventListener('click', () => {
       lista.splice(Number(b.dataset.remover), 1);
+      agendar(m);
       redesenhar();
     }));
     grupo.querySelector('[data-add]').addEventListener('click', () => {
       lista.push({ nome: `Avaliação ${lista.length + 1}`, vale: 10, nota: null });
+      agendar(m);
       redesenhar();
     });
   });

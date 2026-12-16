@@ -1933,3 +1933,11 @@ body.vis-arrastando iframe { pointer-events: none; }
 .edr-colado { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 .edr-colado img { max-height: 96px; max-width: 160px; border-radius: 8px; border: 1px solid var(--linha); object-fit: contain; }
 .edr-colado span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Faixa "a conexão com o Google venceu": um toque renova, a tela continua */
+.faixa-reconectar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border: 1px solid var(--vermelho-borda); box-shadow: var(--sombra-pop); font-size: 14px; max-width: calc(100vw - 24px); }
+.amigos-lista { flex-wrap: wrap; margin-bottom: 12px; }
+.amigo-salvo { display: block; margin-top: 4px; }
+.amigo-salvo.erro { color: var(--vermelho-escuro); }
+.amigo-salvo.ok { color: var(--verde); }

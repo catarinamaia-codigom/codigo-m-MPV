@@ -51,6 +51,7 @@ export const COLUNAS = {
   Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
   // Notas rápidas do assunto/cadeira, de um material (local = página do slide ou minuto do vídeo) ou da aula
   Anotacoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'texto', 'ref_aba', 'ref_id', 'local', 'status'],
+  Amigos: ['id', 'nome', 'criado', 'atualizado', 'notas', 'status'],
 };
 export const ABAS = Object.keys(COLUNAS);
 /** Abas grandes, lidas só quando precisa (não pesam na abertura do site). */
@@ -58,7 +59,7 @@ export const ABAS_SOB_DEMANDA = ['BancoErros'];
 const ABAS_LIDAS = ABAS.filter((a) => !ABAS_SOB_DEMANDA.includes(a));
 
 /** Abas que NÃO recebem os dados de exemplo do JSON (começam vazias na planilha). */
-const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'];
+const ABAS_SEM_EXEMPLO = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Materiais', 'Cartoes', 'Revisoes', 'Convites', 'Assuntos', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes', 'Amigos'];
 
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
 

@@ -191,6 +191,12 @@ Print colado, prova antiga, PDF, questão própria ou do tutor. **Guardar não c
 Notas curtas da cadeira (sem assunto), do assunto, de um material (`ref_aba` = Materiais, `local` = página ou minuto) ou de uma
 questão revista (`ref_aba` = Questoes). `status` = Excluída esconde a nota. Data e hora em `criada` (AAAA-MM-DDTHH:MM).
 
+### Amigos (notas de amigos)
+`id | nome | criado | atualizado | notas | status`
+
+Tela Avaliações e notas › **Notas de amigos**. `notas` guarda, em JSON, as avaliações do amigo por módulo e cadeira
+(`{ "<id do módulo ou cadeira>": [{ "nome", "vale", "nota" }] }`). `status` = Excluído esconde o amigo. As suas notas não mudam.
+
 ### Atividades (retomadas e outras atividades do método)
 `id | data | momento | finalidade | formato | cadeira_id | assunto | ref_aba | ref_id | resultado | confianca | motivo | sessao_id | inicio | fim | obs`
 

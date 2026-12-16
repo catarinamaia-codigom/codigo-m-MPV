@@ -486,8 +486,23 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .filter((x) => x.id && x.texto && !/exclu/i.test(x.status))
     .sort((a, b) => b.criada.localeCompare(a.criada) || ordemId(b.id) - ordemId(a.id));
 
+  // Amigos (simulação de notas): as notas ficam num JSON por amigo
+  const amigos = (abas.Amigos ?? [])
+    .map((x) => {
+      let notas = {};
+      try {
+        notas = JSON.parse(txt(x.notas) || '{}') || {};
+      } catch {
+        notas = {};
+      }
+      return { id: txt(x.id), nome: txt(x.nome), criado: txt(x.criado), atualizado: txt(x.atualizado), notas, status: txt(x.status) };
+    })
+    .filter((x) => x.id && x.nome && !/exclu/i.test(x.status))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
   return {
     modo,
+    amigos,
     anotacoes,
     hoje: config.dataSimulada || hojeReal,
     config,
