@@ -119,6 +119,12 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 - **Dúvidas › Copiar para a IA**: copia as dúvidas em aberto (com os filtros) por cadeira e assunto, com o pedido de resposta
   objetiva, completa, como cai em prova (UPE, ENAMED, Residência) e fontes (PubMed e livros), no formato que o Código M mostra.
 
+**16/12:**
+- **Notas de amigos** (antes "Simular para um amigo"): cada amigo com nome fica salvo na aba `Amigos` e volta depois.
+  Chips com os amigos salvos, + Novo amigo, salvar sozinho a cada nota, Limpar notas e Excluir amigo.
+- Sessão: vencer a hora do acesso do Google não derruba mais o site. Só 3 h sem uso encerram; se vencer, a faixa
+  **Continuar** renova num toque, sem sair da tela.
+
 **Pendências de 15/12 (fase 3), área de Estudar:**
 - **Formas de estudar** no mesmo lugar: Resumativo, Dúvidas, Flashcards (os do assunto, revisar os de hoje ou todos) e
   Questões (placar de certas/erradas/chutes/tempo, link ou nome da lista, colar a questão que errou para o caderno de erros).

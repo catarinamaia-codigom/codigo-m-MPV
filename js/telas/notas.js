@@ -13,7 +13,7 @@ import { novaNota, novaAvaliacao, editarAvaliacao } from './formularios.js';
 import { novaCadeira } from './estrutura.js';
 import { renderAmigo } from './notasAmigo.js';
 
-let modoAmigo = false; // tela de simulação para um amigo (não grava nada)
+let modoAmigo = false; // tela de notas de amigos (salvas à parte, aba Amigos)
 import { linhaAvaliacao, ligarAvaliacoes } from './cadeiras.js';
 import { nomeCadeira } from '../dados/consultas.js';
 
@@ -250,7 +250,7 @@ export function render(el, m) {
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Média ${esc(String(m.config.notas.mediaAprovacao).replace('.', ','))} aprova · abaixo vai para a final (fecha ${esc(String(m.config.notas.mediaFinal).replace('.', ','))})</p><h1>Avaliações e notas</h1></div>
-      <div class="acoes-topo"><button class="btn" data-amigo>${icone('pessoa', 'ic-mini')} Simular para um amigo</button><button class="btn" data-avaliacao>${icone('calendario', 'ic-mini')} + Avaliação no calendário</button></div>
+      <div class="acoes-topo"><button class="btn" data-amigo>${icone('pessoa', 'ic-mini')} Notas de amigos</button><button class="btn" data-avaliacao>${icone('calendario', 'ic-mini')} + Avaliação no calendário</button></div>
     </header>
     ${blocoGeral(m)}
     <section class="cartao">

@@ -61,13 +61,14 @@ var COLUNAS_DELA = {
   Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status'],
   Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
   Anotacoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'texto', 'ref_aba', 'ref_id', 'local', 'status'],
+  Amigos: ['id', 'nome', 'criado', 'atualizado', 'notas', 'status'],
   Ajustes: ['aba', 'id', 'campos', 'atualizado'],
   Compartilhados: ['drive_id', 'em', 'status'],
 };
 // Abas dela lidas só quando precisa (não entram na leitura de toda entrada)
 var SOB_DEMANDA_DELA = { BancoErros: ['id', 'questao_id', 'banco_id', 'criado', 'dados'] };
 // Abas em que a aluna grava linhas novas (na planilha dela)
-var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'];
+var DELA = ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Cartoes', 'Revisoes', 'Avaliacoes', 'BancoErros', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes', 'Amigos'];
 // Abas da Catarina que a aluna lê (sem as pessoais: Estudos, Dúvidas, Notas…)
 var COMPARTILHADAS = ['Config', 'Modulos', 'Cadeiras', 'Aulas', 'Avaliacoes', 'Feriados', 'Materiais', 'Cartoes', 'Assuntos'];
 // Campos pessoais de linhas compartilhadas: cada uma tem o seu (vão para Ajustes)
@@ -309,7 +310,7 @@ function montarVisaoAluna_(daDona, minhas, pessoa) {
   abas.Avaliacoes = abas.Avaliacoes.map(function (a) { return marcar_(limpar_(a, EM_BRANCO.Avaliacoes), 'dona'); });
   abas.Aulas = abas.Aulas.map(function (a) { return limpar_(a, EM_BRANCO.Aulas); });
 
-  ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
+  ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes', 'Amigos'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
   abas.Cartoes = abas.Cartoes.concat(minhas.Cartoes || []);
   abas.Avaliacoes = abas.Avaliacoes.concat(minhas.Avaliacoes || []);
   abas.Convites = [{ email: pessoa.email, nome: pessoa.nome, sigla: pessoa.sigla, papel: 'aluna', status: pessoa.status, aceite_em: pessoa.aceite }];
