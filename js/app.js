@@ -268,17 +268,50 @@ function encerrarSessao() {
 }
 
 // Uso do site mantém a sessão e renova o acesso do Google; 3 h parado = sai.
+// Vencer a hora do Google NÃO é inatividade: o próximo toque renova sem sair da tela.
 ['pointerdown', 'keydown'].forEach((ev) =>
   document.addEventListener(ev, () => {
-    if (!google.conectado()) return;
+    if (!google.temLogin()) return;
     google.registrarAtividade();
-    google.renovarNoGesto();
+    google.renovarNoGesto({ forcar: !google.conectado(), aoTerminar: (ok) => ok && esconderReconectar() });
   }, true)
 );
+// Rolar, tocar na tela ou clicar dentro do material aberto (PDF, vídeo) também é uso
+['wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => google.temLogin() && google.registrarAtividade(), { capture: true, passive: true }));
+window.addEventListener('blur', () => setTimeout(() => {
+  if (document.activeElement?.tagName === 'IFRAME' && google.temLogin()) google.registrarAtividade();
+}, 0));
 setInterval(() => {
   if (DEMO || !comecou || !elCapa.hidden) return;
-  if (google.inativo() || !google.conectado()) encerrarSessao();
+  if (google.inativo()) encerrarSessao();
+  else if (!google.conectado()) mostrarReconectar();
 }, 30_000);
+
+/** Faixa no topo: a hora do Google venceu; um toque renova e a tela continua igual. */
+function mostrarReconectar() {
+  if (document.getElementById('reconectar')) return;
+  const faixa = document.createElement('div');
+  faixa.id = 'reconectar';
+  faixa.className = 'faixa-reconectar';
+  faixa.setAttribute('role', 'status');
+  faixa.innerHTML = `<span>A conexão com o Google venceu (ela dura 1 hora). Nada foi perdido.</span>
+    <button class="btn btn-principal" data-continuar>Continuar</button>`;
+  document.body.appendChild(faixa);
+  faixa.querySelector('[data-continuar]').addEventListener('click', () => {
+    google.renovarNoGesto({
+      forcar: true,
+      aoTerminar: (ok) => {
+        if (ok) {
+          esconderReconectar();
+          aviso('Conectada de novo.');
+        } else aviso('O Google não renovou. Se aparecer uma janela bloqueada, permita pop-ups para este site.');
+      },
+    });
+  });
+}
+function esconderReconectar() {
+  document.getElementById('reconectar')?.remove();
+}
 
 /** Caixinha fixa de ideias: vira pendência para decidir depois. */
 function montarIdeias() {
@@ -384,6 +417,10 @@ async function recarregar({ rolarTopo = true } = {}) {
   try {
     modelo = await carregar();
   } catch (erro) {
+    if (erro.expirou) {
+      mostrarReconectar();
+      return;
+    }
     console.error(erro);
     aviso(`Erro ao carregar os dados: ${erro.message}`);
     return;

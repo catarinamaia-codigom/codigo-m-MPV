@@ -35,6 +35,12 @@ let faltaDona = false; // o login não abriu a planilha: a capa oferece "Sou a C
  * senão do JSON. A data de "hoje" pode ser forçada com ?hoje=AAAA-MM-DD.
  */
 export async function carregar() {
+  // Acesso do Google vencido no meio do uso: não cai para a simulação nem sai; pede um toque
+  if (google.configurado() && google.precisaRenovar()) {
+    const e = new Error('A conexão com o Google venceu. Toque em “Continuar” na faixa do topo.');
+    e.expirou = true;
+    throw e;
+  }
   let abas;
   avisoCarga = '';
   faltaDona = false;

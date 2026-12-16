@@ -125,22 +125,33 @@ export const inativo = () => Date.now() - ultimaAtividade > LIMITE_INATIVIDADE;
  * Chamada dentro de um clique/tecla, para o navegador permitir a janelinha
  * do Google, que abre e fecha sozinha porque o consentimento já foi dado.
  */
-export function renovarNoGesto() {
+export function renovarNoGesto({ forcar = false, aoTerminar = () => {} } = {}) {
   if (!token || renovando || inativo() || !window.google?.accounts?.oauth2) return;
-  if (expira - Date.now() > 15 * 60 * 1000) return;
+  // Renova cedo (faltando 40 min): quem fica lendo um PDF ou vendo vídeo dentro do
+  // Código M quase não clica fora do material, e o acesso do Google dura só 1 hora.
+  if (!forcar && expira - Date.now() > 40 * 60 * 1000) return;
   renovando = true;
   const c = criarCliente();
   c.callback = (r) => {
     renovando = false;
-    if (r.error || !r.access_token) return;
+    if (r.error || !r.access_token) return aoTerminar(false);
     token = r.access_token;
     expira = Date.now() + Number(r.expires_in || 3600) * 1000;
     comDrive = !aluna && window.google.accounts.oauth2.hasGrantedAllScopes(r, GOOGLE.escopoDrive);
     guardar();
+    aoTerminar(true);
   };
-  c.error_callback = () => (renovando = false);
+  c.error_callback = () => {
+    renovando = false;
+    aoTerminar(false);
+  };
   c.requestAccessToken({ prompt: '' });
 }
+
+/** Ainda há login, só venceu a hora do Google (sem estar inativa): basta renovar num toque. */
+export const precisaRenovar = () => Boolean(token) && !conectado() && !inativo();
+/** Há login neste navegador (válido ou só vencido). */
+export const temLogin = () => Boolean(token);
 
 /**
  * Quem entrou pelo botão principal mas não é a dona (sem acesso à planilha):
