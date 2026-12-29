@@ -1471,15 +1471,13 @@ body.com-visualizador .ideias { right: calc(min(560px, 42vw) + 28px); }
 body.com-modo-aula .principal { margin-right: calc(min(560px, 42vw) + 12px); }
 body.com-modo-aula .ideias { display: none; }
 body.com-modo-aula .gravador { left: calc(var(--lateral) + 36px); }
-/* Vídeo/arquivo aberto ao mesmo tempo: o visualizador fica em cima, as dúvidas embaixo */
-body.com-modo-aula .visualizador:not(.vis-youtube) { bottom: calc(46vh + 24px); }
-body.com-modo-aula .visualizador.vis-youtube { max-height: calc(54vh - 36px); }
-body.com-modo-aula .visualizador.vis-youtube .vis-quadro { aspect-ratio: auto; flex: 1 1 auto; min-height: 120px; }
+/* Vídeo/arquivo aberto ao mesmo tempo: veja "Mesa de estudo", no fim do arquivo */
 @media (max-width: 860px) {
   .modo-aula { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 56vh; max-height: 56dvh; }
   .ma-nova { grid-template-columns: minmax(0, 1fr); }
   body.com-modo-aula .principal { margin-right: 0; padding-bottom: 58vh; }
-  body.com-modo-aula .visualizador, body.com-modo-aula .visualizador.largo { top: 8px; bottom: auto; height: 36vh; max-height: none; }
+  body.com-modo-aula .visualizador, body.com-modo-aula .visualizador.largo { top: 8px; bottom: auto; height: 42vh; max-height: none; }
+  body.com-modo-aula .visualizador.vis-youtube .vis-quadro { aspect-ratio: auto; flex: 1 1 auto; min-height: 120px; }
   body.com-modo-aula .gravador { bottom: calc(56vh + 16px); }
 }
 /* Modo aula aberto (com ou sem vídeo): página do assunto em uma coluna, dúvidas em cima */
@@ -2061,3 +2059,55 @@ body.vis-arrastando iframe { pointer-events: none; }
   .sis-assunto-topo { flex-wrap: wrap; gap: 2px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .sis-palco, .sis-corpo, .sis-painel { transition: none; } }
+
+/* ── Mesa de estudo (29/12): vídeo e dúvidas ao lado ou embaixo, com tamanhos arrastáveis ──
+   --vis-w = largura do conjunto (vídeo + dúvidas); --ma-w = largura das dúvidas; --vis-h = altura escolhida do
+   vídeo; --vis-fim = onde o painel do vídeo termina (medido em ui/visualizador.js) */
+.vis-divisa, .vis-altura { display: none; }
+.vis-puxador, .vis-divisa, .vis-altura { touch-action: none; }
+.vis-puxador:focus-visible, .vis-divisa:focus-visible, .vis-altura:focus-visible { outline: 2px solid var(--vermelho); outline-offset: -1px; }
+.ma-mesa { display: none; }
+@media (min-width: 861px) {
+  .visualizador.vis-youtube { max-height: calc(100vh - 24px); }
+  .vis-youtube .vis-quadro { flex: 0 1 auto; min-height: 160px; }
+  .visualizador.altura-escolhida { bottom: auto; max-height: calc(100vh - 24px); }
+  .visualizador.altura-escolhida .vis-quadro { flex: 0 1 var(--vis-h); height: var(--vis-h); min-height: 160px; aspect-ratio: auto; }
+  .vis-topo, .vis-acoes, .vis-nota { flex: none; }
+
+  .vis-altura { display: block; flex: none; height: 12px; margin: -6px 0; cursor: ns-resize; position: relative; border-radius: 6px; }
+  .vis-altura::after { content: ''; position: absolute; left: 50%; top: 4px; width: 44px; height: 4px; margin-left: -22px; border-radius: 4px; background: var(--neutro-borda); transition: background .15s; }
+  .vis-altura:hover::after, body.vis-arrastando-altura .vis-altura::after { background: var(--vermelho); }
+  body.vis-arrastando-altura { cursor: ns-resize; }
+  body.vis-arrastando-altura .vis-puxador::after { background: var(--neutro-borda); }
+
+  body.com-visualizador .ma-mesa { display: flex; gap: 2px; margin-right: 4px; padding: 2px; border-radius: 10px; background: rgba(120, 120, 128, 0.12); }
+  .ma-mesa .btn-icone { width: 26px; height: 24px; border-radius: 8px; }
+  .ma-mesa .btn-icone.ativo { background: #fff; color: var(--vermelho); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+  /* Ao lado: vídeo à esquerda, dúvidas numa coluna da altura da tela */
+  body.mesa-lado .visualizador { right: calc(var(--ma-w) + 24px); width: calc(var(--vis-w) - var(--ma-w) - 12px); }
+  body.mesa-lado .modo-aula { top: 12px; width: var(--ma-w); max-height: none; }
+  body.mesa-lado .vis-divisa { display: block; position: absolute; right: -13px; top: 40px; bottom: 40px; width: 14px; cursor: ew-resize; z-index: 2; border-radius: 6px; }
+  body.mesa-lado .vis-divisa::after { content: ''; position: absolute; left: 5px; top: 50%; width: 4px; height: 44px; margin-top: -22px; border-radius: 4px; background: var(--texto-3); opacity: .55; transition: background .15s; }
+  body.mesa-lado .vis-divisa:hover::after { background: var(--vermelho); opacity: 1; }
+  body.mesa-lado .barra { flex-wrap: wrap; } /* página estreita: busca e Registrar não somem atrás do vídeo */
+  body.mesa-lado .ma-onde, body.mesa-lado .ma-nova { grid-template-columns: minmax(0, 1fr); }
+  body.mesa-lado .ma-nova textarea { min-height: 96px; }
+  body.mesa-lado .ma-acoes { flex-wrap: wrap; }
+  body.mesa-lado .ma-acoes select { flex: 1 1 100%; }
+  body.mesa-lado .ma-acoes .btn { margin-left: auto; }
+  body.mesa-lado .ma-lista { order: 1; flex: 1 1 0; align-content: start; }
+
+  /* Embaixo: o vídeo usa a altura que quiser e as dúvidas ficam com o resto */
+  body.mesa-embaixo .visualizador { bottom: auto; max-height: calc(100vh - 266px); }
+  body.mesa-embaixo .visualizador:not(.vis-youtube):not(.altura-escolhida) .vis-quadro { flex: 0 1 100vh; min-height: 160px; }
+  body.mesa-embaixo .vis-notas { max-height: 22vh; }
+  body.mesa-embaixo .modo-aula { top: calc(var(--vis-fim) + 12px); width: var(--vis-w); max-height: none; }
+  body.mesa-embaixo .modo-aula .ma-nova { flex: 1 0 auto; grid-template-rows: minmax(54px, 1fr) auto; }
+  body.mesa-embaixo .modo-aula .ma-nova textarea { resize: none; }
+  body.mesa-embaixo:has(.modo-aula.recolhido) .visualizador { max-height: calc(100vh - 92px); }
+  body.mesa-embaixo .modo-aula.recolhido { top: auto; }
+
+  /* Só vídeo e dúvidas: a página fica escondida (e volta no mesmo ponto) */
+  body.mesa-cheia.com-visualizador .principal { visibility: hidden; margin-right: var(--pag-dir); }
+}

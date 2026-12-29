@@ -6,6 +6,7 @@ import * as google from './dados/google.js';
 import { aviso, abrirModal, fecharModal } from './ui/componentes.js';
 import { adicionar, novoId } from './dados/dataSource.js';
 import { icone } from './ui/icones.js';
+import { arrumarMesa, mostrarPagina } from './ui/visualizador.js';
 import { esc } from './util/texto.js';
 import { formatoLongo, paraISO } from './util/datas.js';
 import { nomeCadeira, pendenciasAbertas } from './dados/consultas.js';
@@ -109,6 +110,7 @@ function montarRecolherMenu() {
   botao.addEventListener('click', () => {
     recolhido = !document.body.classList.contains('menu-recolhido');
     aplicar(recolhido);
+    arrumarMesa();
     try {
       localStorage.setItem(CHAVE_MENU, recolhido ? '1' : '0');
     } catch {
@@ -519,6 +521,7 @@ async function comecar() {
   // e guarda onde cada tela estava, para voltar ao ponto exato
   history.scrollRestoration = 'manual';
   window.addEventListener('hashchange', () => {
+    mostrarPagina(); // se estava só com vídeo e dúvidas
     lugares.set(profundidade, { y: window.scrollY, abertos: oQueEstaAberto(elTela), nome: nomeDaTela });
     const passo = history.state?.passo;
     const conhecido = passo !== undefined; // voltou ou avançou para uma tela já visitada

@@ -96,6 +96,7 @@ export function abrirMaterial(m, x) {
     forma,
     link: x.link,
     contexto: [nomeCadeira(m, x.cadeiraId), x.assunto].filter(Boolean).join(' · '),
+    onde: { cadeiraId: x.cadeiraId, assunto: x.assunto },
     aoBaixar: forma.driveId ? () => baixar(forma.driveId, x.titulo) : null,
     aoNovaDuvida: () => novaDuvida(m, { cadeiraId: x.cadeiraId, assunto: x.assunto, materialId: x.virtual ? '' : x.id }),
     aoModoAula: () => abrirModoAula(m, { cadeiraId: x.cadeiraId, assunto: x.assunto }),
