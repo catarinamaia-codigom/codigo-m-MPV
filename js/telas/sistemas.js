@@ -16,17 +16,21 @@ import { criarCorpo, ORGAOS } from '../ui/corpo3d.js';
 import { abrirMaterial } from './materiais.js';
 import { cartaoDuvida, ligarDuvidas } from './duvidas.js';
 import { novaDuvida } from './formularios.js';
+import { corpoNoLugar, ligarDuvidasNoLugar } from '../ui/duvidaNoLugar.js';
+import { oQueEstaAberto, reabrir } from '../ui/lugar.js';
 
 const POR_VEZ = 5;
-const ICONE_TIPO = { duvida: 'duvidas', material: 'materiais', cartao: 'flashcard', producao: 'resumo', questao: 'questoes' };
-const NOME_TIPO = { duvida: 'Dúvida', material: 'Material', cartao: 'Flashcard', producao: 'Resumativo', questao: 'Questão' };
+const ICONE_TIPO = { material: 'materiais', cartao: 'flashcard', producao: 'resumo', questao: 'questoes' };
+const NOME_TIPO = { material: 'Material', cartao: 'Flashcard', producao: 'Resumativo', questao: 'Questão' };
 const estado = { grupo: 'base', cadeira: '', tudo: false, status: 'abertas' };
+const memoria = new Map(); // órgão → aba e filtros em que ele ficou, para o Voltar cair no mesmo lugar
 let corpo = null; // o 3D da tela aberta
 let duvidasAbertas = ''; // de que órgão ou sistema a aba de dúvidas está aberta
 let atual = null; // { m, idx, sistema, estrutura, verDuvidas, conteudos }
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const rota = (sistema, estrutura, duvidas) => ['#/sistemas', estrutura ? estrutura.sistema : sistema === CORPO_TODO && !duvidas ? '' : sistema.id, estrutura?.id, duvidas ? 'duvidas' : ''].filter(Boolean).join('/');
+const chaveDe = (x) => `${x.sistema.id}/${x.estrutura?.id ?? ''}`;
 /** Todos os órgãos de onde se está: o do sistema ou, no corpo todo, os de todos os sistemas. */
 const orgaosDe = (sistema) => (sistema === CORPO_TODO ? SISTEMAS.flatMap((s) => s.estruturas) : sistema.estruturas);
 const rotaAssunto = (x) => `#/cadeiras/${encodeURIComponent(x.cadeiraId)}/${encodeURIComponent(x.assunto)}`;
@@ -35,7 +39,10 @@ export async function render(el, m, [sistemaId, ...resto] = []) {
   const sistema = sistemaPorId(sistemaId);
   const verDuvidas = resto.at(-1) === 'duvidas';
   const estrutura = estruturaPorId(sistema, resto[0]);
-  if (estrutura?.id !== atual?.estrutura?.id || sistema !== atual?.sistema) Object.assign(estado, { grupo: 'base', cadeira: '', tudo: false });
+  if (estrutura?.id !== atual?.estrutura?.id || sistema !== atual?.sistema) {
+    if (atual) memoria.set(chaveDe(atual), { ...estado });
+    Object.assign(estado, { grupo: 'base', cadeira: '', tudo: false }, memoria.get(chaveDe({ sistema, estrutura })));
+  }
   const mesmaTela = el.querySelector('[data-sistemas]') && corpo;
   atual = { m, sistema, estrutura, verDuvidas, idx: atual?.idx ?? null, conteudos: new Map() };
   if (!mesmaTela) montar(el);
@@ -196,7 +203,7 @@ function blocoDuvidas({ abertas, fechadas }) {
       <button class="btn" data-nova-duvida>${icone('duvidas', 'ic-mini')} + Dúvida</button>
     </div>
     ${total ? `<div class="progresso sis-progresso" role="img" aria-label="${fechadas.length} de ${total} fechadas"><span style="width:${Math.round((fechadas.length / total) * 100)}%"></span></div><p class="meta sis-dica">${fechadas.length} de ${total} ${total === 1 ? 'fechada' : 'fechadas'}</p>` : ''}
-    <div class="lista-duvidas">${lista.map((d) => cartaoDuvida(atual.m, d)).join('') || vazio(vazia)}</div>`;
+    <div class="lista-duvidas">${lista.map((d) => cartaoDuvida(atual.m, d, { noLugar: corpoNoLugar(atual.m, d) })).join('') || vazio(vazia)}</div>`;
 }
 
 function ligarBlocoDuvidas(painel, redesenhar) {
@@ -207,13 +214,13 @@ function ligarBlocoDuvidas(painel, redesenhar) {
   }));
   painel.querySelector('[data-nova-duvida]').addEventListener('click', () => novaDuvida(atual.m, { cadeiraId: estado.cadeira }));
   ligarDuvidas(painel, atual.m);
-  mostrarImagens(painel);
 }
 
 /** Dúvidas de um sistema (separadas por órgão) ou do corpo todo (separadas por sistema). */
 function desenharDuvidasGerais(el) {
   const painel = el.querySelector('.sis-painel');
   const { m, idx, sistema } = atual;
+  const abertos = abertosDaqui(painel);
   const todo = sistema === CORPO_TODO;
   const partes = (todo ? SISTEMAS : sistema.estruturas)
     .map((x) => ({ nome: x.nome, href: todo ? rota(x, null, true) : rota(sistema, x, true), n: duvidasDe(idx, m, todo ? x.estruturas : [x]).abertas.length }))
@@ -230,13 +237,32 @@ function desenharDuvidasGerais(el) {
     ${todo ? '<p class="meta sis-dica">Aqui entram só as dúvidas ligadas a algum órgão. <a href="#/duvidas">Ver todas as dúvidas</a></p>' : ''}`;
   painel.querySelector('[data-fechar-estrutura]').addEventListener('click', () => (location.hash = rota(sistema)));
   ligarBlocoDuvidas(painel, () => desenharDuvidasGerais(el));
+  ligarNoLugar(painel);
+  reabrir(painel, abertos);
+}
+
+/** O que está aberto no painel, só se ele ainda é do mesmo órgão ou sistema. */
+function abertosDaqui(painel) {
+  const mesmo = painel.dataset.de === chaveDe(atual);
+  painel.dataset.de = chaveDe(atual);
+  return mesmo ? oQueEstaAberto(painel) : [];
+}
+
+/** Dúvidas que abrem e se editam ali mesmo, com as imagens do Drive. */
+function ligarNoLugar(painel) {
+  ligarDuvidasNoLugar(painel, atual.m, { aoDesenhar: mostrarImagens });
+  mostrarImagens(painel);
 }
 
 function linhaItem(i) {
+  if (i.tipo === 'duvida') {
+    const d = atual.m.duvidas.find((x) => x.id === i.id);
+    return `<li>${icone('duvidas', 'ic-mini')}<details class="sis-duvida" data-chave="duvida:${esc(i.id)}"><summary>${esc(i.titulo)}<small class="meta">Dúvida ${i.aberta ? 'em aberto' : 'sanada'} · <span class="sis-ver">ver resposta</span></small></summary>${corpoNoLugar(atual.m, d)}</details></li>`;
+  }
   const abre = i.tipo === 'material'
     ? `<button class="link-botao" data-material="${esc(i.id)}">${esc(i.titulo)}</button>`
-    : `<a href="${i.tipo === 'duvida' ? `#/duvidas/${encodeURIComponent(i.cadeiraId)}/${encodeURIComponent(i.id)}` : rotaAssunto(i)}">${esc(i.titulo)}</a>`;
-  return `<li>${icone(ICONE_TIPO[i.tipo], 'ic-mini')}<span>${abre}<small class="meta">${NOME_TIPO[i.tipo]}${i.tipo === 'duvida' ? (i.aberta ? ' em aberto' : ' sanada') : ''}</small></span></li>`;
+    : `<a href="${rotaAssunto(i)}">${esc(i.titulo)}</a>`;
+  return `<li>${icone(ICONE_TIPO[i.tipo], 'ic-mini')}<span>${abre}<small class="meta">${NOME_TIPO[i.tipo]}</small></span></li>`;
 }
 
 function cartaoAssunto(a) {
@@ -246,7 +272,7 @@ function cartaoAssunto(a) {
     [n('questao'), 'questão', 'questões'], [n('producao'), 'resumativo', 'resumativos'],
   ].filter(([x]) => x).map((x) => plural(...x)).join(' · ');
   return `
-    <details class="sis-assunto">
+    <details class="sis-assunto" data-chave="assunto:${esc(a.cadeiraId)}/${esc(a.assunto)}">
       <summary>
         <div class="sis-assunto-topo"><strong>${esc(a.assunto)}</strong>${seloDominio(a.dominio)}</div>
         <p class="meta"><span class="tag">${esc(nomeCadeira(atual.m, a.cadeiraId))}</span> ${contas || 'Sem anotações ainda'}</p>
@@ -266,6 +292,7 @@ function desenharPainel(el) {
     painel.innerHTML = '';
     return;
   }
+  const abertos = abertosDaqui(painel);
   const c = conteudo(estrutura);
   const daCadeira = (x) => !estado.cadeira || x.cadeiraId === estado.cadeira;
   const doGrupo = (id) => ({ assuntos: c.assuntos.filter((a) => a.grupo === id && daCadeira(a)), soltos: (c.soltos[id] ?? []).filter(daCadeira) });
@@ -319,4 +346,6 @@ function desenharPainel(el) {
     desenharPainel(el);
   });
   painel.querySelectorAll('[data-material]').forEach((b) => b.addEventListener('click', () => abrirMaterial(m, m.materiais.find((x) => x.id === b.dataset.material))));
+  ligarNoLugar(painel);
+  reabrir(painel, abertos);
 }

@@ -896,7 +896,9 @@ a.kpi:hover { border-color: var(--vermelho-borda); text-decoration: none; transf
 .assuntos .assunto a .contadores { justify-content: flex-end; }
 .assunto-datas { text-align: right; }
 @media (max-width: 860px) {
-  html, body { overflow-x: hidden; }
+  /* no body tem de ser clip: hidden nos dois soltava a barra do topo (botão Voltar) ao rolar */
+  html { overflow-x: hidden; }
+  body { overflow-x: clip; }
   .kpis-inicio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .kpis-inicio .kpi { padding: 7px 9px; }
   .kpis-inicio .kpi-valor { font-size: 18px; }
@@ -2017,6 +2019,21 @@ body.vis-arrastando iframe { pointer-events: none; }
 .sis-itens a, .sis-itens .link-botao { color: var(--texto); text-align: left; font-size: inherit; }
 .sis-itens a:hover, .sis-itens .link-botao:hover { color: var(--vermelho); }
 .sis-itens small { display: block; }
+.sis-duvida { flex: 1; min-width: 0; }
+.sis-duvida > summary { cursor: pointer; list-style: none; }
+.sis-duvida > summary::-webkit-details-marker { display: none; }
+.sis-duvida > summary:hover, .sis-duvida > summary:hover .sis-ver { color: var(--vermelho); }
+.sis-duvida[open] .sis-ver { font-size: 0; }
+.sis-duvida[open] .sis-ver::after { content: 'fechar'; font-size: 11.5px; }
+.duvida-abre, .duvida-abre:hover { color: inherit; text-align: left; text-decoration: none; }
+.duvida-abre:hover strong { color: var(--vermelho); }
+.dl { display: grid; gap: 10px; margin: 8px 0 6px; padding: 12px 14px; border-radius: 12px; background: var(--fundo); font-size: 13.5px; }
+.dl p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dl .duvida-imagem { margin: 0; }
+.dl a:not(.btn) { color: var(--vermelho); }
+.dl-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.dl-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sis-itens .dl-acoes .btn-principal, .sis-itens .dl-acoes .btn-principal:hover { color: #fff; }
 .sis-acoes { display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--linha); }
 .sis-mais { margin-top: 10px; }
 .sis-soltos { margin-top: 12px; padding: 14px 16px 8px; }
