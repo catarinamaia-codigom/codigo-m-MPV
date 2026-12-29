@@ -94,6 +94,18 @@ export async function garantirPasta(nome, paiId) {
   return id;
 }
 
+/** Lista todos os arquivos de uma busca do Drive (todas as páginas). */
+export async function listar(q) {
+  const todos = [];
+  let pagina = '';
+  do {
+    const r = await req(`${API}?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,webViewLink,createdTime)&pageSize=1000${pagina ? `&pageToken=${encodeURIComponent(pagina)}` : ''}`);
+    todos.push(...(r.files ?? []));
+    pagina = r.nextPageToken ?? '';
+  } while (pagina);
+  return todos;
+}
+
 /** Garante o caminho inteiro e devolve o ID da última pasta. */
 export async function garantirCaminho(d) {
   let pai = GOOGLE.pastas[d.raiz];

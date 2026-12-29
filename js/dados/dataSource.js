@@ -21,6 +21,7 @@ import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
 import { papelAtual } from './arquivos.js';
 import { esconderPrivados } from '../regras/compartilhar.js';
 import { criarPeriodos } from './periodos.js';
+import { importarMarcados } from './importados.js';
 import { ideiasParaMarcar, lembrarMarcadas } from './ideiasFeitas.js';
 
 const json = new JsonAdapter('data/simulacao.json');
@@ -31,6 +32,7 @@ let adaptador = json;
 let modelo = null;
 let avisoCarga = ''; // ex.: "o login expirou" — mostrado na faixa do topo
 let planilhaPreenchida = false;
+let importou = false;
 let faltaDona = false; // o login não abriu a planilha: a capa oferece "Sou a Catarina"
 
 /**
@@ -58,6 +60,10 @@ export async function carregar() {
       google.lembrarDona(); // da próxima vez, o login já sugere esta conta
       await marcarIdeiasFeitas(abas);
       await criarPeriodos(abas, planilha, { hoje: paraISO(new Date()) });
+      if (!importou && google.temDrive()) {
+        importou = true; // uma vez por visita
+        await importarMarcados(abas, planilha);
+      }
     } catch (erro) {
       console.error(erro);
       // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada.

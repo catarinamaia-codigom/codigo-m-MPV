@@ -149,6 +149,10 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 
 `tipo`: um dos `tipo_material` da Config. `origem`: Minha / Turma / Professor / Livro / IA. `copiado`: TRUE/FALSE (material da turma já copiado para a sua pasta).
 
+Cópias de outro drive com a marca `[DRIVE Pedro]` no nome do arquivo entram sozinhas nesta aba na entrada da Catarina, com a marca no título.
+A linha `importacao | DRIVE Pedro` da Config guarda até onde já foi (o que ela apagar não volta). Nome do arquivo:
+`[2M] [Tipo] [Cadeira] [Assunto] [dd-mm-aaaa] [DRIVE Pedro] [Título].ext`.
+
 ### Cartoes (Flashcards)
 `id | criado | cadeira_id | assunto | frente | verso | fonte | origem | vence | estabilidade | dificuldade | revisoes | lapsos | ultima | imagem_frente | imagem_verso | anki_id | duvida_id | erro | erro_conserto | erro_em | suspenso`
 
