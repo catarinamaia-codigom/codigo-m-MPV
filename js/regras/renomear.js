@@ -12,6 +12,7 @@ export function linhasDoAssunto(m, cadeiraId, assunto) {
     Estudos: m.estudos.filter(daqui),
     Duvidas: m.duvidas.filter(daqui),
     Questoes: m.questoes.filter(daqui),
+    Capturas: (m.capturas ?? []).filter(daqui),
     Cartoes: m.cartoes.filter(daqui),
     Materiais: [...m.materiais, ...m.materiaisAExcluir].filter(daqui),
     Anotacoes: (m.anotacoes ?? []).filter((n) => !n.refId && daqui(n)), // notas do assunto (as de material seguem o material)
@@ -35,7 +36,7 @@ export function mudancasRenomear(m, de, para) {
     for (const l of linhas) somar(aba, l.id, { cadeira_id: para.cadeiraId, assunto: para.assunto });
   }
   // Atalhos que apontavam para o assunto antigo
-  for (const [aba, lista] of [['Materiais', [...m.materiais, ...m.materiaisAExcluir]], ['Duvidas', m.duvidas]]) {
+  for (const [aba, lista] of [['Materiais', [...m.materiais, ...m.materiaisAExcluir]], ['Duvidas', m.duvidas], ['Capturas', m.capturas ?? []]]) {
     for (const x of lista) {
       if (!(x.assuntosExtra ?? []).some((r) => r.cadeiraId === de.cadeiraId && mesmoAssunto(r.assunto, de.assunto))) continue;
       const refs = x.assuntosExtra.map((r) => (r.cadeiraId === de.cadeiraId && mesmoAssunto(r.assunto, de.assunto) ? { ...para } : r));

@@ -26,6 +26,8 @@ import { rotaEstudar, rotaAula, tentativasDe } from '../regras/cadencia.js';
 import { desenharConexoes } from '../ui/conexoes.js';
 import { guardarQuestao } from './formularios.js';
 import { abrirModal, fecharModal } from '../ui/componentes.js';
+import { ehDeProva, provasDoAssunto, provasDaCadeira } from '../regras/provas.js';
+import { listaDeProva, gruposDeProva, ligarProvas } from '../ui/questoesDeProva.js';
 import { blocoNotas, ligarNotas, notasDe } from '../ui/notasRapidas.js';
 
 const dataCurta = (d) => `${DIAS_CURTOS[diaDaSemana(d)]} ${formatoCurto(d)}`;
@@ -104,7 +106,9 @@ function contadores(m, cadeiraId, assunto) {
   const duv = m.duvidas.filter((d) => daqui(d) && !d.sanada).length;
   const q = estatisticaQuestoes(m.questoes.filter(daqui));
   const car = m.cartoes.filter(daqui).length;
+  const prova = provasDoAssunto(m, cadeiraId, assunto).length;
   return `<span class="contadores">
+    ${prova ? `<span class="c-prova" title="Questões de provas antigas sobre este assunto">${prova} de prova</span>` : ''}
     ${mat ? `<span title="Materiais">${icone('materiais', 'ic-mini')}${mat}</span>` : ''}
     ${duv ? `<span class="c-alerta" title="Dúvidas abertas">${icone('duvidas', 'ic-mini')}${duv}</span>` : ''}
     ${q.total ? `<span title="Questões: acerto">${icone('questoes', 'ic-mini')}${pct(q.taxa)}</span>` : ''}
@@ -162,6 +166,7 @@ function detalhe(el, m, id) {
   const horas = horasDeAula(m, r.aulas);
   const materiais = [...m.materiais.filter((x) => x.cadeiraId === c.id), ...materiaisDeAvaliacoes(m, { cadeiraId: c.id })];
   const secundarios = assuntosSecundarios(m, c.id);
+  const provas = provasDaCadeira(m, c.id);
   const atividades = m.estudos.filter((e) => e.cadeiraId === c.id && (e.tipo !== 'Estudo' || e.avaliacaoId));
 
   el.innerHTML = `
@@ -204,6 +209,8 @@ function detalhe(el, m, id) {
             <li class="assunto"><a href="#/cadeiras/${encodeURIComponent(s.cadeiraId)}/${encodeURIComponent(s.assunto)}">
               <span class="assunto-nome">${icone('link', 'ic-mini')} ${esc(s.assunto)}</span><span class="assunto-datas meta">${esc(nomeCadeira(m, s.cadeiraId))}</span>
               ${contadores(m, s.cadeiraId, s.assunto)}</a></li>`).join('')}</ol>` : ''}` })}
+        ${provas.total ? cartaoRecolhivel({ titulo: 'Questões de prova', iconeNome: 'questoes', chave: `provas-${c.id}`, contagem: provas.total,
+          corpo: `<p class="meta">Do assunto que mais caiu para o que menos caiu.</p>${gruposDeProva(m, c.id, provas.grupos)}` }) : ''}
         ${cartaoRecolhivel({ titulo: 'Material geral da cadeira', iconeNome: 'materiais', chave: `material-${c.id}`, contagem: materiais.length,
           extra: `${botaoSelecao()}${botaoMais('material', 'Adicionar material')}`, corpo: blocoMateriais(m, materiais, `cad-${c.id}`, { mostrarAssunto: true }) })}
       </div>
@@ -229,6 +236,7 @@ function detalhe(el, m, id) {
   };
   el.querySelectorAll('[data-mais]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.mais](m, ctx)));
   ligarAvaliacoes(el, m);
+  ligarProvas(el, m);
   ligarNotas(el, m);
   ligarEstudos(el, m);
   ligarDuvidas(el, m);
@@ -296,7 +304,8 @@ function paginaAssunto(el, m, id, assunto) {
   const aulaDeHoje = aulas.find((a) => a.data === m.hoje);
   const horasAssunto = horasDeAula(m, aulas);
   const producoes = (m.producoes ?? []).filter((p) => daqui(p) && p.tipo !== 'pre-aula');
-  const capturas = (m.capturas ?? []).filter(daqui);
+  const capturas = (m.capturas ?? []).filter((x) => daqui(x) && !ehDeProva(x));
+  const deProva = provasDoAssunto(m, id, assunto);
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
@@ -351,10 +360,10 @@ function paginaAssunto(el, m, id, assunto) {
           extra: `<button class="btn-mais btn-modo-aula" data-mais="modoAula" title="Várias dúvidas em sequência (modo aula)" aria-label="Várias dúvidas em sequência">${icone('questoes', 'ic-mini')}</button>${botaoMais('duvida', 'Nova dúvida')}`,
           corpo: `${todasDuvidas.length > 1 ? `<div class="filtro-motivo">${chipsMotivo(todasDuvidas, filtroMotivo[chaveMotivo] ?? '', 'motivoAssunto')}</div>` : ''}
             <div class="lista-duvidas compacta">${duvidas.map((x) => cartaoDuvida(m, x, { mostrarCadeira: false, atalho: ehAtalho(x) })).join('') || vazio(todasDuvidas.length ? 'Nenhuma dúvida desse tipo.' : 'Nenhuma dúvida registrada.')}</div>` })}
-        ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: est.total,
+        ${cartaoRecolhivel({ titulo: 'Questões', iconeNome: 'questoes', chave: celular() ? 'assunto-questoes-cel' : 'assunto-questoes', aberto: !celular(), contagem: [est.total ? `${est.total} feitas` : '', deProva.length ? `${deProva.length} de prova` : ''].filter(Boolean).join(' · ') || 0,
           extra: `${bancoVisivel(m) ? `<button class="btn-mais btn-banco" data-mais="banco" title="Banco de questões: questões de provas pelos temas das suas dúvidas" aria-label="Banco de questões">${icone('livro', 'ic-mini')}</button>` : ''}<button class="btn-mais" data-mais="totais" title="Registrar só os totais: certas, erradas e tempo" aria-label="Registrar questões pelos totais">#</button>${botaoMais('questao', 'Registrar questão')}`,
-          corpo: est.total ? `<p><b>${pct(est.taxa)}</b> de acerto efetivo · ${est.chutes} chute(s) · ${est.aprofundar} pedem aprofundamento</p>
-            <ul class="lista-simples">${qs.slice(0, 8).map((q) => `<li><span><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}">${icone('imagem', 'ic-mini')} print</button>` : ''}</span><span class="meta">${q.data ? formatoCurto(q.data) : ''} · conf. ${q.confianca}${q.motivos.length ? ` · ${esc(q.motivos.join(', '))}` : ''}</span></li>`).join('')}</ul>` : vazio('Nenhuma questão registrada.') })}
+          corpo: `${deProva.length ? `<h3 class="qp-titulo">Como caiu na prova</h3>${listaDeProva(m, deProva)}` : ''}${est.total ? `<p><b>${pct(est.taxa)}</b> de acerto efetivo · ${est.chutes} chute(s) · ${est.aprofundar} pedem aprofundamento</p>
+            <ul class="lista-simples">${qs.slice(0, 8).map((q) => `<li><span><span class="res res-${q.resultado.toLowerCase()}">${esc(q.resultado)}</span>${q.imagem ? ` <button class="link-botao" data-ver-imagem="${esc(q.imagem)}">${icone('imagem', 'ic-mini')} print</button>` : ''}</span><span class="meta">${q.data ? formatoCurto(q.data) : ''} · conf. ${q.confianca}${q.motivos.length ? ` · ${esc(q.motivos.join(', '))}` : ''}</span></li>`).join('')}</ul>` : deProva.length ? '' : vazio('Nenhuma questão registrada.')}` })}
         ${cartaoRecolhivel({ titulo: 'Produções e tentativas', iconeNome: 'resumo', chave: celular() ? 'assunto-producoes-cel' : 'assunto-producoes', aberto: !celular(), contagem: producoes.length + capturas.length,
           corpo: producoes.length || capturas.length ? `<ul class="lista-simples empilhada">
             ${producoes.map((p) => `<li><span><a class="t-forte" href="${rotaEstudar(id, assunto)}">${esc(p.titulo || 'Resumativo')}</a><small class="meta">${esc(p.tipo === 'caso' ? 'caso clínico' : 'resumativo')} · ${p.estado === 'concluida' ? 'concluído' : 'rascunho'} · ${formatoCurto(String(p.atualizada).slice(0, 10))}</small></span></li>`).join('')}
@@ -375,6 +384,7 @@ function paginaAssunto(el, m, id, assunto) {
       </div>
     </div>`;
 
+  ligarProvas(el, m);
   ligarDuvidas(el, m);
   ligarMateriais(el, m);
   ligarEstudos(el, m);

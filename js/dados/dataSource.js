@@ -21,6 +21,7 @@ import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
 import { papelAtual } from './arquivos.js';
 import { esconderPrivados } from '../regras/compartilhar.js';
 import { criarPeriodos } from './periodos.js';
+import { importarProvas } from './provas.js';
 import { ideiasParaMarcar, lembrarMarcadas } from './ideiasFeitas.js';
 
 const json = new JsonAdapter('data/simulacao.json');
@@ -94,8 +95,23 @@ export async function carregar() {
   if (hojeUrl) modelo.hoje = hojeUrl;
   modelo.quem = adaptador === portal ? portal.quem : null;
   if (adaptador !== json) esconderPrivados(modelo, papelAtual(modelo));
+  if (adaptador === planilha) buscarProvas(abas);
   modelo.convidadas = adaptador === planilha ? await lerAlunas(abas, modelo) : [];
   return modelo;
+}
+
+/** Provas antigas novas na pasta do Drive: confere uma vez por visita, sem atrasar a abertura. */
+let provasConferidas = false;
+async function buscarProvas(abas) {
+  if (provasConferidas || !google.temDrive()) return;
+  provasConferidas = true;
+  try {
+    const { listarPasta, lerJson } = await import('./drive.js');
+    const novas = await importarProvas(abas, planilha, { hoje: paraISO(new Date()), listar: () => listarPasta(GOOGLE.pastas.provas), ler: lerJson });
+    if (novas) avisarMudanca();
+  } catch (e) {
+    console.warn('Não deu para conferir as provas do banco de questões:', e.message);
+  }
 }
 
 /**
