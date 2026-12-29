@@ -27,7 +27,7 @@ export const GRUPOS = [
   { id: 'curiosidade', nome: 'Curiosidade', dica: 'Dúvidas que você marcou como curiosidade' },
 ];
 
-const CLINICA = ['eletrocardiograma', 'ecg', 'eletrodiagnóstico', 'infarto', 'insuficiência', 'arritmia', 'hipertensão', 'aterosclerose', 'trombose', 'trombo', 'embolia', 'varizes', 'edema', 'sopro', 'angina', 'isquemia', 'choque', 'aneurisma', 'caso clínico', 'semiologia', 'ausculta'];
+const CLINICA = ['eletrocardiograma', 'ecg', 'eletrodiagnóstico', 'infarto', 'insuficiência', 'arritmia', 'hipertensão', 'aterosclerose', 'trombose', 'trombo', 'embolia', 'varizes', 'edema', 'sopro', 'angina', 'isquemia', 'choque', 'aneurisma', 'caso clínico', 'cateterismo', 'semiologia', 'ausculta'];
 
 // ── Pontes que valem para mais de um órgão ─────
 const p = (motivo, ...termos) => ({ motivo, termos });
@@ -52,8 +52,8 @@ const CONCEITOS_OSSO = ['c.ossificacao', 'c.generalidades-osseas'];
 const PANCREAS = {
   id: 'pancreas', nome: 'Pâncreas', artigo: 'o pâncreas',
   resumo: 'Tem duas funções: solta enzimas digestivas no duodeno e controla a glicose do sangue com insulina e glucagon.',
-  termos: ['pâncreas', 'pancreá', 'insulina', 'glucagon', 'diabetes', 'glicemia'],
-  conceitos: ['c.glicose-diabetes'],
+  termos: ['pâncreas', 'pancreá', 'insulina', 'glucagon', 'diabetes', 'glicemia', 'sistema digestório', 'secreções digestivas', 'sistema endócrino'],
+  conceitos: ['c.glicose-diabetes', 'c.pancreas'],
   pontes: [
     p('A amilase do pâncreas continua a digestão do amido no intestino.', 'química e digestão'),
     p('A lipase do pâncreas quebra a gordura para ela ser absorvida.', 'absorção de lipídios'),
@@ -75,6 +75,7 @@ export const SISTEMAS = [
         termos: ['coração', 'cardíaco', 'cardíaca', 'cardiovascular', 'miocárdio', 'pericárdio', 'endocárdio', 'cardiomiócito', 'ventrículo', 'átrio', 'valva', 'sístole', 'diástole', 'eletrocardiograma', 'ecg', 'infarto', 'circulatório', 'nó sinusal', 'purkinje'],
         conceitos: ['c.ciclo-cardiaco', 'c.debito-cardiaco', 'c.conducao-cardiaca', 'c.ecg', 'c.anatomia-coracao'],
         pontes: [
+          p('Os nervos simpáticos aceleram o coração, e o vago o deixa mais lento.', 'nervoso autônomo'),
           { termos: ['oxidação de ácidos graxos', 'beta oxidação', 'β-oxidação'], motivo: 'Os ácidos graxos são o principal combustível do coração em repouso.' },
           { termos: ['cadeia respiratória', 'fosforilação oxidativa', 'ciclo de krebs'], motivo: 'Quase todo o ATP que o coração gasta para bater vem daqui.' },
           { termos: ['organelas iii', 'mitocôndria'], motivo: 'O cardiomiócito é cheio de mitocôndrias, porque não pode parar.' },
@@ -89,6 +90,8 @@ export const SISTEMAS = [
         termos: ['artéria', 'arterial', 'arteríola', 'aorta', 'carótida', 'vasos sanguíneos', 'parede vascular', 'cardiovascular', 'circulatório', 'pressão arterial', 'hipertensão', 'aterosclerose', 'aneurisma', 'vasoconstrição', 'vasodilatação', 'barorreceptor', 'barorreflexo', 'pulso'],
         conceitos: ['c.parede-vascular', 'c.controle-humoral-pa', 'c.barorreflexo'],
         pontes: [
+          p('Os nervos simpáticos contraem as arteríolas e sobem a pressão.', 'nervoso autônomo'),
+          p('Os rins ajustam o volume de sangue, e com ele a pressão, a longo prazo.', 'volume extracelular', 'regulação do vec'),
           { termos: ['epitélio de revestimento'], motivo: 'O endotélio, que forra a artéria por dentro, é um epitélio simples pavimentoso.' },
           { termos: ['lipoproteínas', 'colesterol'], motivo: 'O LDL que se acumula na parede da artéria dá início à aterosclerose.' },
           { termos: ['matriz extracelular'], motivo: 'Elastina e colágeno dão elasticidade e resistência à parede.' },
@@ -99,9 +102,10 @@ export const SISTEMAS = [
       {
         id: 'veias', nome: 'Veias', artigo: 'as veias',
         resumo: 'Trazem o sangue de volta ao coração, com pressão baixa. Muitas têm válvulas, e os músculos ajudam a empurrar.',
-        termos: ['veia', 'venoso', 'venosa', 'vênula', 'cava', 'jugular', 'safena', 'retorno venoso', 'vasos sanguíneos', 'cardiovascular', 'circulatório', 'varizes', 'trombose', 'embolia'],
+        termos: ['veia', 'venoso', 'venosa', 'vênula', 'cava', 'jugular', 'safena', 'retorno venoso', 'vasos sanguíneos', 'cardiovascular', 'circulatório', 'varizes', 'trombose', 'embolia', 'seios durais'],
         conceitos: [],
         pontes: [
+          p('Sangue parado na veia coagula com mais facilidade: é a trombose.', 'coagulação'),
           { termos: ['músculos dos membros inferiores'], motivo: 'A panturrilha funciona como bomba e empurra o sangue para cima.' },
           { termos: ['sistema linfático'], motivo: 'A linfa recolhe o líquido que sobrou nos tecidos e o devolve às veias.' },
           { termos: ['matriz extracelular'], motivo: 'A camada externa da veia é rica em colágeno.' },
@@ -113,6 +117,7 @@ export const SISTEMAS = [
         termos: ['capilar', 'capilares', 'endotélio', 'endotelial', 'microcirculação', 'vasos sanguíneos', 'cardiovascular', 'edema'],
         conceitos: ['c.parede-vascular'],
         pontes: [
+          p('A albumina do plasma segura a água dentro do capilar.', 'proteínas plasmáticas', 'proteínas totais', 'eletroforese'),
           { termos: ['epitélio de revestimento'], motivo: 'O endotélio é um epitélio simples pavimentoso.' },
           { termos: ['biofísica da membrana'], motivo: 'Difusão e osmose explicam as trocas pela parede.' },
           { termos: ['matriz extracelular'], motivo: 'A lâmina basal sustenta e filtra em volta do capilar.' },
@@ -128,8 +133,10 @@ export const SISTEMAS = [
         id: 'pulmoes', nome: 'Pulmões', artigo: 'os pulmões',
         resumo: 'Onde o sangue troca gás carbônico por oxigênio, em milhões de alvéolos de parede finíssima.',
         termos: ['pulmão', 'pulmões', 'pulmonar', 'alvéolo', 'sistema respiratório', 'ventilação', 'pleura', 'surfactante', 'hematose', 'hemoglobina'],
-        conceitos: [],
+        conceitos: ['c.respiratorio'],
         pontes: [
+          p('O pulmão controla o gás carbônico, que é metade do equilíbrio ácido-básico.', 'ácido básico', 'gasometria'),
+          p('As hemácias levam o oxigênio que entra pelos pulmões.', 'sangue e hematopoese'),
           p('O diafragma e os intercostais abrem o tórax para o ar entrar.', 'músculos do tórax'),
           p('A caixa torácica protege os pulmões e se expande na inspiração.', 'costelas'),
           p('O alvéolo é forrado por epitélio simples pavimentoso, fino para o gás passar.', 'epitélio de revestimento'),
@@ -142,7 +149,7 @@ export const SISTEMAS = [
       {
         id: 'traqueia', nome: 'Traqueia e brônquios', artigo: 'a traqueia e os brônquios',
         resumo: 'O caminho do ar até os pulmões. Filtra, aquece e umedece o ar, e varre a poeira para fora.',
-        termos: ['traqueia', 'brônqui', 'bronquíolo', 'laringe', 'vias aéreas', 'epitélio respiratório', 'mucociliar'],
+        termos: ['traqueia', 'brônqui', 'bronquíolo', 'laringe', 'vias aéreas', 'epitélio respiratório', 'mucociliar', 'sistema respiratório'],
         conceitos: [],
         pontes: [
           p('Anéis de cartilagem hialina mantêm a traqueia aberta.', 'tecido cartilaginoso'),
@@ -160,9 +167,11 @@ export const SISTEMAS = [
       {
         id: 'cerebro', nome: 'Encéfalo', artigo: 'o encéfalo',
         resumo: 'Cérebro, cerebelo e tronco encefálico: recebem os sinais do corpo, decidem e respondem.',
-        termos: ['encéfalo', 'encefálic', 'cérebro', 'cerebral', 'cerebelo', 'córtex cerebral', 'neurônio', 'sistema nervoso', 'sinapse', 'neurotransmissor', 'avc'],
-        conceitos: [],
+        termos: ['encéfalo', 'encefálic', 'cérebro', 'cerebral', 'cerebelo', 'córtex cerebral', 'neurônio', 'sistema nervoso', 'sinapse', 'neurotransmissor', 'avc', 'telencéfalo', 'diencéfalo', 'tronco encefálico', 'meninges', 'nervos cranianos', 'hipotalâmic', 'vias aferentes'],
+        conceitos: ['c.telencefalo', 'c.tronco-encefalico', 'c.cerebelo-diencefalo'],
         pontes: [
+          p('A luz vira sinal elétrico na retina, e o córtex monta a imagem.', 'olho', 'visão', 'óptica'),
+          p('O som, o cheiro e o gosto só viram sensação quando chegam ao encéfalo.', 'orelha', 'audição'),
           p('É a caixa de osso que protege o encéfalo.', 'neurocrânio'),
           p('Os neurônios se comunicam por potenciais de ação.', 'eletrobiologia', 'potencial de ação'),
           p('O eletroencefalograma registra a atividade elétrica do córtex.', 'eletrodiagnóstico'),
@@ -175,9 +184,10 @@ export const SISTEMAS = [
       {
         id: 'medula', nome: 'Medula e nervos', artigo: 'a medula e os nervos',
         resumo: 'A estrada de mão dupla entre o encéfalo e o corpo. A medula também resolve reflexos sozinha.',
-        termos: ['medula espinal', 'nervo', 'reflexo', 'mielina', 'gânglio', 'neurônio motor'],
-        conceitos: [],
+        termos: ['medula espinal', 'nervo', 'reflexo', 'mielina', 'gânglio', 'neurônio motor', 'medula espinhal', 'reflexos medulares', 'sinapse', 'vias aferentes', 'vias eferentes'],
+        conceitos: ['c.medula-espinhal', 'c.autonomo'],
         pontes: [
+          p('Os receptores da pele e dos músculos mandam o sinal pelos nervos até a medula.', 'fisiologia dos receptores'),
           p('O canal formado pelas vértebras protege a medula.', 'coluna vertebral'),
           p('O sinal corre pelo nervo como potencial de ação, mais rápido com mielina.', 'eletrobiologia', 'potencial de ação'),
           p('O neurônio motor libera acetilcolina e manda o músculo contrair.', 'tecido muscular', 'tec. musc'),
@@ -193,7 +203,7 @@ export const SISTEMAS = [
       {
         id: 'estomago', nome: 'Estômago', artigo: 'o estômago',
         resumo: 'Guarda e mistura a comida com ácido, e começa a digerir as proteínas.',
-        termos: ['estômago', 'gástric', 'gastrite', 'pepsina', 'ácido clorídrico'],
+        termos: ['estômago', 'gástric', 'gastrite', 'pepsina', 'ácido clorídrico', 'sistema digestório', 'secreções digestivas', 'esôfago', 'motilidade'],
         conceitos: [],
         pontes: [
           p('As glândulas gástricas soltam ácido e pepsinogênio.', 'epitélio de secreção'),
@@ -206,9 +216,13 @@ export const SISTEMAS = [
       {
         id: 'figado', nome: 'Fígado', artigo: 'o fígado',
         resumo: 'A central do metabolismo: guarda e fabrica glicose, processa gorduras e proteínas e produz a bile.',
-        termos: ['fígado', 'hepátic', 'hepatóc', 'hepatite', 'bile', 'biliar', 'cirrose'],
-        conceitos: [],
+        termos: ['fígado', 'hepátic', 'hepatóc', 'hepatite', 'bile', 'biliar', 'cirrose', 'sistema digestório', 'secreções digestivas', 'bilirrubina'],
+        conceitos: ['c.figado'],
         pontes: [
+          p('O fígado guarda ferro e controla quanto dele entra no sangue.', 'metabolismo do ferro'),
+          p('Quase todas as proteínas da coagulação são feitas no fígado.', 'coagulação', 'trombose'),
+          p('A albumina e a maior parte das proteínas do plasma são feitas no fígado.', 'proteínas plasmáticas', 'proteínas totais', 'eletroforese'),
+          p('A ureia é feita no fígado e eliminada pelos rins.', 'ureia'),
           p('O fígado oxida ácidos graxos e, no jejum, os transforma em corpos cetônicos.', 'oxidação de ácidos graxos', 'beta oxidação', 'β-oxidação'),
           p('A gliconeogênese, que fabrica glicose no jejum, acontece principalmente no fígado.', 'gliconeogênese'),
           p('O glicogênio do fígado segura a glicemia entre as refeições.', 'glicogênio'),
@@ -224,9 +238,10 @@ export const SISTEMAS = [
       {
         id: 'intestinos', nome: 'Intestinos', artigo: 'os intestinos',
         resumo: 'O delgado termina a digestão e absorve os nutrientes. O grosso recupera água e forma as fezes.',
-        termos: ['intestino', 'intestinal', 'duodeno', 'jejuno', 'enterócito', 'microvilosidade', 'vilosidade', 'quilomícron'],
+        termos: ['intestino', 'intestinal', 'duodeno', 'jejuno', 'enterócito', 'microvilosidade', 'vilosidade', 'quilomícron', 'sistema digestório', 'secreções digestivas', 'motilidade'],
         conceitos: [],
         pontes: [
+          p('É no intestino que os nutrientes da dieta entram no corpo.', 'nutrição'),
           p('Enzimas da borda do intestino terminam a digestão dos carboidratos.', 'química e digestão'),
           p('A gordura é absorvida no delgado e sai em quilomícrons.', 'absorção de lipídios'),
           p('O forro é epitélio simples cilíndrico com microvilosidades.', 'epitélio de revestimento'),
@@ -313,6 +328,8 @@ export const SISTEMAS = [
         termos: [...TERMOS_OSSO, 'cintura escapular', 'cintura pélvica', 'ossos dos membros', 'úmero', 'fêmur', 'tíbia', 'escápula', 'clavícula'], tambem: ['osso'],
         conceitos: CONCEITOS_OSSO,
         pontes: [
+          p('A densitometria mede quanto mineral o osso tem.', 'densitometria'),
+          p('O sangue é fabricado na medula óssea vermelha.', 'hematopoese'),
           p('Os ossos longos crescem a partir de um molde de cartilagem.', 'tecido cartilaginoso'),
           p('É aqui que os músculos puxam para mover o osso.', 'músculos dos membros'),
           p('Um osso se liga ao outro por aqui.', 'articulações dos membros'),
@@ -339,9 +356,10 @@ export const SISTEMAS = [
       {
         id: 'rins', nome: 'Rins', artigo: 'os rins',
         resumo: 'Filtram o sangue, devolvem o que serve e eliminam o resto. Também ajudam a controlar a pressão.',
-        termos: ['rim', 'rins', 'renal', 'renais', 'néfron', 'glomérulo', 'glomerular', 'creatinina', 'sistema urinário'],
-        conceitos: [],
+        termos: ['rim', 'rins', 'renal', 'renais', 'néfron', 'glomérulo', 'glomerular', 'creatinina', 'sistema urinário', 'volume extracelular'],
+        conceitos: ['c.rim', 'c.creatinina-ureia'],
         pontes: [
+          p('Os rins eliminam ácido e devolvem bicarbonato ao sangue.', 'ácido básico', 'gasometria'),
           p('Os rins regulam o volume de sangue e liberam renina.', 'regulação da pa', 'pressão arterial'),
           p('Os rins ativam a vitamina D e, com o PTH, devolvem cálcio ao sangue.', 'cálcio e fosfato'),
           p('Quando a glicemia passa do limite de reabsorção, aparece glicose na urina.', 'diabetes', 'dosagem de glicose'),
@@ -354,7 +372,7 @@ export const SISTEMAS = [
       {
         id: 'bexiga', nome: 'Ureteres e bexiga', artigo: 'os ureteres e a bexiga',
         resumo: 'Os ureteres levam a urina até a bexiga, que estica para guardar e contrai para esvaziar.',
-        termos: ['bexiga', 'ureter', 'uretra', 'urotélio', 'epitélio de transição', 'micção'],
+        termos: ['bexiga', 'ureter', 'uretra', 'urotélio', 'epitélio de transição', 'micção', 'sistema urinário'],
         conceitos: [],
         pontes: [
           p('O epitélio de transição estica quando a bexiga enche.', 'epitélio de revestimento'),
@@ -370,9 +388,10 @@ export const SISTEMAS = [
       {
         id: 'tireoide', nome: 'Tireoide e paratireoides', artigo: 'a tireoide e as paratireoides',
         resumo: 'A tireoide regula o ritmo do metabolismo. As paratireoides, atrás dela, controlam o cálcio do sangue.',
-        termos: ['tireoid', 'paratireoid', 'pth', 'paratormônio', 'calcitonina', 'bócio'],
-        conceitos: ['c.calcio-fosfato'],
+        termos: ['tireoid', 'paratireoid', 'pth', 'paratormônio', 'calcitonina', 'bócio', 'sistema endócrino'],
+        conceitos: ['c.calcio-fosfato', 'c.paratireoide'],
         pontes: [
+          p('A hipófise comanda a tireoide pelo TSH.', 'hipofisári', 'função hormonal'),
           p('O PTH das paratireoides faz o osso liberar cálcio.', 'tecido ósseo'),
           p('Os folículos da tireoide são um epitélio que secreta hormônio.', 'epitélio de secreção'),
           p('T3 e T4 são feitos a partir da tirosina, um aminoácido.', 'metabolismo dos aminoácidos'),
@@ -383,9 +402,11 @@ export const SISTEMAS = [
       {
         id: 'suprarrenais', nome: 'Suprarrenais', artigo: 'as suprarrenais',
         resumo: 'Ficam sobre os rins. O córtex faz cortisol e aldosterona, e a medula, adrenalina.',
-        termos: ['suprarrena', 'adrenal', 'cortisol', 'aldosterona', 'catecolamina', 'glicocorticoide'],
+        termos: ['suprarrena', 'adrenal', 'cortisol', 'aldosterona', 'catecolamina', 'glicocorticoide', 'sistema endócrino', 'córtex da adrenal'],
         conceitos: [],
         pontes: [
+          p('A hipófise manda o córtex da suprarrenal fazer cortisol, pelo ACTH.', 'hipofisári', 'função hormonal'),
+          p('A medula da suprarrenal funciona como parte do simpático.', 'nervoso autônomo'),
           p('A aldosterona retém sódio, e a adrenalina acelera o coração: as duas sobem a pressão.', 'regulação da pa'),
           p('Cortisol e aldosterona são feitos a partir do colesterol.', 'tg e colesterol'),
           p('A adrenalina manda quebrar o glicogênio na hora do susto.', 'glicogênio'),
@@ -406,6 +427,7 @@ export const SISTEMAS = [
         termos: ['linfonodo', 'linfa', 'linfátic', 'linfócito'],
         conceitos: [],
         pontes: [
+          p('Os linfócitos nascem na medula óssea e vão morar nos linfonodos.', 'sangue e hematopoese'),
           p('O líquido que sai dos capilares e não volta é recolhido pela linfa.', 'cardiovascular', 'circulatório'),
           p('A gordura absorvida no intestino viaja primeiro pela linfa.', 'absorção de lipídios'),
           p('Uma trama de fibras reticulares sustenta o linfonodo.', 'tecido conjuntivo'),
@@ -417,6 +439,8 @@ export const SISTEMAS = [
         termos: ['baço', 'esplênic', 'sistema linfático', 'hemocaterese'],
         conceitos: [],
         pontes: [
+          p('O baço recicla o ferro das hemácias que retira do sangue.', 'metabolismo do ferro'),
+          p('O baço retira do sangue as hemácias que envelheceram.', 'sangue e hematopoese'),
           p('Ao retirar hemácias velhas, o baço começa a reciclar a hemoglobina.', 'química de proteínas'),
           p('Uma trama de fibras reticulares sustenta o baço por dentro.', 'tecido conjuntivo'),
         ],
@@ -427,6 +451,7 @@ export const SISTEMAS = [
         termos: ['timo', 'linfócito t', 'sistema linfático'],
         conceitos: [],
         pontes: [
+          p('O linfócito T nasce na medula óssea e amadurece no timo.', 'sangue e hematopoese'),
           p('O linfócito T só fica pronto depois de se diferenciar no timo.', 'diferenciação celular'),
           p('Células T jovens se dividem muito no timo, e a maioria morre por apoptose.', 'ciclo celular'),
         ],
@@ -439,9 +464,10 @@ export const SISTEMAS = [
       {
         id: 'utero', nome: 'Útero e ovários', artigo: 'o útero e os ovários',
         resumo: 'Os ovários amadurecem os ovócitos e fazem hormônios. O útero recebe e sustenta a gestação.',
-        termos: ['útero', 'uterin', 'ovário', 'ovarian', 'ovócito', 'endométrio', 'placenta', 'gestação', 'gravidez'],
+        termos: ['útero', 'uterin', 'ovário', 'ovarian', 'ovócito', 'endométrio', 'placenta', 'gestação', 'gravidez', 'reprodutor feminino'],
         conceitos: [],
         pontes: [
+          p('FSH e LH, da hipófise, comandam o ciclo do ovário.', 'hipofisári', 'função hormonal'),
           p('Estrogênio e progesterona são feitos a partir do colesterol.', 'tg e colesterol'),
           p('O miométrio, que contrai no parto, é músculo liso.', 'tecido muscular'),
           p('A pelve óssea protege o útero e forma o canal do parto.', 'cintura pélvica'),
@@ -452,9 +478,10 @@ export const SISTEMAS = [
       {
         id: 'prostata', nome: 'Testículos e próstata', artigo: 'os testículos e a próstata',
         resumo: 'Os testículos fazem espermatozoides e testosterona. A próstata produz parte do sêmen.',
-        termos: ['testículo', 'testicular', 'próstata', 'prostátic', 'espermatozoide', 'testosterona', 'epidídimo'],
+        termos: ['testículo', 'testicular', 'próstata', 'prostátic', 'espermatozoide', 'testosterona', 'epidídimo', 'reprodutor masculino'],
         conceitos: [],
         pontes: [
+          p('LH e FSH, da hipófise, comandam o testículo.', 'hipofisári', 'função hormonal'),
           p('A testosterona é feita a partir do colesterol.', 'tg e colesterol'),
           p('A próstata é uma glândula exócrina.', 'epitélio de secreção'),
           p('A frutose do sêmen serve de combustível para o espermatozoide.', 'glicólise'),

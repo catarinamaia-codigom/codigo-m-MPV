@@ -210,7 +210,7 @@ export function criarCorpo(canvas, { aoEscolher = () => {}, aoProjetar = () => {
     if (!vivo) return;
     if (!canvas.isConnected) return parar();
     quadro = requestAnimationFrame(desenhar);
-    const dt = Math.min(0.05, (agora - antes) / 1000 || 0.016);
+    const dt = Math.min(0.2, (agora - antes) / 1000 || 0.016);
     antes = agora;
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     if (!cw || !ch) return;

@@ -262,11 +262,14 @@ const PECAS = {
   // ── Nervoso ──
   cerebro: () => malhaDaForma((xs, y, z) => {
     const x = Math.abs(xs);
-    const dobras = 0.0028 * Math.sin(150 * y + 60 * z) * Math.sin(115 * z + 40 * x) + 0.0016 * Math.sin(190 * x + 90 * y);
+    // giros: sulcos estreitos (|sen| perto de zero) em linhas tortuosas
+    const a = 105 * z + 5 * Math.sin(75 * y) + 3 * Math.sin(95 * x + 50 * z);
+    const b = 120 * y + 4 * Math.sin(62 * z + 45 * x);
+    const dobras = 0.0052 * (1 - Math.min(Math.abs(Math.sin(a * 0.75 + b * 0.35)), Math.abs(Math.cos(b * 0.6 - a * 0.3)) * 1.25)) ** 3;
     const hemisferio = elipsoide(x, y, z, [0.031, 1.703, 0.004], [0.034, 0.047, 0.078]) + dobras;
     const cerebelo = elipsoide(x, y, z, [0.012, 1.657, -0.046], [0.036, 0.021, 0.028]) + 0.0012 * Math.sin(420 * y);
     return Math.min(hemisferio, cerebelo, capsula(x, y, z, [0, 1.66, -0.022], [0, 1.6, -0.028], 0.013, 0.01));
-  }, [-0.08, 1.59, -0.095], [0.08, 1.765, 0.095], 0.0038),
+  }, [-0.08, 1.59, -0.095], [0.08, 1.765, 0.095], 0.0029),
   medula: () => rede([
     [[0, 1.61, -0.028, 0.0095], [0, 1.5, -0.03, 0.008], [0, 1.36, -0.055, 0.0078], [0, 1.2, -0.068, 0.0078], [0, 1.06, -0.058, 0.0065], [0, 0.96, -0.052, 0.004]],
   ], [
