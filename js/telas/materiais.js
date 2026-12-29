@@ -10,6 +10,8 @@ import { icone } from '../ui/icones.js';
 import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
 import { caixaSelecao, ligarSelecao, selecaoAtiva } from '../ui/selecaoMateriais.js';
 import { chips, seletorCadeira, ligarFiltros, vazio, aviso, casa, casaPalavras, kpi, obsRecolhida } from '../ui/componentes.js';
+import { botaoCompartilhar, ligarCompartilhar } from '../ui/compartilhar.js';
+import { papelAtual } from '../dados/arquivos.js';
 import { atualizar } from '../dados/dataSource.js';
 import { nomeCadeira, periodoCadeira } from '../dados/consultas.js';
 import { novoMaterial, editarMaterial, novaDuvida } from './formularios.js';
@@ -65,6 +67,7 @@ export function linhaMaterial(m, x, { mostrarCadeira = true, mostrarAssunto = fa
       <span class="material-botoes">
         ${forma.tipo ? `<button class="btn-mini" data-ver-material="${esc(x.id)}" title="Assistir / ler aqui" aria-label="Abrir ${titulo} aqui">${icone('play', 'ic-mini')}</button>` : ''}
         ${forma.driveId ? `<button class="btn-mini" data-baixar-material="${esc(x.id)}" title="Baixar sem abrir o Drive" aria-label="Baixar ${titulo}">${icone('baixar', 'ic-mini')}</button>` : ''}
+        ${botaoCompartilhar(m, x)}
         <button class="btn-mini" data-editar-material="${esc(x.id)}" title="${x.virtual ? 'Abrir a avaliação' : 'Editar, observar ou mudar de lugar'}" aria-label="Editar ${titulo}">${icone('anotacao', 'ic-mini')}</button>
         ${x.virtual ? '' : `<button class="btn-mini btn-mini-perigo" data-excluir-material="${esc(x.id)}" title="Excluir (vai para Pendências › A excluir)" aria-label="Excluir ${titulo}">${icone('lixeira', 'ic-mini')}</button>`}
       </span>
@@ -125,6 +128,7 @@ export function ligarMateriais(el, m) {
   );
   if (!m) return;
   ligarSelecao(el, m);
+  ligarCompartilhar(el, m);
   el.querySelectorAll('[data-editar-material]').forEach((b) =>
     b.addEventListener('click', async () => {
       const x = acharMaterial(m, b.dataset.editarMaterial);
@@ -182,7 +186,7 @@ export function render(el, m) {
       (!estado.periodo || periodoCadeira(m, x.cadeiraId) === estado.periodo) &&
       (!estado.cadeira || x.cadeiraId === estado.cadeira) &&
       (!estado.assunto || x.assunto === estado.assunto) &&
-      (estado.origem === 'todas' || (estado.origem === 'colab' ? Boolean(x.autor) : estado.origem === 'minhas' ? x.origem !== 'Turma' && !x.autor : x.origem === 'Turma')) &&
+      (estado.origem === 'todas' || (estado.origem === 'privados' ? x.privado : estado.origem === 'colab' ? Boolean(x.autor) : estado.origem === 'minhas' ? x.origem !== 'Turma' && !x.autor : x.origem === 'Turma')) &&
       casaPalavras(textoDe(x), estado.busca)
   );
   const lista = semTipo.filter((x) => !estado.tipo || x.tipo === estado.tipo);
@@ -214,7 +218,7 @@ export function render(el, m) {
     </div>
     ${cartaoPergunta(m)}
     <div class="filtros">
-      ${chips('origem', [['todas', 'Todos'], ['minhas', 'Meus'], ['turma', 'Da turma'], ['colab', 'Colaboradoras']], estado.origem)}
+      ${chips('origem', [['todas', 'Todos'], ['minhas', 'Meus'], ['turma', 'Da turma'], ['colab', 'Colaboradoras'], ...(papelAtual(m).papel === 'dona' ? [['privados', 'Só eu vejo']] : [])], estado.origem)}
       ${periodos.length > 1 ? `<select class="filtro-select" data-filtro-select="periodo" aria-label="Período"><option value="">Todos os períodos</option>${periodos.map((p) => `<option ${p === estado.periodo ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
       ${seletorCadeira(m, estado.cadeira)}
       <select class="filtro-select" data-filtro-select="assunto" aria-label="Assunto"><option value="">Todos os assuntos</option>${assuntosFiltro.map((a) => `<option ${a === estado.assunto ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>

@@ -2111,3 +2111,10 @@ body.vis-arrastando iframe { pointer-events: none; }
   /* Só vídeo e dúvidas: a página fica escondida (e volta no mesmo ponto) */
   body.mesa-cheia.com-visualizador .principal { visibility: hidden; margin-right: var(--pag-dir); }
 }
+
+/* Compartilhado / só eu: discreto; o cadeado fechado fica um pouco mais visível */
+.btn-compartilhar { background: transparent; border-color: transparent; color: var(--texto-3); }
+.btn-compartilhar[aria-pressed="true"] { color: var(--vermelho-escuro); }
+.goodnotes-par { display: inline-flex; align-items: center; gap: 2px; }
+@media (pointer: coarse) { .btn-compartilhar { min-width: 36px; min-height: 36px; } }
+@media (max-width: 760px) { .goodnotes-par { flex: 1 1 auto; } }

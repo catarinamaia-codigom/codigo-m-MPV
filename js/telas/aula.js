@@ -19,6 +19,7 @@ import { minutoAudio, rotaAula, rotaEstudar } from '../regras/cadencia.js';
 import { abrirSessao, encerrarSessao } from '../dados/sessoes.js';
 import { gravarAudio, estadoGravacao, tempoGravacao, pausarGravacao, pararGravacao } from '../ui/gravador.js';
 import { gravacaoDe, tocarNoMinuto } from '../ui/audio.js';
+import { botaoCompartilhar, ligarCompartilhar } from '../ui/compartilhar.js';
 import { formaDeVer } from '../dados/drive.js';
 import { novoMaterial, editarMaterial } from './formularios.js';
 import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
@@ -158,6 +159,7 @@ function linhaFonte(m, x, fontes) {
     <span class="aula-fonte-botoes">
       ${forma.tipo ? `<button class="btn-mini" data-ver-fonte="${esc(x.id)}">Ver</button>` : x.link ? `<a class="btn-mini" href="${esc(x.link)}" target="_blank" rel="noopener" title="Abrir na origem (mantém o seu login lá)">Abrir na origem</a>` : ''}
       ${/slide/i.test(x.tipo) && !anotada ? `<button class="btn-mini" data-anotar="${esc(x.id)}" title="Ligar o Goodnotes anotado deste slide">+ Goodnotes</button>` : ''}
+      ${botaoCompartilhar(m, x)}
       <button class="btn-mini" data-editar-fonte="${esc(x.id)}" aria-label="Editar ${esc(x.titulo)}">${icone('anotacao', 'ic-mini')}</button>
     </span>
   </li>`;
@@ -299,6 +301,7 @@ function ligar(el, m, ctx, fontes) {
   };
   el.querySelectorAll('[data-aula]').forEach((b) => b.addEventListener('click', () => acoes[b.dataset.aula]()));
   el.querySelectorAll('[data-anotar]').forEach((b) => b.addEventListener('click', () => novoMaterial(m, { cadeiraId: ctx.cadeiraId, assunto: ctx.assunto, tipo: 'Goodnotes | Pessoal', aulaId: ctx.aula?.id, anotadoDe: b.dataset.anotar, proveniencia: 'estudante', sessaoId: atual.sessaoId, aoSalvo: () => avisarMudanca() })));
+  ligarCompartilhar(el, m);
   el.querySelectorAll('[data-editar-fonte]').forEach((b) => b.addEventListener('click', () => editarMaterial(m, m.materiais.find((x) => x.id === b.dataset.editarFonte))));
   el.querySelectorAll('[data-ver-fonte]').forEach((b) => b.addEventListener('click', () => {
     atual.fonte = b.dataset.verFonte;

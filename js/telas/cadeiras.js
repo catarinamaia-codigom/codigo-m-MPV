@@ -13,6 +13,7 @@ import { novaAvaliacao, novaDuvida, novaQuestao, questoesPorTotais, novoMaterial
 import { assuntosDaCadeira, dominioAssunto, dominioCadeira, mesmoAssunto, estatisticaQuestoes, NIVEIS, ligadoAoAssunto, atalhoDoAssunto, assuntosSecundarios, registroAssunto } from '../regras/dominio.js';
 import { cartaoDuvida, ligarDuvidas, chipsMotivo } from './duvidas.js';
 import { linhaMaterial, ligarMateriais, materiaisDeAvaliacoes, botaoSelecao } from './materiais.js';
+import { botaoCompartilhar } from '../ui/compartilhar.js';
 import { abrirAvaliacao } from './avaliacao.js';
 import { novoAssunto, renomearAssunto, fundirAssunto, formularioAula, atalhoEmOutraCadeira, novaCadeira, novaZona } from './estrutura.js';
 import { estudarAssunto, cartoesVencidos } from './metodo.js';
@@ -315,7 +316,7 @@ function paginaAssunto(el, m, id, assunto) {
     <div class="atalhos-goodnotes">
       ${['pessoal', 'colaborativo'].map((qual) => {
         const g = goodnotes(qual);
-        return g ? `<a class="btn btn-goodnotes" href="${esc(g.link)}" target="_blank" rel="noopener">${icone('goodnotes', 'ic-mini')} Goodnotes · ${qual === 'pessoal' ? 'Pessoal' : 'Colaborativo'} ${icone('externo', 'ic-mini')}</a>`
+        return g ? `<span class="goodnotes-par"><a class="btn btn-goodnotes" href="${esc(g.link)}" target="_blank" rel="noopener">${icone('goodnotes', 'ic-mini')} Goodnotes · ${qual === 'pessoal' ? 'Pessoal' : 'Colaborativo'} ${icone('externo', 'ic-mini')}</a>${botaoCompartilhar(m, g)}</span>`
           : `<button class="btn btn-goodnotes vazio-gn" data-goodnotes="${qual}">${icone('goodnotes', 'ic-mini')} + Goodnotes ${qual === 'pessoal' ? 'Pessoal' : 'Colaborativo'}</button>`;
       }).join('')}
     </div>

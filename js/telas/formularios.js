@@ -2,6 +2,7 @@
 // Com login gravam na planilha (e os arquivos no Drive); no modo simulação
 // ficam só nesta aba (somem ao recarregar).
 
+import { acertarAcessoDrive } from '../ui/compartilhar.js';
 import { abrirFormulario } from '../ui/formulario.js';
 import { aviso, fecharModal } from '../ui/componentes.js';
 import { icone } from '../ui/icones.js';
@@ -448,6 +449,7 @@ function formularioMaterial(m, x) {
       { nome: 'localizacao', rotulo: 'Localização', valor: x.localizacao ?? '', dica: 'Página, minuto do vídeo (ex.: 12:30) ou "Biofísica, caderno 1, p. 18"' },
       { nome: 'proveniencia', rotulo: 'Quem fez', tipo: 'select', valor: x.proveniencia ?? '', opcoes: [['', '—'], ['professor', 'Professor(a)'], ['estudante', 'Eu / estudante'], ['fornecedor', 'Fornecedor (curso, banco)'], ['ia', 'IA']].map(([valor, texto]) => ({ valor, texto })) },
       ...(slidesDoAssunto(m, x).length ? [{ nome: 'anotado_de', rotulo: 'Versão anotada do slide', tipo: 'select', valor: x.anotadoDe ?? '', opcoes: [{ valor: '', texto: '— não é versão anotada —' }, ...slidesDoAssunto(m, x)], dica: 'Ex.: o Goodnotes anotado aponta para o slide bruto; cada um mantém a própria identidade.' }] : []),
+      ...(quem.papel === 'dona' ? [{ nome: 'compartilhar', rotulo: 'Quem vê', tipo: 'radios', valor: x.privado ? 'nao' : '', opcoes: [{ valor: '', texto: 'Compartilhado' }, { valor: 'nao', texto: 'Só eu' }] }] : []),
       { nome: 'obs', rotulo: 'Observação', tipo: 'textarea', largo: true, valor: x.obs ?? '', dica: 'Links colados aqui ficam clicáveis.' },
     ],
     previa: (v) => (v.arquivo || x.driveId ? previaDestino(m, { cadeiraId: v.cadeira_id, assunto: v.assunto, origem: v.origem, categoria: v.avaliacao_id && !v.assunto ? 'avaliacao' : 'material' }) : ''),
@@ -459,7 +461,16 @@ function formularioMaterial(m, x) {
           progresso('Movendo no Drive…');
           await reclassificar(m, x.driveId, { cadeiraId: campos.cadeira_id, assunto: campos.assunto, origem: campos.origem });
         }
+        const privado = campos.compartilhar === 'nao';
+        const mudouAcesso = quem.papel === 'dona' && privado !== Boolean(x.privado);
         await atualizar('Materiais', x.id, campos);
+        if (mudouAcesso) {
+          try {
+            await acertarAcessoDrive(m, { ...x, privado });
+          } catch (e) {
+            return aviso(`Salvo no Código M, mas o acesso ao arquivo no Drive não mudou: ${e.message}`);
+          }
+        }
         salvo('Material');
         return;
       }
@@ -470,7 +481,8 @@ function formularioMaterial(m, x) {
         const extras = [...existente.assuntosExtra];
         const mesmoLugar = existente.cadeiraId === campos.cadeira_id && mesmoAssunto(existente.assunto, campos.assunto);
         if (!mesmoLugar && campos.cadeira_id && campos.assunto && !extras.some((r) => r.cadeiraId === campos.cadeira_id && mesmoAssunto(r.assunto, campos.assunto))) extras.push({ cadeiraId: campos.cadeira_id, assunto: campos.assunto });
-        await atualizar('Materiais', existente.id, { aula_ids: aulas.join('; '), assuntos_extra: gravarAtalhos(extras) });
+        await atualizar('Materiais', existente.id, { aula_ids: aulas.join('; '), assuntos_extra: gravarAtalhos(extras), ...(campos.compartilhar === 'nao' ? { compartilhar: 'nao' } : {}) });
+        if (campos.compartilhar === 'nao') await acertarAcessoDrive(m, { ...existente, privado: true });
         enviado = null;
         x.aoSalvo?.(existente.id);
         aviso(`Este arquivo já estava no Código M (“${existente.titulo}”): agora aparece também aqui, com uma cópia só no Drive.`);
