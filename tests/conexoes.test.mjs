@@ -4,10 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { indexar, conexoes, ondeEstudei, materiaisDoAlvo, objetivosDoAssunto, conceitosDoAssunto } from '../js/regras/conexoes.js';
+import { indexar, juntarCatalogos, conexoes, ondeEstudei, materiaisDoAlvo, objetivosDoAssunto, conceitosDoAssunto } from '../js/regras/conexoes.js';
 
 const cat = JSON.parse(fs.readFileSync(new URL('../data/curriculo/morfo1-2026-2.json', import.meta.url)));
-const idx = indexar(cat);
+const cat2 = JSON.parse(fs.readFileSync(new URL('../data/curriculo/morfo2-2m.json', import.meta.url)));
+const idx = indexar(juntarCatalogos([cat, cat2])); // como o site carrega: 1M e 2M juntos
 
 const mat = (id, cadeiraId, assunto, titulo, extra = {}) => ({ id, cadeiraId, assunto, titulo, tipo: 'Resumo', criado: '2026-11-01', obs: '', conceitos: [], assuntosExtra: [], ...extra });
 const modelo = (extra = {}) => ({

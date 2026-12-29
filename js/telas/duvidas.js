@@ -6,7 +6,7 @@ import { formatoCurto } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
 import { chips, seletorCadeira, ligarFiltros, vazio, aviso, copiar, casa, kpi } from '../ui/componentes.js';
 import { atualizar } from '../dados/dataSource.js';
-import { nomeCadeira } from '../dados/consultas.js';
+import { nomeCadeira, periodoPorExtenso } from '../dados/consultas.js';
 import { novaDuvida, responderDuvida, novoCartao } from './formularios.js';
 import { mostrarImagens } from '../dados/drive.js';
 import { blocoConvidada, ligarConvidadas } from '../ui/convidadas.js';
@@ -141,7 +141,7 @@ export function ligarDuvidas(el, m) {
   el.querySelectorAll('[data-tutor]').forEach((b) =>
     b.addEventListener('click', async () => {
       const d = achar(b.dataset.tutor);
-      const texto = `Seja meu tutor de ${nomeCadeira(m, d.cadeiraId)} (1º período de Medicina, UPE)${d.assunto ? `, assunto ${d.assunto}` : ''}.
+      const texto = `Seja meu tutor de ${nomeCadeira(m, d.cadeiraId)} (${periodoPorExtenso(m, d.cadeiraId)} de Medicina, UPE)${d.assunto ? `, assunto ${d.assunto}` : ''}.
 Minha dúvida: ${d.pergunta}
 ${d.tentativa ? `Minha tentativa sem consultar: ${d.tentativa}` : 'Ainda não tentei responder: me peça uma tentativa antes de dar pistas.'}
 Siga a ordem definição → localização → função normal → alteração inicial → mecanismo → consequência celular → repercussão → clínica/laboratório. Dê pistas antes da resposta, cite fontes conferíveis (livro, capítulo, página ou artigo) e termine com uma pergunta para eu checar se entendi.`;

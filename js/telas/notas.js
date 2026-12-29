@@ -50,6 +50,18 @@ function comSimulacao(m, id) {
 export const cadeirasDoModulo = (m, modId) => m.cadeiras.filter((c) => c.moduloId === modId);
 // Zonas de interesse não têm nota: ficam fora da calculadora
 export const modulosDoCurso = (m) => m.modulos.filter((x) => !x.tipo);
+// Cada período tem a sua média: a tela mostra um de cada vez, começando pelo atual
+let periodoEscolhido = '';
+export const periodoDasNotas = (m) => periodoEscolhido || m.config.periodo;
+export const modulosDoPeriodo = (m) => modulosDoCurso(m).filter((x) => (x.periodo || m.config.periodo) === periodoDasNotas(m));
+export function chipsPeriodo(m) {
+  const periodos = [...new Set(modulosDoCurso(m).map((x) => x.periodo || m.config.periodo))];
+  return periodos.length > 1 ? `<div class="chips chips-periodo" role="group" aria-label="Período">${periodos.map((p) => `<button class="chip ${p === periodoDasNotas(m) ? 'ativo' : ''}" data-periodo-notas="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : '';
+}
+export const ligarPeriodo = (el, redesenhar) => el.querySelectorAll('[data-periodo-notas]').forEach((b) => b.addEventListener('click', () => {
+  periodoEscolhido = b.dataset.periodoNotas;
+  redesenhar();
+}));
 
 /**
  * Nota do módulo: (média das provas do módulo + média das práticas das cadeiras) / 2.
@@ -75,14 +87,14 @@ function calcModulo(m, mod) {
 
 /** Média geral (média dos módulos) para o topo da tela. */
 function blocoGeral(m) {
-  const g = mediaGeral(modulosDoCurso(m).map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcModulo(m, mod).r), cadeiras: [] })));
+  const g = mediaGeral(modulosDoPeriodo(m).map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcModulo(m, mod).r), cadeiras: [] })));
   const aprov = m.config.notas.mediaAprovacao;
   const tom = g.valor === null ? '' : g.valor >= aprov ? 'ok' : 'alerta';
   const simulando = Object.values(simuladas).some(temSim);
   return `
     <section class="cartao media-geral">
       <div class="media-geral-total">
-        <span class="meta">Média geral${simulando ? ' · com simulação' : ''}</span>
+        <span class="meta">Média geral ${esc(periodoDasNotas(m))}${simulando ? ' · com simulação' : ''}</span>
         <b class="media-geral-valor ${tom ? `texto-${tom}` : ''}">${n2(g.valor)}</b>
         <small class="meta">${g.valor === null ? 'ainda sem notas lançadas' : g.fechada ? 'média dos módulos' : 'média dos módulos · no ritmo atual'}</small>
       </div>
@@ -245,13 +257,14 @@ export function render(el, m) {
   const proximas = m.avaliacoes.filter((a) => a.data >= m.hoje).slice(0, 8);
   const idsModulos = new Set(m.modulos.map((x) => x.id));
   const soltas = m.cadeiras.filter((c) => !idsModulos.has(c.moduloId));
-  const modulos = modulosDoCurso(m);
+  const modulos = modulosDoPeriodo(m);
 
   el.innerHTML = `
     <header class="cabecalho cabecalho-linha">
       <div><p class="sobretitulo">Média ${esc(String(m.config.notas.mediaAprovacao).replace('.', ','))} aprova · abaixo vai para a final (fecha ${esc(String(m.config.notas.mediaFinal).replace('.', ','))})</p><h1>Avaliações e notas</h1></div>
       <div class="acoes-topo"><button class="btn" data-amigo>${icone('pessoa', 'ic-mini')} Notas de amigos</button><button class="btn" data-avaliacao>${icone('calendario', 'ic-mini')} + Avaliação no calendário</button></div>
     </header>
+    ${chipsPeriodo(m)}
     ${blocoGeral(m)}
     <section class="cartao">
       <header class="cartao-topo"><h2>${icone('alerta')}<span>Próximas avaliações</span></h2></header>
@@ -271,6 +284,7 @@ export function render(el, m) {
   el.querySelectorAll('[data-lancar]').forEach((b) => b.addEventListener('click', () => editarAvaliacao(m, m.avaliacoes.find((a) => a.id === b.dataset.lancar))));
   el.querySelectorAll('[data-editar-avaliacao]').forEach((b) => b.addEventListener('click', () => editarAvaliacao(m, m.avaliacoes.find((a) => a.id === b.dataset.editarAvaliacao))));
   ligarAvaliacoes(el, m);
+  ligarPeriodo(el, () => render(el, m));
   el.querySelectorAll('[data-editar]').forEach((b) => b.addEventListener('click', () => novaNota(m, { nota: m.notas.find((n) => n.id === b.dataset.editar) })));
   const redesenhar = () => {
     const y = window.scrollY;

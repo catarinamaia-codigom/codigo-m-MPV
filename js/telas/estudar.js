@@ -10,7 +10,7 @@ import { formatoCurto } from '../util/datas.js';
 import { icone } from '../ui/icones.js';
 import { aviso, vazio, copiar, abrirModal, fecharModal } from '../ui/componentes.js';
 import { adicionar, atualizar, avisarMudanca, novoId, emSimulacao } from '../dados/dataSource.js';
-import { nomeCadeira } from '../dados/consultas.js';
+import { nomeCadeira, periodoPorExtenso } from '../dados/consultas.js';
 import { ligadoAoAssunto, mesmoAssunto } from '../regras/dominio.js';
 import { FILAS_DUVIDA } from '../dados/normalizar.js';
 import { filaDeDuvidas, minutoAudio, etapasComRoteiro, textoOndeParei, rotaEstudar, tentativasDe } from '../regras/cadencia.js';
@@ -792,7 +792,7 @@ function ligarDuvidas(el, m, cadeiraId, assunto) {
  */
 export async function abrirTutor(m, d, { momento = 'estudar', finalidade = '', sessaoId = '' } = {}) {
   const inicio = new Date().toISOString().slice(11, 16);
-  const prompt = `Seja meu tutor de ${nomeCadeira(m, d.cadeiraId)} (1º período de Medicina, UPE)${d.assunto ? `, assunto ${d.assunto}` : ''}.
+  const prompt = `Seja meu tutor de ${nomeCadeira(m, d.cadeiraId)} (${periodoPorExtenso(m, d.cadeiraId)} de Medicina, UPE)${d.assunto ? `, assunto ${d.assunto}` : ''}.
 Minha dúvida: ${d.pergunta}
 ${d.tentativa ? `Minha tentativa sem consultar: ${d.tentativa}` : ''}
 Antes de qualquer pista, peça que eu explique meu raciocínio. Depois dê pistas graduais, só então a explicação. Cite fontes conferíveis (livro, capítulo, página ou artigo) e termine com uma pergunta para eu checar se entendi.`;

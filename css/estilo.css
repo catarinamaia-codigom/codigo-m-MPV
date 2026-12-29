@@ -1941,3 +1941,6 @@ body.vis-arrastando iframe { pointer-events: none; }
 .amigo-salvo { display: block; margin-top: 4px; }
 .amigo-salvo.erro { color: var(--vermelho-escuro); }
 .amigo-salvo.ok { color: var(--verde); }
+
+/* Avaliações e notas: escolha do período (1M, 2M…) */
+.chips-periodo { margin-bottom: 12px; }

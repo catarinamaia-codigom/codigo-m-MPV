@@ -3,6 +3,7 @@
 
 import { esc, formatar, semFormatacao } from '../util/texto.js';
 import { icone } from './icones.js';
+import { nomeCadeira } from '../dados/consultas.js';
 
 let timerAviso;
 export function aviso(texto) {
@@ -100,7 +101,7 @@ export function chips(nome, opcoes, atual) {
 export function seletorCadeira(m, atual, { nome = 'cadeira', todas = 'Todas as cadeiras' } = {}) {
   return `<select class="filtro-select" data-filtro-select="${esc(nome)}" aria-label="Cadeira">
     <option value="">${esc(todas)}</option>
-    ${m.cadeiras.map((c) => `<option value="${esc(c.id)}" ${c.id === atual ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}
+    ${m.cadeiras.map((c) => `<option value="${esc(c.id)}" ${c.id === atual ? 'selected' : ''}>${esc(nomeCadeira(m, c.id))}</option>`).join('')}
   </select>`;
 }
 

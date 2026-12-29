@@ -24,7 +24,7 @@ function painelLote(m) {
       <header class="cartao-topo"><h2>${icone('questoes')}<span>Registro rápido</span></h2><span class="meta">para corrigir um caderno de questões de uma vez</span></header>
       <div class="cartao-corpo">
         <div class="lote-campos">
-          <select id="lote-cadeira" aria-label="Cadeira"><option value="">Cadeira…</option>${m.cadeiras.map((c) => `<option value="${esc(c.id)}" ${c.id === lote.cadeira ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>
+          <select id="lote-cadeira" aria-label="Cadeira"><option value="">Cadeira…</option>${m.cadeiras.map((c) => `<option value="${esc(c.id)}" ${c.id === lote.cadeira ? 'selected' : ''}>${esc(nomeCadeira(m, c.id))}</option>`).join('')}</select>
           <input id="lote-assunto" list="lote-assuntos" placeholder="Assunto" value="${esc(lote.assunto)}" aria-label="Assunto">
           <datalist id="lote-assuntos">${assuntos.map((a) => `<option value="${esc(a)}">`).join('')}</datalist>
           <input id="lote-fonte" placeholder="Fonte (ex.: caderno GoodNotes)" value="${esc(lote.fonte)}" aria-label="Fonte">
@@ -96,7 +96,7 @@ export function render(el, m) {
     <div class="grade-2">
       <section class="cartao"><header class="cartao-topo"><h2>${icone('cadeiras')}<span>Por cadeira</span></h2></header>
         <div class="cartao-corpo">${linhasCadeira.length ? `<table class="tabela"><thead><tr><th>Cadeira</th><th>Questões</th><th>Acerto</th><th></th></tr></thead><tbody>
-          ${linhasCadeira.map(({ c, e }) => `<tr><td><button class="link-botao" data-filtro="cadeira" data-valor="${esc(c.id)}">${esc(c.nome)}</button></td><td>${e.total}</td><td>${pct(e.taxa)}</td><td>${barra(e.taxa, e.taxa < 0.6 ? 'ruim' : e.taxa < 0.8 ? 'medio' : 'bom')}</td></tr>`).join('')}
+          ${linhasCadeira.map(({ c, e }) => `<tr><td><button class="link-botao" data-filtro="cadeira" data-valor="${esc(c.id)}">${esc(nomeCadeira(m, c.id))}</button></td><td>${e.total}</td><td>${pct(e.taxa)}</td><td>${barra(e.taxa, e.taxa < 0.6 ? 'ruim' : e.taxa < 0.8 ? 'medio' : 'bom')}</td></tr>`).join('')}
         </tbody></table>` : vazio('Sem questões no período.')}</div></section>
       <section class="cartao"><header class="cartao-topo"><h2>${icone('alerta')}<span>Motivos dos erros</span></h2></header>
         <div class="cartao-corpo">${motivosOrd.length ? `<ul class="lista-motivos">${motivosOrd.map(([mt, n]) => `<li><span>${esc(mt)}</span><span class="motivo-barra"><span style="width:${Math.round((n / maxMot) * 100)}%"></span></span><b>${n}</b></li>`).join('')}</ul>` : vazio('Marque motivos no registro detalhado para ver padrões.')}</div></section>

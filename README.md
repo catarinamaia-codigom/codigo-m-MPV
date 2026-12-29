@@ -125,6 +125,14 @@ questão não conta; cada resolução conta uma vez. **Conexões** com o catálo
 - Sessão: vencer a hora do acesso do Google não derruba mais o site. Só 3 h sem uso encerram; se vencer, a faixa
   **Continuar** renova num toque, sem sair da tela.
 
+**2º período (29/12):**
+- **2M** em Cadeiras: Morfofuncional II (Anatomia, Histologia, Fisiologia, Bioquímica, Biofísica e Oftalmologia, com os assuntos do
+  cronograma da turma passada) e os módulos APS 2, IMP e TMCS, ainda sem cadeiras. **Sem datas**: aulas e provas entram quando sair o
+  cronograma dela. Entra na planilha uma vez, na próxima entrada da Catarina (`js/dados/periodos.js`; marca na aba Config, grupo `estrutura`).
+- **Ligações 2M ↔ 1M** nas "Conexões com meu acervo", com o mesmo catálogo e sem IA (`data/curriculo/morfo2-2m.json`). São pontes de
+  estudo propostas, marcadas "a revisar" até conferir com o conteúdo programático.
+- **Avaliações e notas**: um período de cada vez; a média geral é a do período escolhido.
+
 **Pendências de 15/12 (fase 3), área de Estudar:**
 - **Formas de estudar** no mesmo lugar: Resumativo, Dúvidas, Flashcards (os do assunto, revisar os de hoje ou todos) e
   Questões (placar de certas/erradas/chutes/tempo, link ou nome da lista, colar a questão que errou para o caderno de erros).

@@ -10,6 +10,12 @@ export const periodoCadeira = (m, id) => {
   const c = cadeiraPorId(m, id);
   return (c ? moduloPorId(m, c.moduloId)?.periodo : moduloPorId(m, id)?.periodo) || m.config?.periodo || '';
 };
+/** "2M" -> "2º período" (para os textos copiados para a IA). */
+export const periodoPorExtenso = (m, cadeiraId) => {
+  const p = periodoCadeira(m, cadeiraId);
+  const n = parseInt(p, 10);
+  return n ? `${n}º período` : `${parseInt(m.config?.periodo, 10) || 1}º período`;
+};
 /** Nome com o período, ex.: "Anatomia 1M". Se o id for de um módulo (prova integrada), o nome do módulo. */
 export const nomeCadeira = (m, id) => {
   const nome = cadeiraPorId(m, id)?.nome ?? moduloPorId(m, id)?.nome;

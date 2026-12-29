@@ -47,6 +47,9 @@ e **Curiosidade**; tipos de material **Gravação de aula**, **Goodnotes | Pesso
 
 `tipo` = `Zona de interesse` para blocos próprios de estudo e pesquisa (fora do curso; `periodo` = `Livre`). Vazio = módulo do curso.
 
+O 2M (`morfo2`, `aps2`, `imp`, `tmcs`), as cadeiras `…-2m` e os assuntos `AS-2M-…` são criados uma vez pelo site. A linha
+`estrutura | 2M` da aba Config marca que isso já foi feito: com ela, o que for apagado ou renomeado não volta.
+
 ## Cadeiras
 `id | modulo_id | nome | ordem`
 

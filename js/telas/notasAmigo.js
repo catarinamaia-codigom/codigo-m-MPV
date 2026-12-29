@@ -10,7 +10,7 @@ import { calcularMedia, mediaAtual, mediaGeral, combinarModulo } from '../regras
 import { adicionar, atualizar, novoId, emSimulacao } from '../dados/dataSource.js';
 import { agora } from '../dados/sessoes.js';
 import { aviso } from '../ui/componentes.js';
-import { itensDe, painelMinimo, SITUACAO, n2, modulosDoCurso, cadeirasDoModulo } from './notas.js';
+import { itensDe, painelMinimo, SITUACAO, n2, modulosDoCurso, modulosDoPeriodo, chipsPeriodo, ligarPeriodo, cadeirasDoModulo } from './notas.js';
 
 let amigo = null; // { id, nome, itens: { [moduloOuCadeiraId]: [{nome, vale, nota}] } }
 let estadoSalvo = 'ok'; // ok | salvando | erro | sem-nome
@@ -134,7 +134,7 @@ export function renderAmigo(el, m, { sair }) {
     // Abre direto no último amigo usado, se houver
     iniciar(m, (m.amigos ?? []).slice().sort((a, b) => String(b.atualizado).localeCompare(String(a.atualizado)))[0] ?? null);
   }
-  const modulos = modulosDoCurso(m);
+  const modulos = modulosDoPeriodo(m);
   const g = mediaGeral(modulos.map((mod) => ({ id: mod.id, nome: mod.nome, proprio: mediaAtual(calcular(m, mod).r), cadeiras: [] })));
   const aprov = m.config.notas.mediaAprovacao;
 
@@ -151,6 +151,7 @@ export function renderAmigo(el, m, { sair }) {
       ${(m.amigos ?? []).map((a) => `<button class="chip ${a.id === amigo.id ? 'ativo' : ''}" data-amigo="${esc(a.id)}">${icone('pessoa', 'ic-mini')} ${esc(a.nome)}</button>`).join('')}
       <button class="chip ${amigo.id ? '' : 'ativo'}" data-novo-amigo>+ Novo amigo</button>
     </nav>
+    ${chipsPeriodo(m)}
     <section class="cartao media-geral">
       <div class="media-geral-total">
         <label class="meta" for="nome-amigo">Nome do amigo</label>
@@ -174,6 +175,7 @@ export function renderAmigo(el, m, { sair }) {
   };
   el.querySelector('[data-sair]').addEventListener('click', sair);
   desenharSalvo();
+  ligarPeriodo(el, redesenhar);
   el.querySelector('[data-zerar]').addEventListener('click', () => {
     if (!confirm(`Limpar as notas${amigo.nome ? ` de ${amigo.nome}` : ''}? As avaliações voltam a ser as suas, com as notas em branco.`)) return;
     const { id, nome } = amigo;
