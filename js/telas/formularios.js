@@ -693,7 +693,7 @@ export function guardarQuestao(m, { cadeiraId = '', assunto = '', aulaId = '', a
       enviada ??= imagem ? await guardarArquivo(m, imagem, { cadeiraId: v.cadeira_id, assunto: v.assunto, categoria: 'questao', tipo: 'Questao', progresso, sufixo: id }) : null;
       const linha = {
         id: enviada?.capturaId ?? id, criada: m.hoje, ...campos, aula_id: aulaId,
-        alternativas: String(campos.alternativas || '').split('\n').map((l) => l.trim()).filter(Boolean).join('; '),
+        alternativas: String(campos.alternativas || '').split('\n').map((l) => l.trim()).filter(Boolean).join('\n'),
         imagem: enviada?.id ?? '', status: '',
       };
       if (enviada) enviada.capturaId = linha.id;

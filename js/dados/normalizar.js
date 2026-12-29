@@ -56,6 +56,13 @@ export const prioridadeDuvida = (v) => {
   return t.startsWith('a') ? 'alta' : t.startsWith('m') ? 'media' : t.startsWith('b') ? 'baixa' : '';
 };
 
+/** Alternativas: uma por linha; nas linhas antigas, separadas por "; " antes da letra (o texto pode ter vírgula e ponto e vírgula). */
+export function lerAlternativas(v) {
+  const t = txt(v);
+  if (!t.includes('\n') && !/^[A-Ea-e]\s*[).:\-–]/.test(t)) return lista(t);
+  return t.split(/\n|;\s*(?=[A-Ea-e]\s*[).:\-–])/).map((a) => a.trim()).filter(Boolean);
+}
+
 /** Etapas de uma produção (JSON [[passo, texto], …]); texto solto vira uma etapa só. */
 export function lerEtapas(v) {
   const t = txt(v);
@@ -464,8 +471,9 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
     .map((x) => ({
       id: txt(x.id), criada: normalizarData(x.criada), cadeiraId: txt(x.cadeira_id), assunto: txt(x.assunto), aulaId: txt(x.aula_id),
       origem: txt(x.origem) || 'Própria', prova: txt(x.prova), pagina: txt(x.pagina), numero: txt(x.numero), enunciado: txt(x.enunciado),
-      imagem: txt(x.imagem), alternativas: lista(x.alternativas), gabarito: txt(x.gabarito), comentario: txt(x.comentario),
+      imagem: txt(x.imagem), alternativas: lerAlternativas(x.alternativas), gabarito: txt(x.gabarito), comentario: txt(x.comentario),
       materialId: txt(x.material_id), bancoId: txt(x.banco_id), obs: txt(x.obs), arquivada: /arquiv/i.test(txt(x.status)),
+      assuntosExtra: lerAtalhos(x.assuntos_extra),
     }))
     .filter((x) => x.id)
     .sort((a, b) => b.criada.localeCompare(a.criada) || ordemId(b.id) - ordemId(a.id));

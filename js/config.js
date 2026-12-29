@@ -16,6 +16,7 @@ export const GOOGLE = {
     medicina: '1pO7v9XIET7K9eKSQQ-1pH3lDfYgJ0aXg', // 20-Medicina
     conhecimento: '1TvtWESRwK3WOz2CjzZYpp22pm5MFKDrF', // 20-Medicina/Conhecimento
     periodos: '1Q2FFI57HqJ6bAxGdg37c2TZvXOC1O5RZ', // 20-Medicina/Periodos
+    provas: '1Sh4XNgQ0eecCALbmP7SkNgr44_l8aIvi', // Código M/[Provas do banco de questões]
     caixa: '17_NUvR4MrzjWHOpzvZNRY2hxBs7GfOgu', // 90-Entrada/Caixa
   },
 };

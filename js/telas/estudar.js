@@ -824,7 +824,7 @@ Antes de qualquer pista, peça que eu explique meu raciocínio. Depois dê pista
 // ── Fixação ────────────────────────────────────────────────────────────
 
 function renderFixacao(el, m, cadeiraId, assunto) {
-  const capturas = m.capturas.filter((c) => c.cadeiraId === cadeiraId && mesmoAssunto(c.assunto, assunto) && !c.arquivada);
+  const capturas = m.capturas.filter((c) => ligadoAoAssunto(c, cadeiraId, assunto) && !c.arquivada);
   const pendentes = capturas.filter((c) => !tentativasDe(m, c.id).length);
   const feitas = capturas.filter((c) => tentativasDe(m, c.id).length);
   el.innerHTML = `
