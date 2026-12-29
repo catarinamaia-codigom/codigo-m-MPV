@@ -86,7 +86,7 @@ export function assuntosDaCadeira(m, cadeiraId) {
     if (a && !nomes.some((n) => mesmoAssunto(n, a))) nomes.push(a);
   };
   m.aulas.filter((a) => a.cadeiraId === cadeiraId).forEach((a) => add(a.assunto));
-  for (const lista of [m.assuntos ?? [], m.questoes, m.duvidas, m.materiais, m.cartoes, m.estudos]) {
+  for (const lista of [m.assuntos ?? [], m.questoes, m.duvidas, m.materiais, m.cartoes, m.estudos, m.capturas ?? []]) {
     lista.filter((x) => x.cadeiraId === cadeiraId).forEach((x) => add(x.assunto));
   }
   return nomes;

@@ -47,7 +47,8 @@ export const COLUNAS = {
   // Produção autoral (resumativo, caso clínico): etapas do roteiro em JSON, fontes (ids de materiais)
   Producoes: ['id', 'criada', 'atualizada', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'etapas', 'material_id', 'fontes', 'sessao_id', 'estado', 'roteiro', 'conceitos', 'obs'],
   // Questões guardadas para resolver (print, prova antiga, PDF, própria, tutor): NÃO contam no total
-  Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status'],
+  // assuntos_extra: a mesma questão ligada a mais de um assunto (ex.: olho e orelha)
+  Capturas: ['id', 'criada', 'cadeira_id', 'assunto', 'aula_id', 'origem', 'prova', 'pagina', 'numero', 'enunciado', 'imagem', 'alternativas', 'gabarito', 'comentario', 'material_id', 'banco_id', 'obs', 'status', 'assuntos_extra'],
   // Retomadas e outras atividades do método (tutor, caso, pergunta ativa…): momento, finalidade e formato separados
   Atividades: ['id', 'data', 'momento', 'finalidade', 'formato', 'cadeira_id', 'assunto', 'ref_aba', 'ref_id', 'resultado', 'confianca', 'motivo', 'sessao_id', 'inicio', 'fim', 'obs'],
   // Notas rápidas do assunto/cadeira, de um material (local = página do slide ou minuto do vídeo) ou da aula

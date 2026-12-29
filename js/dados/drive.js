@@ -379,6 +379,15 @@ export async function acharPasta(nome, paiId) {
   return files[0]?.id ?? '';
 }
 
+/** Arquivos de uma pasta: [{id, name}], do mais antigo para o mais novo. */
+export async function listarPasta(pastaId) {
+  const q = `'${pastaId}' in parents and trashed = false`;
+  return (await req(`${API}?q=${encodeURIComponent(q)}&fields=files(id,name)&orderBy=createdTime&pageSize=200`)).files ?? [];
+}
+
+/** Lê um arquivo .json do Drive. */
+export const lerJson = async (id) => (await req(`${API}/${id}?alt=media`, { bruto: true })).json();
+
 /** Renomeia um arquivo ou pasta (e opcionalmente troca de pasta-mãe). */
 export async function renomear(id, novoNome, { novoPaiId = '' } = {}) {
   let mover = '';

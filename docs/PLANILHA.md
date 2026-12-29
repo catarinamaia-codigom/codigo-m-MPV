@@ -190,10 +190,15 @@ não apaga o texto de passos antigos. `fontes`: ids de materiais consultados. `m
 Vários resumativos por assunto ao longo do curso.
 
 ### Capturas (questões guardadas para resolver)
-`id | criada | cadeira_id | assunto | aula_id | origem | prova | pagina | numero | enunciado | imagem | alternativas | gabarito | comentario | material_id | banco_id | obs | status`
+`id | criada | cadeira_id | assunto | aula_id | origem | prova | pagina | numero | enunciado | imagem | alternativas | gabarito | comentario | material_id | banco_id | obs | status | assuntos_extra`
 
 Print colado, prova antiga, PDF, questão própria ou do tutor. **Guardar não conta** no total de questões; só a resolução
 (linha em `Questoes` com `captura_id`). `imagem`: print no Drive. `material_id`: a prova original. `status`: `arquivada`.
+`alternativas`: uma por linha. `assuntos_extra`: outros assuntos da mesma questão (`cadeira::assunto; …`).
+
+**Provas antigas (PI):** o texto fica só no Drive e na planilha, nunca neste repositório (que é público). Cada prova é um `.json`
+na pasta `Código M/[Provas do banco de questões]`; na próxima entrada da Catarina as questões entram aqui uma vez (marca na Config:
+`prova | <id do arquivo>`). Formato em `js/dados/provas.js` e `tests/provas.test.mjs`. Arquivo novo na pasta = prova nova no site.
 
 ### Anotacoes (notas rápidas)
 `id | criada | atualizada | cadeira_id | assunto | texto | ref_aba | ref_id | local | status`

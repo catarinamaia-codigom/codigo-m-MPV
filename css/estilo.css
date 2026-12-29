@@ -2118,3 +2118,25 @@ body.vis-arrastando iframe { pointer-events: none; }
 .goodnotes-par { display: inline-flex; align-items: center; gap: 2px; }
 @media (pointer: coarse) { .btn-compartilhar { min-width: 36px; min-height: 36px; } }
 @media (max-width: 760px) { .goodnotes-par { flex: 1 1 auto; } }
+
+/* ── Questões de prova ao lado dos assuntos ── */
+.contadores .c-prova { color: var(--vermelho); font-weight: 600; white-space: nowrap; }
+.qp-titulo { margin: 0 0 4px; font-size: 13.5px; }
+.qp summary, .qp-grupo > summary { cursor: pointer; list-style: none; }
+.qp summary::-webkit-details-marker, .qp-grupo > summary::-webkit-details-marker { display: none; }
+.qp { border-top: 1px solid var(--linha); }
+.qp:first-child { border-top: 0; }
+.qp > summary { padding: 9px 0; display: grid; gap: 5px; font-size: 13.5px; }
+.qp > summary:hover .qp-texto, .qp-grupo > summary:hover span { color: var(--vermelho); }
+.qp-texto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.qp[open] .qp-texto { display: none; }
+.qp-pe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qp-corpo { padding: 0 0 14px; }
+.qp-corpo .bq-origem { display: none; }
+.qp-corpo .bq-enunciado { white-space: pre-line; font-size: 14px; margin-bottom: 10px; }
+.qp-corpo .rq-print { max-width: 100%; }
+.qp-grupo { border-top: 1px solid var(--linha); }
+.qp-grupo > summary { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 14px; }
+.qp-grupo > summary b { color: var(--vermelho); }
+.qp-grupo[open] > summary { font-weight: 600; }
+.qp-grupo .qp-lista { padding-left: 12px; border-left: 2px solid var(--linha); }
