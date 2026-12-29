@@ -36,7 +36,9 @@ export function linhasDosImportados(arquivos, abas, marca) {
       id: `M-${a.id}`, criado: n.data, cadeira_id: cadeira?.id ?? '', assunto: assunto?.assunto ?? n.assunto,
       tipo: tipos.find((t) => chave(t) === chave(n.tipo)) ?? n.tipo, titulo: `[${marca}] ${n.titulo}`,
       link: a.webViewLink || `https://drive.google.com/file/d/${a.id}/view`, origem: 'Turma', copiado: 'TRUE',
-      drive_id: a.id, nome_original: a.name,
+      // Só ela vê, até compartilhar um a um. O drive_id fica em branco porque o script antigo do
+      // portal libera para as alunas todo arquivo que o tem; o site lê o arquivo pelo id "M-<arquivo>".
+      drive_id: '', nome_original: a.name, compartilhar: 'nao',
     });
   }
   return linhas;

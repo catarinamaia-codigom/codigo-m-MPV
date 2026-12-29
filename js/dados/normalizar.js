@@ -361,7 +361,8 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
   // Também lê linhas gravadas pelo script do Classroom (nomes de coluna alternativos)
   const materiais = (abas.Materiais ?? [])
     .map((x) => {
-      const driveId = txt(x.drive_id || x.arquivo_id || x.id_drive);
+      // Cópias de outro drive (dados/importados.js) têm o arquivo no próprio id: M-<id do Drive>
+      const driveId = txt(x.drive_id || x.arquivo_id || x.id_drive) || (txt(x.id).match(/^M-([\w-]{25,})$/)?.[1] ?? '');
       return {
         id: txt(x.id || x.material_id || driveId),
         criado: normalizarData(x.criado || x.data || x.importado_em),
