@@ -14,8 +14,8 @@
 // conceito ligado) vale mais que uma lâmina genérica da mesma cadeira.
 // Indicação curricular sem estudo pessoal aparece como "prevista".
 
-const n = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const contem = (texto, termo) => {
+export const n = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const contem = (texto, termo) => {
   const t = ` ${n(texto)} `;
   const x = n(termo);
   return x.length >= 2 && t.includes(` ${x}`); // início de palavra ("endotelial" casa com "endotel…" só se o termo for o prefixo)

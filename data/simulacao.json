@@ -3584,6 +3584,16 @@
    "assunto": "Metabolismo do cálcio e fosfato",
    "atividade": "Infográfico PTH × calcitonina (exemplo, sem data)",
    "feito": "FALSE"
+  },
+  {
+   "id": "E-ex12",
+   "data": "2026-10-16",
+   "inicio": "19:00",
+   "fim": "20:00",
+   "cadeira_id": "anatomia",
+   "assunto": "Coração",
+   "atividade": "Revisão das câmaras no atlas (exemplo)",
+   "feito": "TRUE"
   }
  ],
  "Pendencias": [
@@ -3723,6 +3733,48 @@
    "audio_ms": "1834000",
    "fila": "lacuna",
    "prioridade": "alta"
+  },
+  {
+   "id": "D-ex5",
+   "criada": "2026-10-15",
+   "cadeira_id": "anatomia",
+   "assunto": "Coração",
+   "pergunta": "Por que a parede do ventrículo esquerdo é mais grossa que a do direito? (exemplo)",
+   "motivo": "Não entendi o conceito",
+   "tentativa": "",
+   "resposta": "O esquerdo bombeia para o corpo inteiro, contra uma pressão bem maior; o direito só manda sangue para os pulmões.",
+   "fonte": "",
+   "link": "",
+   "status": "Sanada",
+   "sanada_em": "2026-10-16"
+  },
+  {
+   "id": "D-ex6",
+   "criada": "2026-11-30",
+   "cadeira_id": "fisiologia",
+   "assunto": "Regulação da PA",
+   "pergunta": "Como o barorreflexo baixa a frequência cardíaca quando a pressão sobe? (exemplo)",
+   "motivo": "Não entendi o conceito",
+   "tentativa": "",
+   "resposta": "",
+   "fonte": "",
+   "link": "",
+   "status": "Aberta",
+   "sanada_em": ""
+  },
+  {
+   "id": "D-ex7",
+   "criada": "2026-11-24",
+   "cadeira_id": "fisiologia",
+   "assunto": "Ciclo cardíaco",
+   "pergunta": "Por que o coração continua batendo mesmo fora do corpo? (exemplo)",
+   "motivo": "Curiosidade",
+   "tentativa": "",
+   "resposta": "",
+   "fonte": "",
+   "link": "",
+   "status": "Aberta",
+   "sanada_em": ""
   }
  ],
  "Questoes": [
@@ -3886,6 +3938,30 @@
    "proveniencia": "estudante",
    "localizacao": "Bioquímica, caderno 2, p. 31",
    "anotado_de": "M-ex3"
+  },
+  {
+   "id": "M-ex5",
+   "criado": "2026-10-14",
+   "cadeira_id": "anatomia",
+   "assunto": "Coração",
+   "tipo": "Resumo",
+   "titulo": "Resumo: câmaras e valvas (exemplo)",
+   "link": "",
+   "origem": "Minha",
+   "copiado": "",
+   "obs": ""
+  },
+  {
+   "id": "M-ex6",
+   "criado": "2026-11-26",
+   "cadeira_id": "fisiologia",
+   "assunto": "Eletrocardiograma",
+   "tipo": "Slide",
+   "titulo": "Slides: ondas e intervalos do ECG (exemplo)",
+   "link": "",
+   "origem": "Minha",
+   "copiado": "",
+   "obs": ""
   }
  ],
  "Cartoes": [

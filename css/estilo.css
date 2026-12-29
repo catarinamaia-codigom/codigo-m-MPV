@@ -1944,3 +1944,103 @@ body.vis-arrastando iframe { pointer-events: none; }
 
 /* Avaliações e notas: escolha do período (1M, 2M…) */
 .chips-periodo { margin-bottom: 12px; }
+
+/* ── Sistemas: corpo em 3D e o conteúdo de cada estrutura ── */
+.sis-lista { display: flex; align-items: center; gap: 4px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
+.sis-sistema { flex: none; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--texto-2); }
+.sis-sistema.ativo { background: var(--grafite); color: #fff; }
+.sis-sistema.ativo:hover { text-decoration: none; }
+.sis-palco { display: grid; column-gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); align-items: start; transition: grid-template-columns 0.6s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.sis-palco.aberta { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+.sis-corpo { position: sticky; top: 76px; height: calc(100vh - 224px); min-height: 440px; overflow: hidden; }
+.sis-corpo canvas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 5%, #000 99%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 5%, #000 99%, transparent); mask-composite: intersect; position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.sis-etiquetas { position: absolute; inset: 0; pointer-events: none; }
+.sis-etiqueta { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--texto); transition: opacity 0.25s; }
+.sis-etiqueta:hover { text-decoration: none; }
+.sis-etiqueta i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; border: 2px solid var(--vermelho); }
+.sis-etiqueta i::after { content: ''; position: absolute; top: 2px; left: 2.5px; width: var(--comp, 44px); height: 1px; background: var(--grafite); opacity: 0.3; transform-origin: 0 50%; transform: rotate(var(--ang, 0rad)); z-index: -1; }
+.sis-etiqueta span { position: absolute; left: var(--dx, 50px); top: var(--dy, 0px); transform: translateY(-50%); pointer-events: auto; white-space: nowrap; padding: 6px 12px; border-radius: 12px; background: var(--vidro-forte); border: 1px solid var(--vidro-borda); box-shadow: var(--sombra); }
+.sis-etiqueta b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.sis-etiqueta small { display: block; font-size: 11.5px; color: var(--texto-3); }
+.sis-etiqueta:hover b { color: var(--vermelho); }
+.sis-etiqueta:focus-visible { outline: none; }
+.sis-etiqueta:focus-visible span { outline: 2px solid var(--vermelho); outline-offset: 2px; }
+.sis-etiqueta.fora { opacity: 0; visibility: hidden; }
+.aberta .sis-etiqueta { opacity: 0; visibility: hidden; }
+.sis-etiqueta[data-lado="-1"] span { left: auto; right: calc(-1 * var(--dx, -50px)); }
+.sis-canto { position: absolute; right: 4px; top: 8px; display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; font-size: 13px; color: var(--texto); background: var(--vidro-forte); border: 1px solid var(--vidro-borda); box-shadow: var(--sombra); }
+.sis-canto[hidden] { display: none; }
+.sis-canto:hover { text-decoration: none; color: var(--vermelho); }
+.sis-canto .ic { color: var(--vermelho); }
+.sis-partes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.sis-parte { padding: 5px 11px; border-radius: 999px; font-size: 13px; color: var(--texto); background: var(--neutro); }
+.sis-parte:hover { text-decoration: none; color: var(--vermelho); }
+.sis-parte b { margin-left: 2px; color: var(--vermelho); }
+.sis-parte.zerada, .sis-parte.zerada b { color: var(--texto-3); font-weight: 400; }
+.sis-duvidas-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.sis-progresso { margin: 12px 2px 0; }
+.sis-controles { position: absolute; left: 0; bottom: 8px; display: flex; gap: 6px; pointer-events: none; }
+.sis-controles > * { pointer-events: auto; }
+.sis-controles .btn-icone { width: 32px; height: 32px; border-radius: 10px; background: var(--vidro); }
+
+.sis-painel { min-width: 0; opacity: 0; transform: translateX(24px); transition: opacity 0.4s 0.15s, transform 0.5s 0.1s; }
+.aberta .sis-painel { opacity: 1; transform: none; padding-bottom: 60px; }
+.sis-resumo { position: relative; padding: 18px 20px; }
+.sis-resumo h2 { font-size: 26px; letter-spacing: -0.02em; }
+.sis-resumo > p:not(.sobretitulo) { margin: 6px 0 0; color: var(--texto-2); max-width: 62ch; }
+.sis-resumo > h2 { padding-right: 40px; }
+.sis-fechar { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 10px; }
+.sis-resumo .sis-totais { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 13px; }
+.sis-totais b { color: var(--texto); font-weight: 650; }
+.sis-comecar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: var(--grafite); color: #fff; }
+.sis-comecar:hover { text-decoration: none; background: #1d1f24; }
+.sis-comecar span { min-width: 0; }
+.sis-comecar b { display: block; font-size: 15px; font-weight: 600; }
+.sis-comecar small { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.sis-filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.sis-filtros .chip small { opacity: 0.6; font-size: 11.5px; }
+.sis-dica { margin: 8px 2px; }
+.sis-assuntos { display: grid; gap: 8px; }
+.sis-assunto { background: var(--vidro-forte); border: 1px solid var(--vidro-borda); border-radius: 14px; box-shadow: var(--sombra); }
+.sis-assunto summary { padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 14px; }
+.sis-assunto summary::-webkit-details-marker { display: none; }
+.sis-assunto summary:hover strong { color: var(--vermelho); }
+.sis-assunto-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sis-assunto strong { font-size: 14.5px; font-weight: 600; }
+.sis-assunto .dominio { flex: none; }
+.sis-assunto .meta { margin-top: 5px; }
+.sis-porque { margin: 6px 0 0; font-size: 13px; color: var(--texto-2); }
+.sis-assunto-corpo { padding: 0 14px 14px; }
+.sis-itens { list-style: none; margin: 0; padding: 0; }
+.sis-itens li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--linha); font-size: 13.5px; }
+.sis-itens .ic { margin-top: 3px; color: var(--texto-3); }
+.sis-itens a, .sis-itens .link-botao { color: var(--texto); text-align: left; font-size: inherit; }
+.sis-itens a:hover, .sis-itens .link-botao:hover { color: var(--vermelho); }
+.sis-itens small { display: block; }
+.sis-acoes { display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--linha); }
+.sis-mais { margin-top: 10px; }
+.sis-soltos { margin-top: 12px; padding: 14px 16px 8px; }
+.sis-soltos h3 { font-size: 14px; margin-bottom: 8px; }
+.sis-vizinhas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; font-size: 13.5px; }
+.sis-vizinhas .meta { flex-basis: 100%; }
+.sis-vizinhas .ic { color: var(--texto-3); }
+
+/* aparelho sem WebGL2: os nomes viram uma lista */
+.sem-3d .sis-corpo { position: static; height: auto; min-height: 0; }
+.sem-3d canvas, .sem-3d .sis-controles, .sem-3d .sis-etiqueta i { display: none; }
+.sem-3d .sis-etiquetas { position: static; display: grid; gap: 8px; }
+.sem-3d .sis-etiqueta, .sem-3d .sis-etiqueta span { position: static; width: auto; height: auto; display: block; transform: none !important; opacity: 1; visibility: visible; }
+
+@media (max-width: 860px) {
+  .sis-palco, .sis-palco.aberta { display: block; }
+  .sis-corpo { position: relative; top: 0; height: calc(100svh - 230px); min-height: 400px; transition: height 0.5s cubic-bezier(0.22, 0.8, 0.3, 1); }
+  .aberta .sis-corpo { height: 38svh; min-height: 260px; }
+  .sis-etiqueta span { padding: 3px 8px; }
+  .sis-etiqueta b { font-size: 12.5px; }
+  .sis-palco:not(.aberta) .sis-controles { display: none; }
+  .sis-palco:not(.aberta) .sis-canto { right: auto; left: 0; }
+  .sis-filtros .chips { display: flex; width: 100%; }
+  .sis-filtros .chip { flex: 1 1 auto; padding: 4px 5px; font-size: 12px; }
+  .sis-assunto-topo { flex-wrap: wrap; gap: 2px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .sis-palco, .sis-corpo, .sis-painel { transition: none; } }
