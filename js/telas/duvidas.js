@@ -24,9 +24,10 @@ export function chipsMotivo(duvidas, atual, nome = 'motivo') {
 
 /**
  * Cartão de uma dúvida (também usado na página do assunto).
+ * noLugar: miolo de ui/duvidaNoLugar.js; a resposta abre e se edita ali mesmo.
  * somenteLeitura: dúvida de uma aluna convidada, vista pela Catarina.
  */
-export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, somenteLeitura = false } = {}) {
+export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, somenteLeitura = false, noLugar = '' } = {}) {
   const link = d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener">${icone('externo', 'ic-mini')} link</a>` : '';
   const material = d.materialId && m.materiais.find((x) => x.id === d.materialId);
   const temResposta = Boolean(d.tentativa || d.resposta);
@@ -38,20 +39,23 @@ export function cartaoDuvida(m, d, { mostrarCadeira = true, atalho = false, some
           ? `<span class="duvida-marca" title="${d.sanada ? 'Sanada' : 'Em aberto'}">${icone(d.sanada ? 'checkCirculo' : 'circulo')}</span>`
           : `<button class="duvida-marca" data-sanar="${esc(d.id)}" title="${d.sanada ? 'Reabrir' : 'Marcar como sanada'}" aria-label="${d.sanada ? 'Reabrir dúvida' : 'Marcar dúvida como sanada'}">${icone(d.sanada ? 'checkCirculo' : 'circulo')}</button>`}
         <div class="duvida-texto">
-          <strong>${esc(d.pergunta)}</strong>
+          ${noLugar ? `<button class="link-botao duvida-abre" data-abrir-aqui title="Ver a resposta aqui embaixo"><strong>${esc(d.pergunta)}</strong></button>` : `<strong>${esc(d.pergunta)}</strong>`}
           <p class="meta">${mostrarCadeira ? `<a href="#/cadeiras/${encodeURIComponent(d.cadeiraId)}${d.assunto ? `/${encodeURIComponent(d.assunto)}` : ''}">${esc(nomeCadeira(m, d.cadeiraId))}${d.assunto ? ` · ${esc(d.assunto)}` : ''}</a> · ` : ''}${d.criada ? formatoCurto(d.criada) : ''}${d.motivo ? ` · <span class="tag tag-motivo">${esc(d.motivo)}</span>` : ''}${d.sanada && d.sanadaEm ? ` · sanada em ${formatoCurto(d.sanadaEm)}` : ''}
             ${atalho ? ` · <span class="tag tag-atalho">${icone('link', 'ic-mini')} atalho de ${esc(d.assunto)}</span>` : ''}
             ${material ? ` · <button class="link-botao tag tag-material" data-ver-material="${esc(material.id)}" title="Abrir o material ligado">${icone('materiais', 'ic-mini')} ${esc(material.titulo)}</button>` : ''}</p>
         </div>
         ${somenteLeitura ? `<span class="tag tag-convidada" title="Dúvida da aluna convidada">${esc(d.de)}</span>` : `<div class="duvida-acoes">
           ${d.questaoId ? `<button class="btn-mini btn-rever" data-rever-questao="${esc(d.questaoId)}" title="Abre a questão com o que você marcou, o gabarito e os comentários">${icone('livro', 'ic-mini')} Rever questão</button>` : ''}
-          <button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>
+          ${noLugar ? '' : `<button class="btn-mini" data-responder="${esc(d.id)}">${icone('anotacao', 'ic-mini')} ${temResposta ? 'Editar' : 'Responder'}</button>`}
           <button class="btn-mini" data-tutor="${esc(d.id)}" title="Copia um prompt de tutor e abre o chat">${icone('ia', 'ic-mini')} Tutor</button>
           <button class="btn-mini" data-cartao="${esc(d.id)}" title="Transformar em flashcard">${icone('flashcard', 'ic-mini')} Cartão</button>
         </div>`}
       </div>
-      ${d.imagem ? `<img class="duvida-imagem" data-imagem-drive="${esc(d.imagem)}" alt="Imagem da dúvida">` : ''}
-      ${temResposta || !d.sanada ? `<details class="duvida-resposta">
+      ${d.imagem && !noLugar ? `<img class="duvida-imagem" data-imagem-drive="${esc(d.imagem)}" alt="Imagem da dúvida">` : ''}
+      ${noLugar ? `<details class="duvida-resposta" data-chave="duvida:${esc(d.id)}">
+        <summary><span class="dr-rotulo">${icone('proximo', 'ic-mini seta-recolher')} ${temResposta ? 'Ver resposta' : 'Responder'}</span>${temResposta ? `<span class="dr-previa">${esc(previa)}${(d.resposta || d.tentativa).length > 90 ? '…' : ''}</span>` : ''}</summary>
+        ${noLugar}
+      </details>` : temResposta || !d.sanada ? `<details class="duvida-resposta">
         <summary>
           <span class="dr-rotulo">${icone('proximo', 'ic-mini seta-recolher')} ${temResposta ? 'Ver resposta' : 'Responder'}</span>
           ${temResposta ? `<span class="dr-previa">${esc(previa)}${(d.resposta || d.tentativa).length > 90 ? '…' : ''}</span>` : ''}
@@ -112,6 +116,10 @@ export function ligarDuvidas(el, m) {
       }
     })
   );
+  el.querySelectorAll('[data-abrir-aqui]').forEach((b) => b.addEventListener('click', () => {
+    const resposta = b.closest('.duvida').querySelector('.duvida-resposta');
+    resposta.open = !resposta.open;
+  }));
   el.querySelectorAll('[data-responder]').forEach((b) => b.addEventListener('click', () => responderDuvida(m, achar(b.dataset.responder))));
   el.querySelectorAll('[data-rever-questao]').forEach((b) =>
     b.addEventListener('click', async () => (await import('./bancoQuestoes.js')).reverQuestao(m, b.dataset.reverQuestao))

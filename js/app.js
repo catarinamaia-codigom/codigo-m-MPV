@@ -11,6 +11,7 @@ import { formatoLongo, paraISO } from './util/datas.js';
 import { nomeCadeira, pendenciasAbertas } from './dados/consultas.js';
 import { cartoesVencidos } from './telas/metodo.js';
 import { REGISTROS } from './telas/formularios.js';
+import { oQueEstaAberto, reabrir, voltarParaAltura } from './ui/lugar.js';
 import { papelAtual } from './dados/arquivos.js';
 import * as inicio from './telas/inicio.js';
 import * as calendario from './telas/calendario.js';
@@ -62,7 +63,9 @@ let comecou = false;
 const elTela = document.getElementById('tela');
 const elMenu = document.getElementById('menu');
 let modelo;
+let nomeDaTela = '';
 let profundidade = 0; // quantos passos dá para voltar dentro do site
+const lugares = new Map(); // passo → onde a tela estava (altura, o que estava aberto e o nome dela)
 let contexto = {}; // cadeira/assunto da tela atual, usado no "+ Registrar"
 
 function montarMenu() {
@@ -436,7 +439,9 @@ async function recarregar({ rolarTopo = true } = {}) {
     return;
   }
   montarAvisos();
+  const abertos = rolarTopo ? [] : oQueEstaAberto(elTela);
   navegar({ rolarTopo });
+  reabrir(elTela, abertos);
 }
 
 function montarTrilha(item, params) {
@@ -447,6 +452,15 @@ function montarTrilha(item, params) {
   }
   if (item.rota === 'busca' && params[0]) partes.splice(0, 1, `<span>Busca: “${esc(params[0])}”</span>`);
   document.getElementById('trilha').innerHTML = partes.join(`<span class="sep">/</span>`);
+}
+
+/** O botão Voltar diz para onde vai (a tela em que a estudante estava antes). */
+function rotularVoltar(item) {
+  const nome = lugares.get(profundidade - 1)?.nome;
+  const texto = nome && nome !== item.nome ? `Voltar para ${nome}` : 'Voltar';
+  const botao = document.getElementById('voltar');
+  botao.querySelector('span').textContent = texto;
+  botao.setAttribute('aria-label', nome ? `Voltar para ${nome}, no ponto em que você estava` : 'Voltar ao ponto anterior');
 }
 
 function navegar({ rolarTopo = true } = {}) {
@@ -468,6 +482,8 @@ function navegar({ rolarTopo = true } = {}) {
   document.body.classList.remove('menu-aberto');
   document.title = `${item.nome} · Código M`;
   montarTrilha(item, params);
+  nomeDaTela = item.nome;
+  rotularVoltar(item);
   document.getElementById('voltar').classList.toggle('inativo', profundidade === 0 && item.rota === 'inicio');
   if (item.rota !== 'busca') document.getElementById('busca-texto').value = '';
 
@@ -498,14 +514,22 @@ async function comecar() {
   montarAvisos();
   if (!document.querySelector('.ideias')) montarIdeias();
   // Conta os passos para o botão Voltar saber se há para onde voltar
-  history.replaceState({ passo: 0 }, '');
-  window.addEventListener('popstate', (e) => (profundidade = e.state?.passo ?? Math.max(0, profundidade - 1)));
+  profundidade = history.state?.passo ?? 0; // recarregar a página não apaga o caminho
+  history.replaceState({ passo: profundidade }, '');
+  // e guarda onde cada tela estava, para voltar ao ponto exato
+  history.scrollRestoration = 'manual';
   window.addEventListener('hashchange', () => {
-    if (!history.state || history.state.passo === undefined) {
-      profundidade += 1;
+    lugares.set(profundidade, { y: window.scrollY, abertos: oQueEstaAberto(elTela), nome: nomeDaTela });
+    const passo = history.state?.passo;
+    const conhecido = passo !== undefined; // voltou ou avançou para uma tela já visitada
+    profundidade = conhecido ? passo : profundidade + 1;
+    if (!conhecido) {
       history.replaceState({ passo: profundidade }, '');
+      for (const p of lugares.keys()) if (p >= profundidade) lugares.delete(p);
     }
-    if (modelo) navegar();
+    if (!modelo) return;
+    navegar();
+    if (conhecido) voltarParaAltura(elTela, lugares.get(profundidade));
   });
   // Depois de salvar algo, relê os dados sem pular para o topo
   window.addEventListener('codigom:dados-mudaram', () => recarregar({ rolarTopo: false }));
