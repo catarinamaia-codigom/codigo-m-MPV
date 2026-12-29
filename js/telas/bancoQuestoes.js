@@ -13,7 +13,7 @@ import { esc } from '../util/texto.js';
 import { icone } from '../ui/icones.js';
 import { abrirModal, fecharModal, aviso, copiar, vazio } from '../ui/componentes.js';
 import { adicionar, atualizar, avisarMudanca, novoId, emSimulacao, viaPortal, lerSobDemanda } from '../dados/dataSource.js';
-import { nomeCadeira } from '../dados/consultas.js';
+import { nomeCadeira, periodoPorExtenso } from '../dados/consultas.js';
 import { assuntosDaCadeira } from '../regras/dominio.js';
 import * as api from '../dados/mediciner.js';
 import {
@@ -413,7 +413,7 @@ async function marcarMotivo(motivo) {
 
 async function estudarComIA(m, copia, cadeiraId, assunto) {
   if (!copia) return;
-  const prompt = promptTutorQuestao(copia, { cadeira: cadeiraId ? nomeCadeira(m, cadeiraId) : '', assunto });
+  const prompt = promptTutorQuestao(copia, { cadeira: cadeiraId ? nomeCadeira(m, cadeiraId) : '', assunto, periodo: periodoPorExtenso(m, cadeiraId) });
   if (await copiar(prompt, 'Prompt com a questão copiado — cole no chat.')) window.open(m.config.iaUrl, '_blank', 'noopener');
 }
 

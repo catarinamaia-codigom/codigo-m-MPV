@@ -290,10 +290,10 @@ export function linhaDuvidaDoErro({ id, hoje, cadeiraId, assunto, questao, resol
 }
 
 /** Prompt para estudar a questão com a IA (copiado e colado no chat dela). */
-export function promptTutorQuestao(copia, { cadeira = '', assunto = '' } = {}) {
+export function promptTutorQuestao(copia, { cadeira = '', assunto = '', periodo = '1º período' } = {}) {
   const alts = copia.alternativas.map((a, i) => `${letra(i)}) ${a.texto}`).join('\n');
   const idx = (id) => copia.alternativas.findIndex((a) => Number(a.id) === Number(id));
-  return `Seja meu tutor${cadeira ? ` de ${cadeira}` : ''} (1º período de Medicina, UPE)${assunto ? `, assunto ${assunto}` : ''}.
+  return `Seja meu tutor${cadeira ? ` de ${cadeira}` : ''} (${periodo} de Medicina, UPE)${assunto ? `, assunto ${assunto}` : ''}.
 Errei esta questão (${[copia.origem?.dominio, copia.origem?.banca, copia.origem?.ano].filter(Boolean).join(' · ')}):
 
 ${copia.enunciado}

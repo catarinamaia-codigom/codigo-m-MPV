@@ -1,5 +1,5 @@
 // Bloco "Conexões com meu acervo" (página do assunto e dúvida no Estudar).
-// Até três motivos, calculados localmente com o catálogo curricular. Cada um
+// Até três motivos por dúvida e seis por assunto, calculados localmente com o catálogo curricular. Cada um
 // mostra a relação (programa ou ponte pedagógica, páginas, estado), o material
 // localizável e se é evidência pessoal ou só previsão do currículo. Confirmar
 // ou dizer "não tem a ver" fica guardado na planilha (coluna conceitos da
@@ -35,8 +35,8 @@ export async function desenharConexoes(alvo, m, { texto, cadeiraId, assunto, don
   }
   const conceitosAtuais = dono.tipo === 'duvida' ? m.duvidas.find((d) => d.id === dono.id)?.conceitos ?? [] : registroAssunto(m, cadeiraId, assunto)?.conceitos ?? [];
   const { confirmados, rejeitados } = lerVinculos(conceitosAtuais);
-  const r = conexoes(idx, { texto, cadeiraId, assunto, confirmados, rejeitados }, m);
-  const estado = (i) => `<span class="tag ${i.relacao.origem === 'programa' ? 'tag-ok' : ''}" title="${esc(idx.cat.origens[i.relacao.origem] ?? '')}">${i.relacao.origem === 'programa' ? 'programa' : 'ponte'} · p. ${esc(i.relacao.paginas.join(', '))}</span>${i.relacao.estado !== 'revisada' ? ' <span class="tag tag-alerta">a revisar</span>' : ''}`;
+  const r = conexoes(idx, { texto, cadeiraId, assunto, confirmados, rejeitados }, m, { limite: dono.tipo === 'assunto' ? 6 : 3 });
+  const estado = (i) => `<span class="tag ${i.relacao.origem === 'programa' ? 'tag-ok' : ''}" title="${esc(idx.cat.origens[i.relacao.origem] ?? '')}">${i.relacao.origem === 'programa' ? 'programa' : 'ponte'}${i.relacao.paginas.length ? ` · p. ${esc(i.relacao.paginas.join(', '))}` : ''}</span>${i.relacao.estado !== 'revisada' ? ' <span class="tag tag-alerta">a revisar</span>' : ''}`;
   alvo.innerHTML = `
     ${r.ambiguo && r.opcoes.length ? `<div class="cx-confirmar"><p class="meta">${dono.tipo === 'duvida' ? 'Sua dúvida é sobre' : 'Este assunto toca em'} qual destes? Escolha para eu acertar as conexões.</p>
       <div class="chips">${r.opcoes.map((o) => `<button class="chip" data-cx-confirmar="${esc(o.id)}">${esc(o.nome)}</button>`).join('')}</div></div>` : ''}
@@ -47,11 +47,11 @@ export async function desenharConexoes(alvo, m, { texto, cadeiraId, assunto, don
         <p class="cx-motivo">${esc(i.texto)}</p>
         <div class="cx-pe">${estado(i)}
           ${i.materiais[0] ? `<button class="btn-mini" data-cx-material="${esc(i.materiais[0].material.id)}">${icone('materiais', 'ic-mini')} Abrir material</button>` : ''}
-          ${i.previsto[0] && !i.materiais[0] ? `<a class="btn-mini" href="#/cadeiras/${encodeURIComponent(i.previsto[0].cadeiraId)}/${encodeURIComponent(i.previsto[0].assunto)}">Ver a aula</a>` : ''}
+          ${i.previsto[0] && !i.materiais[0] ? `<a class="btn-mini" href="#/cadeiras/${encodeURIComponent(i.previsto[0].cadeiraId)}/${encodeURIComponent(i.previsto[0].assunto)}">${i.previsto[0].data ? 'Ver a aula' : 'Ver o assunto'}</a>` : ''}
           <button class="btn-mini" data-cx-rejeitar="${esc(i.alvo)}" title="Não aparece mais aqui">Não tem a ver</button>
         </div>
       </li>`).join('')}</ol>` : '<p class="meta">Nenhuma conexão no catálogo para este assunto ainda.</p>'}
-    <p class="meta cx-nota">Calculado no aparelho com o catálogo do Morfofuncional I (${esc(idx.cat.versao)}), sem IA.</p>`;
+    <p class="meta cx-nota">Calculado no aparelho com o catálogo do Morfofuncional I e II, sem IA.</p>`;
 
   const gravar = async (conceitos) => {
     try {

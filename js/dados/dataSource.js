@@ -18,6 +18,7 @@ import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
 import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
+import { criarPeriodos } from './periodos.js';
 import { ideiasParaMarcar, lembrarMarcadas } from './ideiasFeitas.js';
 
 const json = new JsonAdapter('data/simulacao.json');
@@ -54,6 +55,7 @@ export async function carregar() {
       adaptador = planilha;
       google.lembrarDona(); // da próxima vez, o login já sugere esta conta
       await marcarIdeiasFeitas(abas);
+      await criarPeriodos(abas, planilha, { hoje: paraISO(new Date()) });
     } catch (erro) {
       console.error(erro);
       // Não é a dona (sem acesso à planilha): se há portal, entra como aluna convidada.
@@ -80,7 +82,10 @@ export async function carregar() {
       avisoCarga = naoConvidada ? avisoNaoConvidada(conta) : erro.message;
     }
   }
-  abas ??= await json.lerAbas();
+  if (!abas) {
+    abas = await json.lerAbas();
+    await criarPeriodos(abas, json, { hoje: paraISO(new Date()) }); // na demonstração, só na memória
+  }
 
   const hojeUrl = normalizarData(new URLSearchParams(location.search).get('hoje'));
   modelo = normalizar(abas, { modo: adaptador.modo, hojeReal: paraISO(new Date()) });

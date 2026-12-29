@@ -11,6 +11,7 @@ import { adicionarVarias, avisarMudanca, emSimulacao, novoId } from '../dados/da
 import { guardarArquivo } from '../dados/arquivos.js';
 import { abrirApkg, desenharPlano } from '../dados/apkg.js';
 import { montarCartoes, sugerirDestino } from '../regras/anki.js';
+import { periodoCadeira } from '../dados/consultas.js';
 import { opcoesCadeira } from './formularios.js';
 
 const NOMES_TIPO = { basico: 'simples', cloze: 'omissão de palavras', oclusao: 'oclusão de imagem', 'oclusao-complemento': 'oclusão (complemento antigo)' };
@@ -104,7 +105,12 @@ async function prepararApkg(m, arquivo, corpo) {
   const decks = [...new Set(novos.map((c) => c.deck))].sort();
   const suspensos = novos.filter((c) => c.suspenso).length;
   const estudados = novos.filter((c) => c.agendamento).length;
-  const cadeiras = m.cadeiras.map((c) => ({ id: c.id, nome: c.nome }));
+  // O mesmo nome existe em mais de um período (Anatomia 1M e 2M): vale o período escrito no baralho, senão o atual
+  const cadeirasPara = (deck) => {
+    const p = String(deck).match(/\b\d+M\b/i)?.[0].toUpperCase() ?? m.config.periodo;
+    const doPeriodo = (c) => periodoCadeira(m, c.id) === p;
+    return [...m.cadeiras.filter(doPeriodo), ...m.cadeiras.filter((c) => !doPeriodo(c))].map((c) => ({ id: c.id, nome: c.nome }));
+  };
   const opcoes = opcoesCadeira(m, { vazio: true, textoVazio: '— escolha a cadeira —' });
 
   corpo.innerHTML = `
@@ -114,7 +120,7 @@ async function prepararApkg(m, arquivo, corpo) {
     ${novos.length ? `
       <p class="rotulo-lado">Para onde vai cada baralho</p>
       <div class="anki-decks">${decks.map((d, i) => {
-        const s = sugerirDestino(d, cadeiras);
+        const s = sugerirDestino(d, cadeirasPara(d));
         const n = novos.filter((c) => c.deck === d).length;
         return `<div class="anki-deck">
           <span class="anki-deck-nome" title="${esc(d)}">${esc(d.split('::').slice(-2).join(' › ') || 'Sem baralho')} <small class="meta">${n}</small></span>

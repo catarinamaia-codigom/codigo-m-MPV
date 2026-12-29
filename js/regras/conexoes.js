@@ -134,7 +134,12 @@ function evidenciaPessoal(idx, alvoId, m, mats) {
 /** Aulas do cronograma (previstas) de um alvo. */
 function aulasDoAlvo(idx, alvoId, m) {
   const titulos = titulosDoAlvo(idx, alvoId).map(n);
-  return (m.todasAulas ?? m.aulas ?? []).filter((a) => titulos.includes(n(a.assunto))).map((a) => ({ id: a.id, data: a.data, cadeiraId: a.cadeiraId, assunto: a.assunto, tipo: a.tipo }));
+  const aulas = (m.todasAulas ?? m.aulas ?? []).filter((a) => titulos.includes(n(a.assunto))).map((a) => ({ id: a.id, data: a.data, cadeiraId: a.cadeiraId, assunto: a.assunto, tipo: a.tipo }));
+  // Assuntos ainda sem aula marcada (ex.: período seguinte): também levam à página do assunto
+  const semAula = (m.assuntos ?? [])
+    .filter((a) => titulos.includes(n(a.assunto)) && !aulas.some((x) => x.cadeiraId === a.cadeiraId && n(x.assunto) === n(a.assunto)))
+    .map((a) => ({ id: a.id, data: '', cadeiraId: a.cadeiraId, assunto: a.assunto, tipo: 'sem data ainda' }));
+  return [...aulas, ...semAula];
 }
 
 /**
@@ -151,7 +156,8 @@ export function conexoes(idx, contexto, m, { limite = 3 } = {}) {
       if ((contexto.rejeitados ?? []).includes(r.alvo)) continue;
       const titulos = titulosDoAlvo(idx, r.alvo);
       if (titulos.length && titulos.every(mesmoAssunto)) continue; // aponta para a própria aula
-      const mats = materiaisDoAlvo(idx, r.alvo, (m.materiais ?? []).filter((x) => !mesmoAssunto(x.assunto)));
+      const mats = materiaisDoAlvo(idx, r.alvo, (m.materiais ?? []).filter((x) => !mesmoAssunto(x.assunto)))
+        .filter((x) => x.pontos >= 30); // material só da mesma cadeira não sustenta a ligação: melhor abrir a aula
       const evidencia = evidenciaPessoal(idx, r.alvo, m, mats);
       const melhor = mats[0];
       itens.push({
@@ -168,14 +174,14 @@ export function conexoes(idx, contexto, m, { limite = 3 } = {}) {
   return {
     ambiguo,
     opcoes: ambiguo ? pontos.filter((p) => p.via !== 'confirmado').slice(0, 4).map((p) => ({ id: p.id, nome: nomeDoAlvo(idx, p.id) })) : [],
-    itens: unicos.slice(0, limite).map((i) => ({ ...i, texto: textoDoMotivo(i) })),
+    itens: unicos.slice(0, limite).map((i) => ({ ...i, texto: textoDoMotivo(i, contexto.assunto) })),
   };
 }
 
 /** Frase do motivo (montada localmente). */
-export function textoDoMotivo(i) {
-  const fonte = `${i.relacao.origem === 'programa' ? 'pelo programa' : 'ponte pedagógica'}, p. ${i.relacao.paginas.join(', ')}${i.relacao.estado !== 'revisada' ? ' — a revisar' : ''}`;
-  const gatilho = i.termos.length ? `Sua dúvida fala de "${i.termos[0]}". ` : '';
+export function textoDoMotivo(i, assunto = '') {
+  const fonte = `${i.relacao.origem === 'programa' ? 'pelo programa' : 'ponte pedagógica'}${i.relacao.paginas.length ? `, p. ${i.relacao.paginas.join(', ')}` : ''}${i.relacao.estado !== 'revisada' ? ' — a revisar' : ''}`;
+  const gatilho = i.termos.length && !contem(assunto, i.termos[0]) ? `Sua dúvida fala de "${i.termos[0]}". ` : '';
   const mat = i.materiais[0] ? ` Seu material: ${i.materiais[0].material.titulo}${i.materiais[0].material.localizacao ? ` (${i.materiais[0].material.localizacao})` : ''}.` : '';
   const prev = i.evidencia ? '' : ' Ainda sem estudo seu aqui: indicação prevista pelo currículo.';
   return `${gatilho}${i.relacao.motivo} (${fonte}).${mat}${prev}`;
@@ -210,13 +216,29 @@ export function ondeEstudei(idx, conceitoId, m) {
   return { conceito: idx.conceitos.get(conceitoId), previstas, pessoais };
 }
 
+/**
+ * Junta os catálogos dos períodos num só (as relações de um citam conceitos do
+ * outro: é o que liga o 2M ao 1M). Entre catálogos, IDs e títulos não se repetem.
+ */
+export function juntarCatalogos(cats) {
+  const lista = (k) => cats.flatMap((c) => c[k] ?? []);
+  const mapa = (k) => Object.assign({}, ...cats.map((c) => c[k] ?? {}));
+  return {
+    versao: cats.map((c) => c.versao).join(' · '),
+    fonte: { ...cats[0].fonte, documento: cats.map((c) => c.fonte.documento).join(' · ') },
+    estados: mapa('estados'), origens: mapa('origens'), cronograma: mapa('cronograma'),
+    conceitos: lista('conceitos'), objetivos: lista('objetivos'), relacoes: lista('relacoes'),
+  };
+}
+
+const CATALOGOS = ['data/curriculo/morfo1-2026-2.json', 'data/curriculo/morfo2-2m.json'];
 let carregado = null;
-/** Carrega o catálogo do site (uma vez). */
-export function carregarCatalogo(url = 'data/curriculo/morfo1-2026-2.json') {
-  carregado ??= fetch(url, { cache: 'no-cache' }).then((r) => {
+/** Carrega os catálogos do site (uma vez), já juntos. */
+export function carregarCatalogo(urls = CATALOGOS) {
+  carregado ??= Promise.all(urls.map((url) => fetch(url, { cache: 'no-cache' }).then((r) => {
     if (!r.ok) throw new Error('Catálogo curricular indisponível.');
     return r.json();
-  }).then(indexar).catch((e) => {
+  }))).then((cats) => indexar(juntarCatalogos(cats))).catch((e) => {
     carregado = null;
     throw e;
   });

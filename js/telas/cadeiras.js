@@ -17,7 +17,7 @@ import { abrirAvaliacao } from './avaliacao.js';
 import { novoAssunto, renomearAssunto, fundirAssunto, formularioAula, atalhoEmOutraCadeira, novaCadeira, novaZona } from './estrutura.js';
 import { estudarAssunto, cartoesVencidos } from './metodo.js';
 import { calcularMedia } from '../regras/notas.js';
-import { mostrarImagens } from '../dados/drive.js';
+import { mostrarImagens, semestreDoPeriodo } from '../dados/drive.js';
 import { abrirModoAula } from '../ui/modoAula.js';
 import { bancoVisivel } from './bancoQuestoes.js';
 import { gravarAudio } from '../ui/gravador.js';
@@ -49,17 +49,19 @@ function cartaoCadeira(m, c) {
   const dom = dominioCadeira(m, c.id);
   const abertas = m.duvidas.filter((d) => d.cadeiraId === c.id && !d.sanada).length;
   const faltas = faltasDaCadeira(m, c.id);
+  const nAssuntos = assuntosDaCadeira(m, c.id).length;
   return `
     <a class="cartao cartao-cadeira" href="#/cadeiras/${encodeURIComponent(c.id)}">
       <div class="cc-topo">
         <h3>${esc(c.nome)}${ehZona(m, c.id) ? '' : ` <span class="cc-periodo">${esc(periodoCadeira(m, c.id))}</span>`}</h3>
         ${r.proxAv ? `<span class="selo-av ${diasEntre(m.hoje, r.proxAv.data) <= 7 ? 'perto' : ''}">${icone('alerta', 'ic-mini')} ${esc(contagemDias(m.hoje, r.proxAv.data))}</span>` : ''}
       </div>
-      <div class="cc-linha">${barra(r.aulas.length ? r.dadas / r.aulas.length : 0)}<span class="meta">${r.dadas}/${r.aulas.length} aulas</span></div>
+      ${r.aulas.length || !nAssuntos ? `<div class="cc-linha">${barra(r.aulas.length ? r.dadas / r.aulas.length : 0)}<span class="meta">${r.dadas}/${r.aulas.length} aulas</span></div>`
+        : `<div class="cc-linha"><span class="meta">${nAssuntos} assunto${nAssuntos > 1 ? 's' : ''}</span></div>`}
       <div class="cc-linha"><span class="dominio d${dom.nivel}">${'●'.repeat(dom.nivel)}${'○'.repeat(5 - dom.nivel)}</span>
         ${abertas ? `<span class="tag tag-alerta">${abertas} dúvida${abertas > 1 ? 's' : ''}</span>` : ''}
         ${faltas ? `<span class="tag">${faltas} falta${faltas > 1 ? 's' : ''}</span>` : ''}</div>
-      <p class="cc-prox">${r.proxAula ? `${esc(dataCurta(r.proxAula.data))} · ${esc(r.proxAula.assunto)}` : 'Sem próximas aulas'}</p>
+      <p class="cc-prox">${r.proxAula ? `${esc(dataCurta(r.proxAula.data))} · ${esc(r.proxAula.assunto)}` : r.aulas.length || !nAssuntos ? 'Sem próximas aulas' : 'Aulas ainda sem data'}</p>
     </a>`;
 }
 
@@ -73,7 +75,7 @@ function lista(el, m) {
       <details class="modulo" data-lembrar="modulo-${esc(mod.id)}" ${estaAberto(`modulo-${mod.id}`, true) ? 'open' : ''}>
         <summary class="modulo-titulo">${esc(mod.nome)} <small>${cads.length} ${zona(mod) ? (cads.length === 1 ? 'linha' : 'linhas') : cads.length === 1 ? 'cadeira' : 'cadeiras'}</small>
           <button class="btn-mais" data-nova-cadeira="${esc(mod.id)}" title="${zona(mod) ? 'Nova linha nesta zona' : 'Nova cadeira neste módulo'}" aria-label="Nova cadeira em ${esc(mod.nome)}">+</button>${icone('proximo', 'ic-mini seta-recolher')}</summary>
-        <div class="grade-cadeiras">${cads.map((c) => cartaoCadeira(m, c)).join('') || vazio('Nenhuma ainda.')}</div>
+        <div class="grade-cadeiras">${cads.map((c) => cartaoCadeira(m, c)).join('') || vazio(zona(mod) ? 'Nenhuma ainda.' : 'Nenhuma cadeira ainda. Use o + quando souber quais são.')}</div>
       </details>`;
   };
   el.innerHTML = `
@@ -81,8 +83,8 @@ function lista(el, m) {
       <div class="acoes-topo"><button class="btn" data-nova-cadeira="">${icone('cadeiras', 'ic-mini')} + Cadeira</button>
         <button class="btn" data-nova-zona>${icone('metodo', 'ic-mini')} + Zona de interesse</button></div></header>
     ${periodos.map((p) => `
-      <details class="periodo" data-lembrar="periodo-${esc(p)}" ${estaAberto(`periodo-${p}`, p === m.config.periodo) ? 'open' : ''}>
-        <summary class="periodo-titulo"><span class="periodo-sigla">${esc(p)}</span><span>${p === m.config.periodo ? `${esc(m.config.semestre)} · período atual` : 'período'}</span>${icone('proximo', 'ic-mini seta-recolher')}</summary>
+      <details class="periodo" data-lembrar="periodo-${esc(p)}" ${estaAberto(`periodo-${p}`, parseInt(p, 10) >= parseInt(m.config.periodo, 10)) ? 'open' : ''}>
+        <summary class="periodo-titulo"><span class="periodo-sigla">${esc(p)}</span><span>${p === m.config.periodo ? `${esc(m.config.semestre)} · período atual` : parseInt(p, 10) > parseInt(m.config.periodo, 10) ? `${esc(semestreDoPeriodo(p))} · a seguir` : 'período'}</span>${icone('proximo', 'ic-mini seta-recolher')}</summary>
         ${m.modulos.filter((mod) => !zona(mod) && (mod.periodo || m.config.periodo) === p).map(blocoModulo).join('')}
       </details>`).join('')}
     <details class="periodo periodo-zonas" data-lembrar="periodo-zonas" ${estaAberto('periodo-zonas', true) ? 'open' : ''}>

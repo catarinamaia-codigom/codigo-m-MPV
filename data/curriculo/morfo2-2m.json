@@ -1,0 +1,3413 @@
+{
+ "versao": "2026-12-29.1",
+ "fonte": {
+  "documento": "Cronograma do Módulo Morfofuncional II, Medicina UPE, 2026.2 (turma passada)",
+  "paginacao": "Sem páginas: o cronograma traz só os nomes dos assuntos",
+  "revisado_em": ""
+ },
+ "estados": {
+  "proposta": "Ponte pedagógica proposta, ainda sem conferência"
+ },
+ "origens": {
+  "ponte": "Ponte pedagógica (os temas estão no programa; a ligação é uma proposta de estudo)"
+ },
+ "estrutura": {
+  "periodo": "2M",
+  "modulos": [
+   {
+    "id": "morfo2",
+    "periodo": "2M",
+    "nome": "Morfofuncional II",
+    "ordem": "21"
+   },
+   {
+    "id": "aps2",
+    "periodo": "2M",
+    "nome": "APS 2",
+    "ordem": "22"
+   },
+   {
+    "id": "imp",
+    "periodo": "2M",
+    "nome": "IMP",
+    "ordem": "23"
+   },
+   {
+    "id": "tmcs",
+    "periodo": "2M",
+    "nome": "TMCS",
+    "ordem": "24"
+   }
+  ],
+  "cadeiras": [
+   {
+    "id": "anatomia-2m",
+    "modulo_id": "morfo2",
+    "nome": "Anatomia",
+    "ordem": "31"
+   },
+   {
+    "id": "histologia-2m",
+    "modulo_id": "morfo2",
+    "nome": "Histologia",
+    "ordem": "32"
+   },
+   {
+    "id": "fisiologia-2m",
+    "modulo_id": "morfo2",
+    "nome": "Fisiologia",
+    "ordem": "33"
+   },
+   {
+    "id": "bioquimica-2m",
+    "modulo_id": "morfo2",
+    "nome": "Bioquímica",
+    "ordem": "34"
+   },
+   {
+    "id": "biofisica-2m",
+    "modulo_id": "morfo2",
+    "nome": "Biofísica",
+    "ordem": "35"
+   },
+   {
+    "id": "oftalmologia-2m",
+    "modulo_id": "morfo2",
+    "nome": "Oftalmologia",
+    "ordem": "36"
+   }
+  ],
+  "assuntos": [
+   {
+    "id": "AS-2M-anat-medula",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Sistema Nervoso (generalidades) e Medula Espinhal"
+   },
+   {
+    "id": "AS-2M-anat-tronco",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Tronco Encefálico"
+   },
+   {
+    "id": "AS-2M-anat-cerebelo",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Cerebelo e Diencéfalo"
+   },
+   {
+    "id": "AS-2M-anat-telencefalo",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Telencéfalo"
+   },
+   {
+    "id": "AS-2M-anat-cranianos",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Nervos Cranianos"
+   },
+   {
+    "id": "AS-2M-anat-vasc-sn",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Vascularização do Sistema Nervoso"
+   },
+   {
+    "id": "AS-2M-anat-espinhais-sna",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Nervos Espinhais e Sistema Nervoso Autônomo"
+   },
+   {
+    "id": "AS-2M-anat-meninges",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Meninges e Seios durais"
+   },
+   {
+    "id": "AS-2M-anat-olho",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do olho"
+   },
+   {
+    "id": "AS-2M-anat-orelha",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia da orelha"
+   },
+   {
+    "id": "AS-2M-anat-rep-masc",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Reprodutor Masculino"
+   },
+   {
+    "id": "AS-2M-anat-endocrino",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Endócrino"
+   },
+   {
+    "id": "AS-2M-anat-rep-fem",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Reprodutor Feminino"
+   },
+   {
+    "id": "AS-2M-anat-dig1",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Digestório I (boca, glândulas salivares, faringe, esôfago, estômago e intestino delgado) + Peritôneo"
+   },
+   {
+    "id": "AS-2M-anat-dig2",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Digestório II (intestino grosso, fígado, pâncreas)"
+   },
+   {
+    "id": "AS-2M-anat-urinario",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Urinário"
+   },
+   {
+    "id": "AS-2M-anat-respiratorio",
+    "cadeira_id": "anatomia-2m",
+    "assunto": "Anatomia do Sistema Respiratório"
+   },
+   {
+    "id": "AS-2M-histo-nervoso",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Sistema Nervoso"
+   },
+   {
+    "id": "AS-2M-histo-sangue",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Sangue e Hematopoese"
+   },
+   {
+    "id": "AS-2M-histo-olho",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia dos órgãos sensoriais (olho)"
+   },
+   {
+    "id": "AS-2M-histo-orelha",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia dos órgãos sensoriais (orelha)"
+   },
+   {
+    "id": "AS-2M-histo-dig12",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia do Sistema Digestório I e II (cavidade oral e porção tubular)"
+   },
+   {
+    "id": "AS-2M-histo-dig3",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia do Sistema Digestório III (órgãos anexos)"
+   },
+   {
+    "id": "AS-2M-histo-endocrino",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia do Sistema Endócrino"
+   },
+   {
+    "id": "AS-2M-histo-respiratorio",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia do Sistema Respiratório"
+   },
+   {
+    "id": "AS-2M-histo-urinario",
+    "cadeira_id": "histologia-2m",
+    "assunto": "Histologia do Sistema Urinário"
+   },
+   {
+    "id": "AS-2M-fisio-excitabilidade",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Bases da homeostase / Fisiologia da excitabilidade e sinapses"
+   },
+   {
+    "id": "AS-2M-fisio-receptores",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia dos receptores"
+   },
+   {
+    "id": "AS-2M-fisio-sensacoes",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia das Sensações e Vias aferentes"
+   },
+   {
+    "id": "AS-2M-fisio-sna",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do Sistema Nervoso autônomo"
+   },
+   {
+    "id": "AS-2M-fisio-sentidos",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia da olfação, gustação e audição"
+   },
+   {
+    "id": "AS-2M-fisio-reflexos",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia dos Reflexos Medulares"
+   },
+   {
+    "id": "AS-2M-fisio-tronco",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do Tronco encefálico"
+   },
+   {
+    "id": "AS-2M-fisio-cerebelo",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do cerebelo"
+   },
+   {
+    "id": "AS-2M-fisio-cortex",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do Córtex cerebral e vias eferentes"
+   },
+   {
+    "id": "AS-2M-fisio-caso-pratica",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Aula prática - Caso Clínico"
+   },
+   {
+    "id": "AS-2M-fisio-hipofise",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Sistema Hipotalâmico-Hipofisário"
+   },
+   {
+    "id": "AS-2M-fisio-tireoide",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Tireoide"
+   },
+   {
+    "id": "AS-2M-fisio-dig1",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do sistema digestório I (Motilidade TGI)"
+   },
+   {
+    "id": "AS-2M-fisio-paratireoide",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Paratireoide"
+   },
+   {
+    "id": "AS-2M-fisio-dig2",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia do sistema digestório II (Digestão e Absorção)"
+   },
+   {
+    "id": "AS-2M-fisio-caso",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Caso Clínico"
+   },
+   {
+    "id": "AS-2M-fisio-pancreas-adrenal",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Pâncreas/Adrenal"
+   },
+   {
+    "id": "AS-2M-fisio-resp1",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia Respiratório I"
+   },
+   {
+    "id": "AS-2M-fisio-resp2",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia Respiratório II"
+   },
+   {
+    "id": "AS-2M-fisio-renal1",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia Renal I (Filtração Glomerular)"
+   },
+   {
+    "id": "AS-2M-fisio-renal2",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Fisiologia Renal II (Função Tubular)"
+   },
+   {
+    "id": "AS-2M-fisio-vec",
+    "cadeira_id": "fisiologia-2m",
+    "assunto": "Regulação do VEC"
+   },
+   {
+    "id": "AS-2M-bioq-sn",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica do Sistema Nervoso"
+   },
+   {
+    "id": "AS-2M-bioq-sangue",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica do Sangue"
+   },
+   {
+    "id": "AS-2M-bioq-ferro",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Metabolismo do Ferro"
+   },
+   {
+    "id": "AS-2M-bioq-proteinas",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Proteínas Totais e Frações"
+   },
+   {
+    "id": "AS-2M-bioq-hemoglobina",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Hemoglobina e Hematócrito"
+   },
+   {
+    "id": "AS-2M-bioq-trombose",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Caso clínico de Bioquímica: Trombose"
+   },
+   {
+    "id": "AS-2M-bioq-visao",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica da visão"
+   },
+   {
+    "id": "AS-2M-bioq-eletroforese",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Eletroforese (aplicações clínicas)"
+   },
+   {
+    "id": "AS-2M-bioq-hormonal1",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica da Função Hormonal I"
+   },
+   {
+    "id": "AS-2M-bioq-hormonal2",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica da Função Hormonal II"
+   },
+   {
+    "id": "AS-2M-bioq-nutricao",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Nutrição"
+   },
+   {
+    "id": "AS-2M-bioq-abp1",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "ABP I"
+   },
+   {
+    "id": "AS-2M-bioq-secrecoes",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica das secreções digestivas"
+   },
+   {
+    "id": "AS-2M-bioq-pancreatica",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Função pancreática (discussão de caso clínico)"
+   },
+   {
+    "id": "AS-2M-bioq-hepatica1",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Função Hepática I"
+   },
+   {
+    "id": "AS-2M-bioq-hepatica2",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Função Hepática II"
+   },
+   {
+    "id": "AS-2M-bioq-acido-base",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Equilíbrio Ácido-Básico"
+   },
+   {
+    "id": "AS-2M-bioq-renal",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica da Função Renal"
+   },
+   {
+    "id": "AS-2M-bioq-bilirrubinas",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Dosagem de Bilirrubinas"
+   },
+   {
+    "id": "AS-2M-bioq-abp2",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "ABP II"
+   },
+   {
+    "id": "AS-2M-bioq-gasimetria",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Gasimetria"
+   },
+   {
+    "id": "AS-2M-bioq-respiracao",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Bioquímica da Respiração"
+   },
+   {
+    "id": "AS-2M-bioq-creatinina",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Dosagem de creatinina"
+   },
+   {
+    "id": "AS-2M-bioq-ureia",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Dosagem de ureia"
+   },
+   {
+    "id": "AS-2M-bioq-uroanalises",
+    "cadeira_id": "bioquimica-2m",
+    "assunto": "Uroanálises"
+   },
+   {
+    "id": "AS-2M-biof-diag1",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 1"
+   },
+   {
+    "id": "AS-2M-biof-diag2",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 2"
+   },
+   {
+    "id": "AS-2M-biof-radiografia",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Fotografia, endoscopia, laparoscopia, radiografia convencional, radiografia digital"
+   },
+   {
+    "id": "AS-2M-biof-tomografia",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Cateterismo cardíaco, densitometria óssea (DXA), tomografia computadorizada"
+   },
+   {
+    "id": "AS-2M-biof-diag3",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 3"
+   },
+   {
+    "id": "AS-2M-biof-diag4",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 4"
+   },
+   {
+    "id": "AS-2M-biof-nuclear",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Cintilografia, SPECT e PET"
+   },
+   {
+    "id": "AS-2M-biof-ressonancia",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Ecografia, dopplerfluxometria, ressonância magnética, mapeamento cerebral"
+   },
+   {
+    "id": "AS-2M-biof-diag5",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 5"
+   },
+   {
+    "id": "AS-2M-biof-diag6",
+    "cadeira_id": "biofisica-2m",
+    "assunto": "Métodos biofísicos de diagnóstico 6"
+   },
+   {
+    "id": "AS-2M-oftalmo-visao",
+    "cadeira_id": "oftalmologia-2m",
+    "assunto": "Anatomia da Visão"
+   },
+   {
+    "id": "AS-2M-oftalmo-refracao",
+    "cadeira_id": "oftalmologia-2m",
+    "assunto": "Refração / Lentes corretivas"
+   }
+  ]
+ },
+ "conceitos": [
+  {
+   "id": "c.neuronio-sinapse",
+   "nome": "Neurônio, excitabilidade e sinapse",
+   "equivalentes": [
+    "neurônio",
+    "sinapse",
+    "sináptic",
+    "neurotransmissor",
+    "axônio",
+    "mielina",
+    "neuróglia",
+    "neuroglia",
+    "astrócito",
+    "excitabilidade",
+    "bioquímica do sistema nervoso"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.medula-espinhal",
+   "nome": "Medula espinhal e reflexos medulares",
+   "equivalentes": [
+    "medula espinhal",
+    "medula espinal",
+    "reflexos medulares",
+    "reflexo medular",
+    "fuso muscular",
+    "motoneurônio"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.tronco-encefalico",
+   "nome": "Tronco encefálico",
+   "equivalentes": [
+    "tronco encefálico",
+    "mesencéfalo",
+    "formação reticular"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.cerebelo-diencefalo",
+   "nome": "Cerebelo e diencéfalo",
+   "equivalentes": [
+    "cerebelo",
+    "cerebelar",
+    "diencéfalo",
+    "tálamo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.telencefalo",
+   "nome": "Telencéfalo e córtex cerebral",
+   "equivalentes": [
+    "telencéfalo",
+    "córtex cerebral",
+    "córtex motor",
+    "núcleos da base",
+    "vias eferentes",
+    "via corticoespinhal"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.nervos-cranianos",
+   "nome": "Nervos cranianos",
+   "equivalentes": [
+    "nervos cranianos",
+    "nervo craniano",
+    "nervo trigêmeo",
+    "nervo facial"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.autonomo",
+   "nome": "Sistema nervoso autônomo",
+   "equivalentes": [
+    "sistema nervoso autônomo",
+    "nervos espinhais",
+    "nervo espinhal",
+    "gânglio simpático",
+    "acetilcolina"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.meninges-vascularizacao",
+   "nome": "Meninges e vascularização do sistema nervoso",
+   "equivalentes": [
+    "meninges",
+    "meninge",
+    "seios durais",
+    "dura-máter",
+    "líquor",
+    "vascularização do sistema nervoso",
+    "polígono de willis",
+    "barreira hematoencefálica"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.vias-sensoriais",
+   "nome": "Receptores sensoriais e vias aferentes",
+   "equivalentes": [
+    "receptores sensoriais",
+    "receptor sensorial",
+    "fisiologia dos receptores",
+    "vias aferentes",
+    "via aferente",
+    "sensações",
+    "mecanorreceptor",
+    "nociceptor"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.visao",
+   "nome": "Olho e visão",
+   "equivalentes": [
+    "olho",
+    "visão",
+    "retina",
+    "fotorreceptor",
+    "rodopsina",
+    "refração",
+    "lentes corretivas",
+    "córnea",
+    "cristalino",
+    "miopia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.sentidos-especiais",
+   "nome": "Audição, olfação e gustação",
+   "equivalentes": [
+    "orelha",
+    "audição",
+    "cóclea",
+    "olfação",
+    "olfato",
+    "gustação",
+    "vestibular"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.sangue-hematopoese",
+   "nome": "Sangue, hemoglobina e hematopoese",
+   "equivalentes": [
+    "hematopoese",
+    "bioquímica do sangue",
+    "hemácia",
+    "eritrócito",
+    "leucócito",
+    "hemoglobina e hematócrito",
+    "hemoglobina fetal",
+    "oxi-hemoglobina",
+    "hematócrito",
+    "metabolismo do ferro",
+    "ferritina",
+    "transferrina"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.proteinas-plasmaticas",
+   "nome": "Proteínas plasmáticas e eletroforese",
+   "equivalentes": [
+    "proteínas totais",
+    "proteínas plasmáticas",
+    "albumina",
+    "globulina",
+    "eletroforese"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.coagulacao",
+   "nome": "Coagulação e trombose",
+   "equivalentes": [
+    "trombose",
+    "trombo",
+    "coagulação",
+    "fibrina",
+    "hemostasia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.imagem",
+   "nome": "Métodos biofísicos de diagnóstico por imagem",
+   "equivalentes": [
+    "métodos biofísicos de diagnóstico",
+    "radiografia",
+    "endoscopia",
+    "tomografia",
+    "ressonância magnética",
+    "ecografia",
+    "ultrassom",
+    "cintilografia",
+    "densitometria",
+    "dopplerfluxometria",
+    "cateterismo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.hormonios",
+   "nome": "Hormônios e eixo hipotálamo-hipófise",
+   "equivalentes": [
+    "função hormonal",
+    "sistema endócrino",
+    "hipófise",
+    "hipotálamo",
+    "hipotalâmico",
+    "tireoide",
+    "adrenal",
+    "suprarrenal",
+    "cortisol"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.paratireoide",
+   "nome": "Paratireoide",
+   "equivalentes": [
+    "paratireoide"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.pancreas",
+   "nome": "Pâncreas endócrino e exócrino",
+   "equivalentes": [
+    "pâncreas",
+    "pancreática",
+    "pancreático",
+    "ilhotas"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.reprodutor",
+   "nome": "Sistemas reprodutores masculino e feminino",
+   "equivalentes": [
+    "sistema reprodutor",
+    "testículo",
+    "ovário",
+    "útero",
+    "próstata"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.digestorio",
+   "nome": "Sistema digestório",
+   "equivalentes": [
+    "sistema digestório",
+    "estômago",
+    "intestino",
+    "motilidade",
+    "peristalse",
+    "secreções digestivas",
+    "peritôneo",
+    "digestão e absorção"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.figado",
+   "nome": "Fígado, bile e bilirrubinas",
+   "equivalentes": [
+    "fígado",
+    "função hepática",
+    "hepatócito",
+    "bilirrubina",
+    "icterícia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.rim",
+   "nome": "Rim, filtração e função renal",
+   "equivalentes": [
+    "rins",
+    "renal",
+    "néfron",
+    "glomerular",
+    "uroanálises",
+    "sistema urinário"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.creatinina-ureia",
+   "nome": "Creatinina e ureia",
+   "equivalentes": [
+    "creatinina",
+    "ureia",
+    "escórias nitrogenadas"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.volume-extracelular",
+   "nome": "Volume extracelular e controle da pressão a longo prazo",
+   "equivalentes": [
+    "vec",
+    "volume extracelular",
+    "aldosterona",
+    "renina",
+    "angiotensina"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.respiratorio",
+   "nome": "Sistema respiratório e trocas gasosas",
+   "equivalentes": [
+    "sistema respiratório",
+    "fisiologia respiratório",
+    "bioquímica da respiração",
+    "pulmão",
+    "pulmões",
+    "alvéolo",
+    "ventilação pulmonar",
+    "hematose"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.acido-base",
+   "nome": "Equilíbrio ácido-básico e gasimetria",
+   "equivalentes": [
+    "ácido-básico",
+    "ácido-base",
+    "gasimetria",
+    "gasometria",
+    "bicarbonato",
+    "acidose",
+    "alcalose",
+    "tampão"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.nutricao",
+   "nome": "Nutrição",
+   "equivalentes": [
+    "nutrição",
+    "nutriente"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.comunicacao-celular",
+   "nome": "Comunicação celular",
+   "equivalentes": [
+    "comunicação celular",
+    "sinalização celular",
+    "segundo mensageiro",
+    "proteína g",
+    "receptor de membrana"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.epitelio-secrecao",
+   "nome": "Epitélio de secreção e glândulas",
+   "equivalentes": [
+    "epitélio de secreção",
+    "epitélio glandular",
+    "glândula exócrina",
+    "glândula endócrina",
+    "ácino"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.quimica-proteinas",
+   "nome": "Química de aminoácidos e proteínas",
+   "equivalentes": [
+    "química de proteínas",
+    "química de aminoácidos",
+    "precipitação de proteínas",
+    "ponto isoelétrico",
+    "estrutura quaternária"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.metabolismo-aminoacidos",
+   "nome": "Metabolismo dos aminoácidos",
+   "equivalentes": [
+    "metabolismo dos aminoácidos",
+    "ciclo da ureia",
+    "transaminação",
+    "desaminação",
+    "amônia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.cranio",
+   "nome": "Crânio",
+   "equivalentes": [
+    "neurocrânio",
+    "viscerocrânio",
+    "forame",
+    "base do crânio",
+    "ossos do crânio"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.coluna",
+   "nome": "Coluna vertebral",
+   "equivalentes": [
+    "coluna vertebral",
+    "vértebra",
+    "canal vertebral",
+    "disco intervertebral"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.radiacoes",
+   "nome": "Radiações e seus efeitos biológicos",
+   "equivalentes": [
+    "radiobiologia",
+    "radiações",
+    "radiação",
+    "raios x",
+    "fotobiologia"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.linfatico",
+   "nome": "Sistema linfático, baço e timo",
+   "equivalentes": [
+    "sistema linfático",
+    "baço",
+    "timo",
+    "linfonodo"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.vitaminas",
+   "nome": "Coenzimas e vitaminas",
+   "equivalentes": [
+    "coenzimas e vitaminas",
+    "coenzima",
+    "vitaminas"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.digestao-lipidios",
+   "nome": "Digestão e absorção de lipídios",
+   "equivalentes": [
+    "absorção de lipídios",
+    "digestão de lipídios",
+    "sais biliares",
+    "lipase"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.abdome-pelve",
+   "nome": "Músculos do abdome e da pelve",
+   "equivalentes": [
+    "músculos do abdome",
+    "assoalho pélvico",
+    "parede abdominal"
+   ],
+   "descricao": ""
+  },
+  {
+   "id": "c.torax",
+   "nome": "Tórax: caixa torácica e músculos",
+   "equivalentes": [
+    "músculos do tórax",
+    "intercostal",
+    "intercostais",
+    "diafragma",
+    "costelas"
+   ],
+   "descricao": ""
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "o.2m.anat.medula",
+   "cadeira": "anatomia-2m",
+   "titulo": "Sistema Nervoso (generalidades) e Medula Espinhal",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.medula-espinhal",
+    "c.neuronio-sinapse"
+   ]
+  },
+  {
+   "id": "o.2m.anat.tronco",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Tronco Encefálico",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.tronco-encefalico"
+   ]
+  },
+  {
+   "id": "o.2m.anat.cerebelo",
+   "cadeira": "anatomia-2m",
+   "titulo": "Cerebelo e Diencéfalo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.cerebelo-diencefalo"
+   ]
+  },
+  {
+   "id": "o.2m.anat.telencefalo",
+   "cadeira": "anatomia-2m",
+   "titulo": "Telencéfalo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.telencefalo"
+   ]
+  },
+  {
+   "id": "o.2m.anat.cranianos",
+   "cadeira": "anatomia-2m",
+   "titulo": "Nervos Cranianos",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.nervos-cranianos",
+    "c.tronco-encefalico"
+   ]
+  },
+  {
+   "id": "o.2m.anat.vasc-sn",
+   "cadeira": "anatomia-2m",
+   "titulo": "Vascularização do Sistema Nervoso",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.meninges-vascularizacao"
+   ]
+  },
+  {
+   "id": "o.2m.anat.espinhais-sna",
+   "cadeira": "anatomia-2m",
+   "titulo": "Nervos Espinhais e Sistema Nervoso Autônomo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.autonomo",
+    "c.medula-espinhal"
+   ]
+  },
+  {
+   "id": "o.2m.anat.meninges",
+   "cadeira": "anatomia-2m",
+   "titulo": "Meninges e Seios durais",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.meninges-vascularizacao"
+   ]
+  },
+  {
+   "id": "o.2m.anat.olho",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do olho",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.visao"
+   ]
+  },
+  {
+   "id": "o.2m.anat.orelha",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia da orelha",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sentidos-especiais"
+   ]
+  },
+  {
+   "id": "o.2m.anat.rep-masc",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Reprodutor Masculino",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.reprodutor"
+   ]
+  },
+  {
+   "id": "o.2m.anat.endocrino",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Endócrino",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.anat.rep-fem",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Reprodutor Feminino",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.reprodutor"
+   ]
+  },
+  {
+   "id": "o.2m.anat.dig1",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Digestório I (boca, glândulas salivares, faringe, esôfago, estômago e intestino delgado) + Peritôneo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio"
+   ]
+  },
+  {
+   "id": "o.2m.anat.dig2",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Digestório II (intestino grosso, fígado, pâncreas)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio",
+    "c.figado",
+    "c.pancreas"
+   ]
+  },
+  {
+   "id": "o.2m.anat.urinario",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Urinário",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.anat.respiratorio",
+   "cadeira": "anatomia-2m",
+   "titulo": "Anatomia do Sistema Respiratório",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.respiratorio"
+   ]
+  },
+  {
+   "id": "o.2m.histo.nervoso",
+   "cadeira": "histologia-2m",
+   "titulo": "Sistema Nervoso",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.neuronio-sinapse"
+   ]
+  },
+  {
+   "id": "o.2m.histo.sangue",
+   "cadeira": "histologia-2m",
+   "titulo": "Sangue e Hematopoese",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sangue-hematopoese"
+   ]
+  },
+  {
+   "id": "o.2m.histo.olho",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia dos órgãos sensoriais (olho)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.visao"
+   ]
+  },
+  {
+   "id": "o.2m.histo.orelha",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia dos órgãos sensoriais (orelha)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sentidos-especiais"
+   ]
+  },
+  {
+   "id": "o.2m.histo.dig12",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia do Sistema Digestório I e II (cavidade oral e porção tubular)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio"
+   ]
+  },
+  {
+   "id": "o.2m.histo.dig3",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia do Sistema Digestório III (órgãos anexos)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio",
+    "c.figado",
+    "c.pancreas"
+   ]
+  },
+  {
+   "id": "o.2m.histo.endocrino",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia do Sistema Endócrino",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.histo.respiratorio",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia do Sistema Respiratório",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.respiratorio"
+   ]
+  },
+  {
+   "id": "o.2m.histo.urinario",
+   "cadeira": "histologia-2m",
+   "titulo": "Histologia do Sistema Urinário",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.excitabilidade",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Bases da homeostase / Fisiologia da excitabilidade e sinapses",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.neuronio-sinapse"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.receptores",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia dos receptores",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.vias-sensoriais"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.sensacoes",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia das Sensações e Vias aferentes",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.vias-sensoriais"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.sna",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do Sistema Nervoso autônomo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.autonomo"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.sentidos",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia da olfação, gustação e audição",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sentidos-especiais"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.reflexos",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia dos Reflexos Medulares",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.medula-espinhal"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.tronco",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do Tronco encefálico",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.tronco-encefalico"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.cerebelo",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do cerebelo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.cerebelo-diencefalo"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.cortex",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do Córtex cerebral e vias eferentes",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.telencefalo"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.hipofise",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Sistema Hipotalâmico-Hipofisário",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.tireoide",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Tireoide",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.dig1",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do sistema digestório I (Motilidade TGI)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.paratireoide",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Paratireoide",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.paratireoide"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.dig2",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia do sistema digestório II (Digestão e Absorção)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.pancreas-adrenal",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Pâncreas/Adrenal",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.pancreas",
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.resp1",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia Respiratório I",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.respiratorio"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.resp2",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia Respiratório II",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.respiratorio"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.renal1",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia Renal I (Filtração Glomerular)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.renal2",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Fisiologia Renal II (Função Tubular)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.fisio.vec",
+   "cadeira": "fisiologia-2m",
+   "titulo": "Regulação do VEC",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.volume-extracelular",
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.sn",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica do Sistema Nervoso",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.neuronio-sinapse"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.sangue",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica do Sangue",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sangue-hematopoese"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.ferro",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Metabolismo do Ferro",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sangue-hematopoese"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.proteinas",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Proteínas Totais e Frações",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.proteinas-plasmaticas"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.hemoglobina",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Hemoglobina e Hematócrito",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.sangue-hematopoese"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.trombose",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Caso clínico de Bioquímica: Trombose",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.coagulacao"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.visao",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica da visão",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.visao"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.eletroforese",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Eletroforese (aplicações clínicas)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.proteinas-plasmaticas"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.hormonal1",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica da Função Hormonal I",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.hormonal2",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica da Função Hormonal II",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.hormonios"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.nutricao",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Nutrição",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.nutricao"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.secrecoes",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica das secreções digestivas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestorio"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.pancreatica",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Função pancreática (discussão de caso clínico)",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.pancreas"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.hepatica1",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Função Hepática I",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.figado"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.hepatica2",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Função Hepática II",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.figado"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.acido-base",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Equilíbrio Ácido-Básico",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.acido-base"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.renal",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica da Função Renal",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.bilirrubinas",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Dosagem de Bilirrubinas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.figado"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.gasimetria",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Gasimetria",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.acido-base",
+    "c.respiratorio"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.respiracao",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Bioquímica da Respiração",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.respiratorio",
+    "c.sangue-hematopoese"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.creatinina",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Dosagem de creatinina",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.creatinina-ureia",
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.ureia",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Dosagem de ureia",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.creatinina-ureia",
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.bioq.uroanalises",
+   "cadeira": "bioquimica-2m",
+   "titulo": "Uroanálises",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.rim"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag1",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 1",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag2",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 2",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.radiografia",
+   "cadeira": "biofisica-2m",
+   "titulo": "Fotografia, endoscopia, laparoscopia, radiografia convencional, radiografia digital",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.tomografia",
+   "cadeira": "biofisica-2m",
+   "titulo": "Cateterismo cardíaco, densitometria óssea (DXA), tomografia computadorizada",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag3",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 3",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag4",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 4",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.nuclear",
+   "cadeira": "biofisica-2m",
+   "titulo": "Cintilografia, SPECT e PET",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.ressonancia",
+   "cadeira": "biofisica-2m",
+   "titulo": "Ecografia, dopplerfluxometria, ressonância magnética, mapeamento cerebral",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag5",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 5",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.biof.diag6",
+   "cadeira": "biofisica-2m",
+   "titulo": "Métodos biofísicos de diagnóstico 6",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.imagem"
+   ]
+  },
+  {
+   "id": "o.2m.oftalmo.visao",
+   "cadeira": "oftalmologia-2m",
+   "titulo": "Anatomia da Visão",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.visao"
+   ]
+  },
+  {
+   "id": "o.2m.oftalmo.refracao",
+   "cadeira": "oftalmologia-2m",
+   "titulo": "Refração / Lentes corretivas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.visao"
+   ]
+  },
+  {
+   "id": "o.1m.cranio",
+   "cadeira": "anatomia",
+   "titulo": "Neurocrânio e viscerocrânio",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.cranio"
+   ]
+  },
+  {
+   "id": "o.1m.coluna",
+   "cadeira": "anatomia",
+   "titulo": "Coluna vertebral, esterno e costelas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.coluna",
+    "c.torax"
+   ]
+  },
+  {
+   "id": "o.1m.torax",
+   "cadeira": "anatomia",
+   "titulo": "Músculos do tórax",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.torax"
+   ]
+  },
+  {
+   "id": "o.1m.abdome",
+   "cadeira": "anatomia",
+   "titulo": "Músculos do abdome e da pelve",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.abdome-pelve"
+   ]
+  },
+  {
+   "id": "o.1m.linfatico",
+   "cadeira": "anatomia",
+   "titulo": "Sistema linfático, baço e timo",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.linfatico"
+   ]
+  },
+  {
+   "id": "o.1m.secrecao",
+   "cadeira": "histologia",
+   "titulo": "Epitélio de secreção",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.epitelio-secrecao"
+   ]
+  },
+  {
+   "id": "o.1m.comunicacao",
+   "cadeira": "bioquimica",
+   "titulo": "Comunicação celular",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.comunicacao-celular"
+   ]
+  },
+  {
+   "id": "o.1m.proteinas",
+   "cadeira": "bioquimica",
+   "titulo": "Química de aminoácidos e proteínas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.quimica-proteinas"
+   ]
+  },
+  {
+   "id": "o.1m.aminoacidos",
+   "cadeira": "bioquimica",
+   "titulo": "Metabolismo dos aminoácidos",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.metabolismo-aminoacidos"
+   ]
+  },
+  {
+   "id": "o.1m.vitaminas",
+   "cadeira": "bioquimica",
+   "titulo": "Coenzimas e vitaminas",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.vitaminas"
+   ]
+  },
+  {
+   "id": "o.1m.lipidios1",
+   "cadeira": "bioquimica",
+   "titulo": "Lipídeos I: química, digestão e absorção",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.digestao-lipidios"
+   ]
+  },
+  {
+   "id": "o.1m.radiacoes",
+   "cadeira": "biofisica",
+   "titulo": "Radiobiologia e efeitos das radiações",
+   "pagina": "",
+   "resumo": "",
+   "conceitos": [
+    "c.radiacoes"
+   ]
+  }
+ ],
+ "cronograma": {
+  "Sistema Nervoso (generalidades) e Medula Espinhal": [
+   "o.2m.anat.medula"
+  ],
+  "Anatomia do Tronco Encefálico": [
+   "o.2m.anat.tronco"
+  ],
+  "Cerebelo e Diencéfalo": [
+   "o.2m.anat.cerebelo"
+  ],
+  "Telencéfalo": [
+   "o.2m.anat.telencefalo"
+  ],
+  "Nervos Cranianos": [
+   "o.2m.anat.cranianos"
+  ],
+  "Vascularização do Sistema Nervoso": [
+   "o.2m.anat.vasc-sn"
+  ],
+  "Nervos Espinhais e Sistema Nervoso Autônomo": [
+   "o.2m.anat.espinhais-sna"
+  ],
+  "Meninges e Seios durais": [
+   "o.2m.anat.meninges"
+  ],
+  "Anatomia do olho": [
+   "o.2m.anat.olho"
+  ],
+  "Anatomia da orelha": [
+   "o.2m.anat.orelha"
+  ],
+  "Anatomia do Sistema Reprodutor Masculino": [
+   "o.2m.anat.rep-masc"
+  ],
+  "Anatomia do Sistema Endócrino": [
+   "o.2m.anat.endocrino"
+  ],
+  "Anatomia do Sistema Reprodutor Feminino": [
+   "o.2m.anat.rep-fem"
+  ],
+  "Anatomia do Sistema Digestório I (boca, glândulas salivares, faringe, esôfago, estômago e intestino delgado) + Peritôneo": [
+   "o.2m.anat.dig1"
+  ],
+  "Anatomia do Sistema Digestório II (intestino grosso, fígado, pâncreas)": [
+   "o.2m.anat.dig2"
+  ],
+  "Anatomia do Sistema Urinário": [
+   "o.2m.anat.urinario"
+  ],
+  "Anatomia do Sistema Respiratório": [
+   "o.2m.anat.respiratorio"
+  ],
+  "Sistema Nervoso": [
+   "o.2m.histo.nervoso"
+  ],
+  "Sangue e Hematopoese": [
+   "o.2m.histo.sangue"
+  ],
+  "Histologia dos órgãos sensoriais (olho)": [
+   "o.2m.histo.olho"
+  ],
+  "Histologia dos órgãos sensoriais (orelha)": [
+   "o.2m.histo.orelha"
+  ],
+  "Histologia do Sistema Digestório I e II (cavidade oral e porção tubular)": [
+   "o.2m.histo.dig12"
+  ],
+  "Histologia do Sistema Digestório III (órgãos anexos)": [
+   "o.2m.histo.dig3"
+  ],
+  "Histologia do Sistema Endócrino": [
+   "o.2m.histo.endocrino"
+  ],
+  "Histologia do Sistema Respiratório": [
+   "o.2m.histo.respiratorio"
+  ],
+  "Histologia do Sistema Urinário": [
+   "o.2m.histo.urinario"
+  ],
+  "Bases da homeostase / Fisiologia da excitabilidade e sinapses": [
+   "o.2m.fisio.excitabilidade"
+  ],
+  "Fisiologia dos receptores": [
+   "o.2m.fisio.receptores"
+  ],
+  "Fisiologia das Sensações e Vias aferentes": [
+   "o.2m.fisio.sensacoes"
+  ],
+  "Fisiologia do Sistema Nervoso autônomo": [
+   "o.2m.fisio.sna"
+  ],
+  "Fisiologia da olfação, gustação e audição": [
+   "o.2m.fisio.sentidos"
+  ],
+  "Fisiologia dos Reflexos Medulares": [
+   "o.2m.fisio.reflexos"
+  ],
+  "Fisiologia do Tronco encefálico": [
+   "o.2m.fisio.tronco"
+  ],
+  "Fisiologia do cerebelo": [
+   "o.2m.fisio.cerebelo"
+  ],
+  "Fisiologia do Córtex cerebral e vias eferentes": [
+   "o.2m.fisio.cortex"
+  ],
+  "Sistema Hipotalâmico-Hipofisário": [
+   "o.2m.fisio.hipofise"
+  ],
+  "Tireoide": [
+   "o.2m.fisio.tireoide"
+  ],
+  "Fisiologia do sistema digestório I (Motilidade TGI)": [
+   "o.2m.fisio.dig1"
+  ],
+  "Paratireoide": [
+   "o.2m.fisio.paratireoide"
+  ],
+  "Fisiologia do sistema digestório II (Digestão e Absorção)": [
+   "o.2m.fisio.dig2"
+  ],
+  "Pâncreas/Adrenal": [
+   "o.2m.fisio.pancreas-adrenal"
+  ],
+  "Fisiologia Respiratório I": [
+   "o.2m.fisio.resp1"
+  ],
+  "Fisiologia Respiratório II": [
+   "o.2m.fisio.resp2"
+  ],
+  "Fisiologia Renal I (Filtração Glomerular)": [
+   "o.2m.fisio.renal1"
+  ],
+  "Fisiologia Renal II (Função Tubular)": [
+   "o.2m.fisio.renal2"
+  ],
+  "Regulação do VEC": [
+   "o.2m.fisio.vec"
+  ],
+  "Bioquímica do Sistema Nervoso": [
+   "o.2m.bioq.sn"
+  ],
+  "Bioquímica do Sangue": [
+   "o.2m.bioq.sangue"
+  ],
+  "Metabolismo do Ferro": [
+   "o.2m.bioq.ferro"
+  ],
+  "Proteínas Totais e Frações": [
+   "o.2m.bioq.proteinas"
+  ],
+  "Hemoglobina e Hematócrito": [
+   "o.2m.bioq.hemoglobina"
+  ],
+  "Caso clínico de Bioquímica: Trombose": [
+   "o.2m.bioq.trombose"
+  ],
+  "Bioquímica da visão": [
+   "o.2m.bioq.visao"
+  ],
+  "Eletroforese (aplicações clínicas)": [
+   "o.2m.bioq.eletroforese"
+  ],
+  "Bioquímica da Função Hormonal I": [
+   "o.2m.bioq.hormonal1"
+  ],
+  "Bioquímica da Função Hormonal II": [
+   "o.2m.bioq.hormonal2"
+  ],
+  "Nutrição": [
+   "o.2m.bioq.nutricao"
+  ],
+  "Bioquímica das secreções digestivas": [
+   "o.2m.bioq.secrecoes"
+  ],
+  "Função pancreática (discussão de caso clínico)": [
+   "o.2m.bioq.pancreatica"
+  ],
+  "Função Hepática I": [
+   "o.2m.bioq.hepatica1"
+  ],
+  "Função Hepática II": [
+   "o.2m.bioq.hepatica2"
+  ],
+  "Equilíbrio Ácido-Básico": [
+   "o.2m.bioq.acido-base"
+  ],
+  "Bioquímica da Função Renal": [
+   "o.2m.bioq.renal"
+  ],
+  "Dosagem de Bilirrubinas": [
+   "o.2m.bioq.bilirrubinas"
+  ],
+  "Gasimetria": [
+   "o.2m.bioq.gasimetria"
+  ],
+  "Bioquímica da Respiração": [
+   "o.2m.bioq.respiracao"
+  ],
+  "Dosagem de creatinina": [
+   "o.2m.bioq.creatinina"
+  ],
+  "Dosagem de ureia": [
+   "o.2m.bioq.ureia"
+  ],
+  "Uroanálises": [
+   "o.2m.bioq.uroanalises"
+  ],
+  "Métodos biofísicos de diagnóstico 1": [
+   "o.2m.biof.diag1"
+  ],
+  "Métodos biofísicos de diagnóstico 2": [
+   "o.2m.biof.diag2"
+  ],
+  "Fotografia, endoscopia, laparoscopia, radiografia convencional, radiografia digital": [
+   "o.2m.biof.radiografia"
+  ],
+  "Cateterismo cardíaco, densitometria óssea (DXA), tomografia computadorizada": [
+   "o.2m.biof.tomografia"
+  ],
+  "Métodos biofísicos de diagnóstico 3": [
+   "o.2m.biof.diag3"
+  ],
+  "Métodos biofísicos de diagnóstico 4": [
+   "o.2m.biof.diag4"
+  ],
+  "Cintilografia, SPECT e PET": [
+   "o.2m.biof.nuclear"
+  ],
+  "Ecografia, dopplerfluxometria, ressonância magnética, mapeamento cerebral": [
+   "o.2m.biof.ressonancia"
+  ],
+  "Métodos biofísicos de diagnóstico 5": [
+   "o.2m.biof.diag5"
+  ],
+  "Métodos biofísicos de diagnóstico 6": [
+   "o.2m.biof.diag6"
+  ],
+  "Anatomia da Visão": [
+   "o.2m.oftalmo.visao"
+  ],
+  "Refração / Lentes corretivas": [
+   "o.2m.oftalmo.refracao"
+  ],
+  "Neurocrânio": [
+   "o.1m.cranio"
+  ],
+  "Viscerocrânio": [
+   "o.1m.cranio"
+  ],
+  "Coluna Vertebral-esterno-costelas": [
+   "o.1m.coluna"
+  ],
+  "Músculos do tórax": [
+   "o.1m.torax"
+  ],
+  "Músculos do abdome e da pelve": [
+   "o.1m.abdome"
+  ],
+  "Sistema linfático, baço e timo": [
+   "o.1m.linfatico"
+  ],
+  "Epitélio de Secreção": [
+   "o.1m.secrecao"
+  ],
+  "Comunicação Celular": [
+   "o.1m.comunicacao"
+  ],
+  "Química de proteínas": [
+   "o.1m.proteinas"
+  ],
+  "Química de aminoácidos": [
+   "o.1m.proteinas"
+  ],
+  "Reações de coloração e precipitação de proteínas": [
+   "o.1m.proteinas"
+  ],
+  "Metabolismo dos aminoácidos": [
+   "o.1m.aminoacidos"
+  ],
+  "Metabolismo dos aminoácidos e nucleotídeos": [
+   "o.1m.aminoacidos"
+  ],
+  "Coenzimas e Vitaminas 1": [
+   "o.1m.vitaminas"
+  ],
+  "Coenzimas e Vitaminas 2": [
+   "o.1m.vitaminas"
+  ],
+  "Metab. dos Lipídeos I: química, digestão e absorção de lipídios": [
+   "o.1m.lipidios1"
+  ],
+  "Radiobiologia e fotobiologia": [
+   "o.1m.radiacoes"
+  ],
+  "Efeitos biológicos das radiações": [
+   "o.1m.radiacoes"
+  ]
+ },
+ "relacoes": [
+  {
+   "de": "c.neuronio-sinapse",
+   "para": "c.potencial-acao",
+   "direcao": "mutua",
+   "motivo": "O impulso do neurônio é um potencial de ação: retome Eletrobiologia e Biofísica da membrana.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.neuronio-sinapse",
+   "para": "c.comunicacao-celular",
+   "direcao": "mutua",
+   "motivo": "A sinapse é uma forma de comunicação celular: mensageiro químico, receptor e resposta.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.medula-espinhal",
+   "para": "c.coluna",
+   "direcao": "mutua",
+   "motivo": "A medula espinhal fica no canal vertebral, e os nervos saem pelos forames intervertebrais: retome a coluna.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.medula-espinhal",
+   "para": "c.contracao-muscular",
+   "direcao": "mutua",
+   "motivo": "O reflexo medular termina na contração do músculo: retome o sarcômero e o tecido muscular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.tronco-encefalico",
+   "para": "c.barorreflexo",
+   "direcao": "mutua",
+   "motivo": "Os centros do barorreflexo ficam no bulbo, no tronco encefálico: retome a Regulação da PA.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.tronco-encefalico",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "O tronco encefálico repousa na fossa posterior do crânio: retome o neurocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.cerebelo-diencefalo",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "O cerebelo ocupa a fossa posterior do crânio: retome o neurocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.cerebelo-diencefalo",
+   "para": "c.contracao-muscular",
+   "direcao": "mutua",
+   "motivo": "O cerebelo ajusta a contração dos músculos durante o movimento: retome o tecido muscular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.telencefalo",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "Os lobos do cérebro levam o nome dos ossos vizinhos: retome o neurocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.telencefalo",
+   "para": "c.contracao-muscular",
+   "direcao": "mutua",
+   "motivo": "As vias eferentes do córtex chegam ao músculo: retome a contração muscular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.nervos-cranianos",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "Cada nervo craniano atravessa aberturas da base do crânio: retome neurocrânio e viscerocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.autonomo",
+   "para": "c.debito-cardiaco",
+   "direcao": "mutua",
+   "motivo": "Simpático e parassimpático regulam a frequência e a força do coração: retome a Regulação da PA.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.autonomo",
+   "para": "c.coluna",
+   "direcao": "mutua",
+   "motivo": "Os nervos espinhais saem entre as vértebras: retome a coluna vertebral.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.meninges-vascularizacao",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "A dura-máter reveste o crânio, e os seios durais marcam sulcos nos ossos: retome o neurocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.meninges-vascularizacao",
+   "para": "c.parede-vascular",
+   "direcao": "mutua",
+   "motivo": "As artérias do encéfalo têm a estrutura de parede vista em Histologia cardiovascular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.vias-sensoriais",
+   "para": "c.potencial-acao",
+   "direcao": "mutua",
+   "motivo": "O receptor sensorial transforma o estímulo em potencial elétrico: retome Eletrobiologia.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.vias-sensoriais",
+   "para": "c.comunicacao-celular",
+   "direcao": "mutua",
+   "motivo": "Receptor, sinal e resposta já apareceram em Comunicação celular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "O olho fica na órbita, formada por ossos do neurocrânio e do viscerocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "c.vitaminas",
+   "direcao": "mutua",
+   "motivo": "O retinal da rodopsina vem da vitamina A: retome Coenzimas e vitaminas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "c.comunicacao-celular",
+   "direcao": "mutua",
+   "motivo": "A fototransdução usa proteína G e segundo mensageiro: retome Comunicação celular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sentidos-especiais",
+   "para": "c.cranio",
+   "direcao": "mutua",
+   "motivo": "As orelhas média e interna ficam dentro do osso temporal: retome o neurocrânio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sentidos-especiais",
+   "para": "c.potencial-acao",
+   "direcao": "mutua",
+   "motivo": "Nas células ciliadas, o som vira sinal elétrico pela abertura de canais iônicos: retome Eletrobiologia.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "c.conjuntivo",
+   "direcao": "mutua",
+   "motivo": "O sangue é um tecido conjuntivo especializado: retome Tecido conjuntivo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "c.ossificacao",
+   "direcao": "mutua",
+   "motivo": "No adulto, a hematopoese acontece na medula óssea: retome Tecido ósseo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "c.quimica-proteinas",
+   "direcao": "mutua",
+   "motivo": "A hemoglobina é o exemplo clássico de estrutura quaternária: retome Química de proteínas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "c.linfatico",
+   "direcao": "mutua",
+   "motivo": "O baço retira de circulação as hemácias velhas: retome Sistema linfático, baço e timo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.proteinas-plasmaticas",
+   "para": "c.quimica-proteinas",
+   "direcao": "mutua",
+   "motivo": "A eletroforese separa proteínas pela carga e pelo tamanho: retome ponto isoelétrico em Química de proteínas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.coagulacao",
+   "para": "c.parede-vascular",
+   "direcao": "mutua",
+   "motivo": "A lesão do endotélio é um dos gatilhos da trombose: retome a parede vascular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "c.radiacoes",
+   "direcao": "mutua",
+   "motivo": "Radiografia, tomografia e cintilografia usam radiação ionizante: retome Radiobiologia e efeitos das radiações.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "c.anatomia-coracao",
+   "direcao": "mutua",
+   "motivo": "Para ler exames de imagem do coração, retome as câmaras e as valvas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "c.comunicacao-celular",
+   "direcao": "mutua",
+   "motivo": "O hormônio age por receptor e segundo mensageiro: retome Comunicação celular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "c.epitelio-secrecao",
+   "direcao": "mutua",
+   "motivo": "As glândulas endócrinas são, em grande parte, epitélio de secreção: retome a Histologia do 1M.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.paratireoide",
+   "para": "c.calcio-fosfato",
+   "direcao": "mutua",
+   "motivo": "A paratireoide secreta PTH, que sobe a calcemia: retome Metabolismo do cálcio e fosfato.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.paratireoide",
+   "para": "c.ossificacao",
+   "direcao": "mutua",
+   "motivo": "O PTH aumenta a reabsorção óssea pelos osteoclastos: retome Tecido ósseo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "c.glicose-diabetes",
+   "direcao": "mutua",
+   "motivo": "Insulina e glucagon vêm das ilhotas pancreáticas: retome glicemia e diabetes.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "c.integracao-metabolica",
+   "direcao": "mutua",
+   "motivo": "Insulina e glucagon comandam os estados alimentado e de jejum: retome Integração metabólica.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "c.epitelio-secrecao",
+   "direcao": "mutua",
+   "motivo": "O ácino pancreático é um exemplo de glândula exócrina: retome Epitélio de secreção.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.reprodutor",
+   "para": "c.abdome-pelve",
+   "direcao": "mutua",
+   "motivo": "Os órgãos pélvicos se apoiam no assoalho pélvico: retome Músculos do abdome e da pelve.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "c.vias-carboidratos",
+   "direcao": "mutua",
+   "motivo": "A digestão dos carboidratos já apareceu em Metabolismo dos carboidratos I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "c.digestao-lipidios",
+   "direcao": "mutua",
+   "motivo": "A digestão e a absorção de lipídios já apareceram em Lipídeos I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "c.epitelio-secrecao",
+   "direcao": "mutua",
+   "motivo": "As glândulas do tubo digestório são epitélio de secreção.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "c.abdome-pelve",
+   "direcao": "mutua",
+   "motivo": "Estômago e intestinos ficam atrás da parede abdominal: retome os músculos do abdome.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "c.integracao-metabolica",
+   "direcao": "mutua",
+   "motivo": "O fígado mantém a glicemia no jejum: retome Integração metabólica.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "c.vias-carboidratos",
+   "direcao": "mutua",
+   "motivo": "Gliconeogênese e reserva de glicogênio acontecem no fígado: retome as vias de carboidratos.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "c.digestao-lipidios",
+   "direcao": "mutua",
+   "motivo": "Os sais biliares, feitos no fígado, emulsificam as gorduras: retome Lipídeos I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "c.metabolismo-aminoacidos",
+   "direcao": "mutua",
+   "motivo": "O ciclo da ureia acontece no fígado: retome Metabolismo dos aminoácidos.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.creatinina-ureia",
+   "para": "c.metabolismo-aminoacidos",
+   "direcao": "mutua",
+   "motivo": "A ureia que o rim elimina vem do metabolismo dos aminoácidos.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.creatinina-ureia",
+   "para": "c.contracao-muscular",
+   "direcao": "mutua",
+   "motivo": "A creatinina vem da creatina do músculo: retome a Bioquímica do tecido muscular.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "c.parede-vascular",
+   "direcao": "mutua",
+   "motivo": "O glomérulo é um novelo de capilares: retome a parede vascular e o endotélio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "c.calcio-fosfato",
+   "direcao": "mutua",
+   "motivo": "O rim ativa a vitamina D e ajusta cálcio e fosfato: retome o metabolismo do cálcio.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.volume-extracelular",
+   "para": "c.controle-humoral-pa",
+   "direcao": "mutua",
+   "motivo": "O volume extracelular participa do controle da pressão: retome a Regulação da PA.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.volume-extracelular",
+   "para": "c.barorreflexo",
+   "direcao": "mutua",
+   "motivo": "O barorreflexo age em segundos, e o rim ajusta o volume ao longo do tempo: compare os dois.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "c.torax",
+   "direcao": "mutua",
+   "motivo": "A ventilação depende do diafragma e dos intercostais: retome o tórax.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "c.fosforilacao-oxidativa",
+   "direcao": "mutua",
+   "motivo": "O oxigênio que chega pelo pulmão é o aceptor final da cadeia respiratória.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.acido-base",
+   "para": "c.quimica-proteinas",
+   "direcao": "mutua",
+   "motivo": "Tampão, pH e pKa já apareceram em Química de aminoácidos.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.acido-base",
+   "para": "c.glicose-diabetes",
+   "direcao": "mutua",
+   "motivo": "A cetoacidose diabética é um exemplo clássico de acidose metabólica: retome o caso de diabetes.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.nutricao",
+   "para": "c.vitaminas",
+   "direcao": "mutua",
+   "motivo": "As vitaminas da dieta viram coenzimas: retome Coenzimas e vitaminas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.nutricao",
+   "para": "c.integracao-metabolica",
+   "direcao": "mutua",
+   "motivo": "O destino dos nutrientes muda entre o estado alimentado e o jejum: retome Integração metabólica.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.creatinina-ureia",
+   "para": "o.2m.fisio.renal1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Renal I (Filtração Glomerular).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.creatinina-ureia",
+   "para": "o.2m.bioq.renal",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica da Função Renal.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.neuronio-sinapse",
+   "para": "o.2m.histo.nervoso",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Sistema Nervoso.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.neuronio-sinapse",
+   "para": "o.2m.fisio.excitabilidade",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Bases da homeostase / Fisiologia da excitabilidade e sinapses.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.neuronio-sinapse",
+   "para": "o.2m.bioq.sn",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica do Sistema Nervoso.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.medula-espinhal",
+   "para": "o.2m.anat.medula",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Sistema Nervoso (generalidades) e Medula Espinhal.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.medula-espinhal",
+   "para": "o.2m.fisio.reflexos",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia dos Reflexos Medulares.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.tronco-encefalico",
+   "para": "o.2m.anat.tronco",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Tronco Encefálico.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.tronco-encefalico",
+   "para": "o.2m.fisio.tronco",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do Tronco encefálico.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.tronco-encefalico",
+   "para": "o.2m.anat.cranianos",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Nervos Cranianos.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.cerebelo-diencefalo",
+   "para": "o.2m.anat.cerebelo",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Cerebelo e Diencéfalo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.cerebelo-diencefalo",
+   "para": "o.2m.fisio.cerebelo",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do cerebelo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.telencefalo",
+   "para": "o.2m.anat.telencefalo",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Telencéfalo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.telencefalo",
+   "para": "o.2m.fisio.cortex",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do Córtex cerebral e vias eferentes.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.nervos-cranianos",
+   "para": "o.2m.anat.tronco",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Tronco Encefálico.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.autonomo",
+   "para": "o.2m.anat.espinhais-sna",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Nervos Espinhais e Sistema Nervoso Autônomo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.autonomo",
+   "para": "o.2m.fisio.sna",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do Sistema Nervoso autônomo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.meninges-vascularizacao",
+   "para": "o.2m.anat.vasc-sn",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Vascularização do Sistema Nervoso.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.meninges-vascularizacao",
+   "para": "o.2m.anat.meninges",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Meninges e Seios durais.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.vias-sensoriais",
+   "para": "o.2m.fisio.receptores",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia dos receptores.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.vias-sensoriais",
+   "para": "o.2m.fisio.sensacoes",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia das Sensações e Vias aferentes.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "o.2m.anat.olho",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do olho.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "o.2m.histo.olho",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia dos órgãos sensoriais (olho).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "o.2m.bioq.visao",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica da visão.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.visao",
+   "para": "o.2m.oftalmo.refracao",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Oftalmologia: Refração / Lentes corretivas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sentidos-especiais",
+   "para": "o.2m.anat.orelha",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia da orelha.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sentidos-especiais",
+   "para": "o.2m.histo.orelha",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia dos órgãos sensoriais (orelha).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sentidos-especiais",
+   "para": "o.2m.fisio.sentidos",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia da olfação, gustação e audição.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "o.2m.histo.sangue",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Sangue e Hematopoese.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "o.2m.bioq.sangue",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica do Sangue.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "o.2m.bioq.hemoglobina",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Hemoglobina e Hematócrito.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.sangue-hematopoese",
+   "para": "o.2m.bioq.ferro",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Metabolismo do Ferro.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.proteinas-plasmaticas",
+   "para": "o.2m.bioq.proteinas",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Proteínas Totais e Frações.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.proteinas-plasmaticas",
+   "para": "o.2m.bioq.eletroforese",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Eletroforese (aplicações clínicas).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.coagulacao",
+   "para": "o.2m.bioq.sangue",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica do Sangue.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "o.2m.anat.endocrino",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Endócrino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "o.2m.histo.endocrino",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Endócrino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "o.2m.fisio.hipofise",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Sistema Hipotalâmico-Hipofisário.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.hormonios",
+   "para": "o.2m.bioq.hormonal1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica da Função Hormonal I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.paratireoide",
+   "para": "o.2m.histo.endocrino",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Endócrino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.paratireoide",
+   "para": "o.2m.anat.endocrino",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Endócrino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "o.2m.histo.dig3",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Digestório III (órgãos anexos).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "o.2m.fisio.pancreas-adrenal",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Pâncreas/Adrenal.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.pancreas",
+   "para": "o.2m.bioq.pancreatica",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Função pancreática (discussão de caso clínico).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.reprodutor",
+   "para": "o.2m.anat.rep-masc",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Reprodutor Masculino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.reprodutor",
+   "para": "o.2m.anat.rep-fem",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Reprodutor Feminino.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.reprodutor",
+   "para": "o.2m.fisio.hipofise",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Sistema Hipotalâmico-Hipofisário.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "o.2m.anat.dig1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Digestório I (boca, glândulas salivares, faringe, esôfago, estômago e intestino delgado) + Peritôneo.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "o.2m.histo.dig12",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Digestório I e II (cavidade oral e porção tubular).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "o.2m.fisio.dig2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do sistema digestório II (Digestão e Absorção).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.digestorio",
+   "para": "o.2m.bioq.secrecoes",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica das secreções digestivas.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "o.2m.anat.dig2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Digestório II (intestino grosso, fígado, pâncreas).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "o.2m.histo.dig3",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Digestório III (órgãos anexos).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.figado",
+   "para": "o.2m.bioq.hepatica1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Função Hepática I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "o.2m.anat.urinario",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Urinário.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "o.2m.histo.urinario",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Urinário.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "o.2m.fisio.renal1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Renal I (Filtração Glomerular).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.rim",
+   "para": "o.2m.bioq.renal",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica da Função Renal.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.volume-extracelular",
+   "para": "o.2m.fisio.renal2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Renal II (Função Tubular).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "o.2m.anat.respiratorio",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Anatomia: Anatomia do Sistema Respiratório.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "o.2m.histo.respiratorio",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Histologia: Histologia do Sistema Respiratório.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "o.2m.fisio.resp1",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Respiratório I.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.respiratorio",
+   "para": "o.2m.bioq.respiracao",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Bioquímica da Respiração.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.acido-base",
+   "para": "o.2m.bioq.acido-base",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Bioquímica: Equilíbrio Ácido-Básico.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.acido-base",
+   "para": "o.2m.fisio.resp2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Respiratório II.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.acido-base",
+   "para": "o.2m.fisio.renal2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia Renal II (Função Tubular).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.nutricao",
+   "para": "o.2m.fisio.dig2",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Fisiologia: Fisiologia do sistema digestório II (Digestão e Absorção).",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "o.2m.biof.radiografia",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Biofísica: Fotografia, endoscopia, laparoscopia, radiografia convencional, radiografia digital.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "o.2m.biof.tomografia",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Biofísica: Cateterismo cardíaco, densitometria óssea (DXA), tomografia computadorizada.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "o.2m.biof.nuclear",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Biofísica: Cintilografia, SPECT e PET.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  },
+  {
+   "de": "c.imagem",
+   "para": "o.2m.biof.ressonancia",
+   "direcao": "ida",
+   "motivo": "O mesmo tema em Biofísica: Ecografia, dopplerfluxometria, ressonância magnética, mapeamento cerebral.",
+   "origem": "ponte",
+   "paginas": [],
+   "estado": "proposta"
+  }
+ ]
+}
