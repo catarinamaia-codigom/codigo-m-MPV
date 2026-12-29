@@ -150,8 +150,20 @@ Siga a ordem definição → localização → função normal → alteração i
   );
 }
 
+/**
+ * #/duvidas/<cadeira>/<id> (usado pelo Painel do iPad): abre a dúvida para responder.
+ * O id sai do endereço em seguida, para não reabrir a cada atualização e para o mesmo link funcionar de novo.
+ */
+function abrirDaRota(m, cadeira, id) {
+  if (!id) return;
+  const d = m.duvidas.find((x) => x.id === id);
+  history.replaceState(history.state, '', `#/duvidas${cadeira ? `/${encodeURIComponent(cadeira)}` : ''}`);
+  if (d) responderDuvida(m, d);
+  else aviso('Não achei essa dúvida aqui. Atualize os dados e tente de novo.');
+}
+
 let ultimoParametro = '';
-export function render(el, m, [cadeiraDaRota = ''] = []) {
+export function render(el, m, [cadeiraDaRota = '', duvidaDaRota = ''] = []) {
   // Vindo de uma cadeira (#/duvidas/histologia): abre já filtrado, com todas as dúvidas dela
   if (cadeiraDaRota !== ultimoParametro) {
     ultimoParametro = cadeiraDaRota;
@@ -204,6 +216,8 @@ export function render(el, m, [cadeiraDaRota = ''] = []) {
     </div>
     <div class="lista-duvidas">${lista.map((d) => cartaoDuvida(m, d)).join('') || vazio(estado.status === 'abertas' ? 'Nenhuma dúvida em aberto com esses filtros.' : 'Nada por aqui.')}</div>
     ${dasAlunas}`;
+
+  abrirDaRota(m, cadeiraDaRota, duvidaDaRota);
 
   ligarFiltros(el, estado, redesenhar);
   ligarConvidadas(el, redesenhar);
