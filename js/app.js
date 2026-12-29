@@ -27,6 +27,7 @@ import * as aula from './telas/aula.js';
 import * as estudar from './telas/estudar.js';
 import * as revisar from './telas/revisar.js';
 import * as conceito from './telas/conceito.js';
+import * as sistemas from './telas/sistemas.js';
 
 const MENU = [
   { grupo: 'Hoje' },
@@ -35,6 +36,7 @@ const MENU = [
   { rota: 'pendencias', nome: 'Pendências', icone: 'pendencias', tela: pendencias, contador: (m) => pendenciasAbertas(m).length },
   { grupo: 'Estudo' },
   { rota: 'cadeiras', nome: 'Cadeiras', icone: 'cadeiras', tela: cadeiras },
+  { rota: 'sistemas', nome: 'Sistemas', icone: 'corpo', tela: sistemas },
   { rota: 'metodo', nome: 'Flashcards', icone: 'metodo', tela: metodo, contador: (m) => cartoesVencidos(m).length },
   { rota: 'duvidas', nome: 'Dúvidas', icone: 'duvidas', tela: duvidas, contador: (m) => m.duvidas.filter((d) => !d.sanada).length },
   { rota: 'questoes', nome: 'Questões', icone: 'questoes', tela: questoes },
