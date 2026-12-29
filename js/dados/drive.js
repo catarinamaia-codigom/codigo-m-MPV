@@ -272,6 +272,11 @@ export async function compartilhar(id, email, mensagem) {
   return req(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
 }
 
+/** Devolve a leitura de um arquivo a um e-mail, sem o Google mandar aviso. */
+export async function darAcesso(id, email) {
+  return req(`${API}/${id}/permissions?sendNotificationEmail=false&fields=id`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
+}
+
 /**
  * Tira o acesso de um e-mail a um arquivo ou pasta (ex.: convidada que
  * virou aluna e não pode mais abrir a planilha). Devolve quantos tirou.

@@ -131,8 +131,11 @@ Chute com confiança 1–2 conta como erro; com 4–5 conta acerto, mas pede apr
 `bonus` = `sim` para nota extra (soma direto na média). `cadeira_id` pode ser o id de um módulo (PIs).
 
 ### Materiais
-`id | criado | cadeira_id | assunto | tipo | titulo | link | origem | copiado | obs | drive_id | hash | nome_original | autor | avaliacao_id | assuntos_extra | status | aula_ids | proveniencia | localizacao | conferido | originais | anotado_de | sessao_id | conceitos`
+`id | criado | cadeira_id | assunto | tipo | titulo | link | origem | copiado | obs | drive_id | hash | nome_original | autor | avaliacao_id | assuntos_extra | status | aula_ids | proveniencia | localizacao | conferido | originais | anotado_de | sessao_id | conceitos | compartilhar`
 
+- `compartilhar`: vazio = as pessoas convidadas veem (regra); `nao` = só a Catarina (botão de cadeado no material). Alunas não
+  recebem a linha nem o arquivo. Quem tem papel `leitura` ou `colaboradora` não vê no site, mas abre a planilha e a pasta do
+  Drive direto: para essas pessoas o botão só esconde. Um link do Goodnotes já copiado continua valendo até ser desligado lá.
 - Método: `aula_ids` (um arquivo, várias aulas: uma cópia no Drive e vários vínculos), `proveniencia` (professor /
   estudante / fornecedor / IA), `localizacao` (página, minuto do vídeo, "Biofísica, caderno 1, p. 18"), `conferido`,
   `originais` (ids dos materiais que um material derivado cita) e `anotado_de` (a versão anotada no Goodnotes aponta para o
@@ -233,7 +236,7 @@ pasta da planilha principal, sem compartilhar com a aluna). O script `ferramenta
 |---|---|---|
 | Cadeiras, módulos, aulas, feriados, assuntos, Config | vê (não altera) | planilha da Catarina |
 | Avaliações | vê as datas; **nota, entrega e observação são dela** | planilha da Catarina + aba `Ajustes` dela |
-| Materiais | vê e abre (arquivos liberados só para leitura); envia novos com a sigla | planilha e Drive da Catarina |
+| Materiais | vê e abre, menos os marcados como só da Catarina (arquivos liberados só para leitura); envia novos com a sigla | planilha e Drive da Catarina |
 | Cartões da Catarina | estuda os que **não** vieram de dúvidas, com progresso próprio | aba `Ajustes` dela |
 | Estudos, pendências, dúvidas, questões, notas, cartões, revisões, avaliações que ela cria | só dela | planilha dela |
 | Dúvidas, estudos, notas, pendências e questões da Catarina | **não recebe** | — |

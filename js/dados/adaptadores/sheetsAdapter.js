@@ -28,8 +28,9 @@ export const COLUNAS = {
   Notas: ['id', 'cadeira_id', 'avaliacao_id', 'nome', 'vale', 'peso', 'nota', 'bonus', 'obs'],
   // aula_ids…conceitos (método): aulas ligadas (um arquivo, vários vínculos), proveniência (professor/estudante/fornecedor/IA),
   // localização (página, minuto, "caderno 1, p. 18"), conferido, originais citados, slide de que é a versão anotada
+  // compartilhar: vazio = as convidadas veem (regra); "nao" = só a Catarina
   Materiais: ['id', 'criado', 'cadeira_id', 'assunto', 'tipo', 'titulo', 'link', 'origem', 'copiado', 'obs', 'drive_id', 'hash', 'nome_original', 'autor', 'avaliacao_id', 'assuntos_extra', 'status',
-    'aula_ids', 'proveniencia', 'localizacao', 'conferido', 'originais', 'anotado_de', 'sessao_id', 'conceitos'],
+    'aula_ids', 'proveniencia', 'localizacao', 'conferido', 'originais', 'anotado_de', 'sessao_id', 'conceitos', 'compartilhar'],
   Cartoes: ['id', 'criado', 'cadeira_id', 'assunto', 'frente', 'verso', 'fonte', 'origem', 'vence', 'estabilidade', 'dificuldade', 'revisoes', 'lapsos', 'ultima', 'imagem_frente', 'imagem_verso', 'anki_id', 'duvida_id', 'erro', 'erro_conserto', 'erro_em', 'suspenso'],
   Revisoes: ['data', 'cartao_id', 'nota', 'intervalo'],
   // planilha_id e aceite_em: só para alunas (preenchidos pelo portal)

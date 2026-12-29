@@ -17,6 +17,8 @@
  *     dúvidas, questões, notas, cartões, revisões e as avaliações que criar;
  *   - nas linhas compartilhadas, só guarda campos pessoais (nota, entrega,
  *     presença, progresso dos cartões, "copiado") na aba Ajustes dela;
+ *   - material que a Catarina marcou como "só eu" (coluna compartilhar =
+ *     nao) não é enviado, e o acesso ao arquivo no Drive é retirado;
  *   - não existe ação de excluir: materiais não vão para a lixeira e a
  *     Catarina não perde nada;
  *   - os arquivos que ela envia ficam no Drive da Catarina (a dona);
@@ -269,6 +271,7 @@ function ler_(pessoa) {
   var inicio = Date.now();
   var v = visaoDe_(pessoa);
   var abas = v.abas;
+  retirarPrivados_(pessoa, v.privados, v.dela, v.minhas.Compartilhados, 8000 - (Date.now() - inicio));
   compartilharPendentes_(pessoa, abas.Materiais, v.dela, v.minhas.Compartilhados, 8000 - (Date.now() - inicio));
   return {
     ok: true,
@@ -285,7 +288,7 @@ function visaoDe_(pessoa) {
   COMPARTILHADAS.concat(['Duvidas']).forEach(function (n) { daDona[n] = lerAba_(principal.getSheetByName(n)); });
   var minhas = {};
   Object.keys(COLUNAS_DELA).forEach(function (n) { minhas[n] = lerAba_(dela.getSheetByName(n)); });
-  return { abas: montarVisaoAluna_(daDona, minhas, pessoa), dela: dela, minhas: minhas };
+  return { abas: montarVisaoAluna_(daDona, minhas, pessoa), dela: dela, minhas: minhas, privados: arquivosPrivados_(daDona.Materiais, pessoa) };
 }
 
 /**
@@ -301,13 +304,16 @@ function montarVisaoAluna_(daDona, minhas, pessoa) {
   var perguntas = {};
   (daDona.Duvidas || []).forEach(function (d) { if (d.pergunta) perguntas[chaveTexto_(d.pergunta)] = true; });
 
+  var linksPrivados = {};
+  abas.Materiais.forEach(function (x) { if (privadoPara_(x, pessoa) && x.link) linksPrivados[String(x.link).trim()] = true; });
   abas.Materiais = abas.Materiais
+    .filter(function (x) { return !privadoPara_(x, pessoa); })
     .filter(function (x) { return !/^(a excluir|exclu[ií]do)$/i.test(String(x.status || '').trim()); })
     .map(function (x) { return marcar_(x, String(x.autor || '').toUpperCase() === pessoa.sigla ? '' : 'dona'); });
   abas.Cartoes = abas.Cartoes
     .filter(function (c) { return cartaoCompartilhavel_(c, perguntas); })
     .map(function (c) { return marcar_(limpar_(c, EM_BRANCO.Cartoes), 'dona'); });
-  abas.Avaliacoes = abas.Avaliacoes.map(function (a) { return marcar_(limpar_(a, EM_BRANCO.Avaliacoes), 'dona'); });
+  abas.Avaliacoes = abas.Avaliacoes.map(function (a) { return marcar_(limpar_(linksPrivados[String(a.link || '').trim()] ? limpar_(a, { link: '' }) : a, EM_BRANCO.Avaliacoes), 'dona'); });
   abas.Aulas = abas.Aulas.map(function (a) { return limpar_(a, EM_BRANCO.Aulas); });
 
   ['Estudos', 'Pendencias', 'Duvidas', 'Questoes', 'Notas', 'Revisoes', 'Sessoes', 'Producoes', 'Capturas', 'Atividades', 'Anotacoes', 'Amigos'].forEach(function (n) { abas[n] = (minhas[n] || []).slice(); });
@@ -316,6 +322,22 @@ function montarVisaoAluna_(daDona, minhas, pessoa) {
   abas.Convites = [{ email: pessoa.email, nome: pessoa.nome, sigla: pessoa.sigla, papel: 'aluna', status: pessoa.status, aceite_em: pessoa.aceite }];
   aplicarAjustes_(abas, minhas.Ajustes || []);
   return abas;
+}
+
+/** Material que a Catarina deixou só para ela (coluna compartilhar = nao). Quem enviou continua vendo o seu. */
+function privadoPara_(x, pessoa) {
+  return /^n[aã]o$/i.test(String(x.compartilhar || '').trim()) && String(x.autor || '').trim().toUpperCase() !== pessoa.sigla;
+}
+
+/** Arquivos do Drive só da Catarina (menos os que também estão num material compartilhado). */
+function arquivosPrivados_(materiais, pessoa) {
+  var visiveis = {};
+  var ids = {};
+  (materiais || []).forEach(function (x) {
+    var id = String(x.drive_id || '').trim();
+    if (id) (privadoPara_(x, pessoa) ? ids : visiveis)[id] = true;
+  });
+  return Object.keys(ids).filter(function (id) { return !visiveis[id]; });
 }
 
 /** Cartões da Catarina que a aluna pode estudar: os que não nasceram de dúvidas. */
@@ -374,7 +396,7 @@ function decidirAdicao_(aba, linha, pessoa) {
   }
   if (DELA.indexOf(aba) >= 0) return { destino: 'dela', aba: aba, linha: linha };
   if (aba === 'Materiais') {
-    var mat = limpar_(linha, { autor: pessoa.sigla, origem: 'Colaboradora', status: '' });
+    var mat = limpar_(linha, { autor: pessoa.sigla, origem: 'Colaboradora', status: '', compartilhar: '' });
     var titulo = String(linha.titulo || '');
     if (titulo.indexOf('[' + pessoa.sigla + ']') !== 0) mat.titulo = '[' + pessoa.sigla + '] ' + titulo;
     return { destino: 'dona', aba: 'Materiais', linha: mat };
@@ -388,7 +410,7 @@ function decidirAdicao_(aba, linha, pessoa) {
  * excluídos. Função pura (testada no site).
  */
 function decidirMudancaCompartilhada_(aba, linhaDona, campos, pessoa) {
-  if (!linhaDona) throw new Error('Não encontrei esse registro. Recarregue a página.');
+  if (!linhaDona || (aba === 'Materiais' && privadoPara_(linhaDona, pessoa))) throw new Error('Não encontrei esse registro. Recarregue a página.');
   if (aba === 'Materiais' && /exclu/i.test(String(campos.status || ''))) throw new Error('No Código M você não pode excluir materiais.');
   var permitidos = PESSOAIS[aba] || [];
   var pessoais = {};
@@ -396,7 +418,7 @@ function decidirMudancaCompartilhada_(aba, linhaDona, campos, pessoa) {
   if (Object.keys(pessoais).length) return { destino: 'ajuste', campos: pessoais };
   if (aba === 'Materiais' && String(linhaDona.autor || '').toUpperCase() === pessoa.sigla) {
     var livres = {};
-    Object.keys(campos).forEach(function (k) { if (['autor', 'origem', 'status', 'id', 'drive_id', 'hash'].indexOf(k) < 0) livres[k] = campos[k]; });
+    Object.keys(campos).forEach(function (k) { if (['autor', 'origem', 'status', 'id', 'drive_id', 'hash', 'compartilhar'].indexOf(k) < 0) livres[k] = campos[k]; });
     return { destino: 'dona', campos: livres };
   }
   throw new Error(SO_A_DONA);
@@ -539,10 +561,40 @@ function imagem_(pessoa, id) {
   return { ok: true, tipo: blob.getContentType(), base64: Utilities.base64Encode(blob.getBytes()) };
 }
 
+/** Arquivos já liberados para ela: vale a última linha de cada um (o que foi retirado pode voltar). */
+function jaLiberados_(feitos) {
+  var ja = {};
+  (feitos || []).forEach(function (f) { ja[String(f.drive_id)] = String(f.status) !== 'retirado'; });
+  return ja;
+}
+
+/** Tira o acesso dela aos arquivos que a Catarina deixou só para si. Se falhar, tenta de novo na próxima entrada. */
+function retirarPrivados_(pessoa, privados, dela, feitos, prazoMs) {
+  var ja = jaLiberados_(feitos);
+  var inicio = Date.now();
+  var hoje = Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd');
+  var tirados = [];
+  for (var i = 0; i < privados.length; i++) {
+    if (Date.now() - inicio > Math.max(0, prazoMs)) break;
+    if (!ja[privados[i]]) continue;
+    try {
+      var arquivo = DriveApp.getFileById(privados[i]);
+      var aindaVe = arquivo.getViewers().some(function (u) { return String(u.getEmail()).toLowerCase() === pessoa.email; });
+      if (aindaVe) arquivo.removeViewer(pessoa.email);
+      tirados.push([privados[i], hoje, 'retirado']);
+    } catch (e) {
+      /* fica para a próxima entrada */
+    }
+  }
+  if (tirados.length) {
+    var folha = dela.getSheetByName('Compartilhados');
+    folha.getRange(folha.getLastRow() + 1, 1, tirados.length, 3).setValues(tirados);
+  }
+}
+
 /** Compartilha (só leitura) os arquivos de material com a aluna, aos poucos. */
 function compartilharPendentes_(pessoa, materiais, dela, feitos, prazoMs) {
-  var ja = {};
-  (feitos || []).forEach(function (f) { ja[String(f.drive_id)] = true; });
+  var ja = jaLiberados_(feitos);
   var inicio = Date.now();
   var novos = [];
   var hoje = Utilities.formatDate(new Date(), 'America/Recife', 'yyyy-MM-dd');
@@ -577,7 +629,8 @@ function compartilharTudoComAlunas() {
     if (String(c.papel).toLowerCase().trim() !== 'aluna' || /revogad|removid/i.test(c.status)) return;
     var pessoa = aluna_(String(c.email).toLowerCase().trim());
     var dela = planilhaDela_(pessoa);
-    compartilharPendentes_(pessoa, materiais, dela, lerAba_(dela.getSheetByName('Compartilhados')), 5 * 60 * 1000);
+    var liberados = materiais.filter(function (x) { return !privadoPara_(x, pessoa); });
+    compartilharPendentes_(pessoa, liberados, dela, lerAba_(dela.getSheetByName('Compartilhados')), 5 * 60 * 1000);
     Logger.log('Compartilhado com ' + pessoa.nome);
   });
 }

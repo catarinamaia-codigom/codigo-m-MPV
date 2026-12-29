@@ -22,6 +22,7 @@ import { blocoNotas, ligarNotas } from '../ui/notasRapidas.js';
 import { montarFila, estudarAssunto } from './metodo.js';
 import { separarQuestao } from '../regras/textoQuestao.js';
 import { textoHoras } from '../dados/consultas.js';
+import { botaoCompartilhar, ligarCompartilhar } from '../ui/compartilhar.js';
 import { alternarFoco } from '../ui/visualizador.js';
 import { abrirMaterial } from './materiais.js';
 import { resolverCaptura } from '../ui/resolverQuestao.js';
@@ -572,7 +573,7 @@ function painelFontes(m, cadeiraId, assunto) {
     ${fontes.length ? `<ul class="est-fontes-lista">${fontes.map((x) => `<li>
       <div><b>${esc(x.titulo)}</b><small class="meta">${esc(x.tipo)}${x.localizacao ? ` · ${esc(x.localizacao)}` : ''}${prov[x.proveniencia] ? ` · ${prov[x.proveniencia]}` : ''}${x.conferido === 'sim' ? ' · conferido' : ''}</small>
         ${x.obs ? `<details class="obs-recolhida"><summary>${icone('anotacao', 'ic-mini')} observação</summary><p>${formatar(x.obs)}</p></details>` : ''}</div>
-      <span class="est-fonte-botoes"><button class="btn-mini" data-ver-material="${esc(x.id)}">Ver</button><button class="btn-mini" data-citar="${esc(x.id)}" title="Citar no resumativo">Citar</button></span></li>`).join('')}</ul>`
+      <span class="est-fonte-botoes"><button class="btn-mini" data-ver-material="${esc(x.id)}">Ver</button><button class="btn-mini" data-citar="${esc(x.id)}" title="Citar no resumativo">Citar</button>${botaoCompartilhar(m, x)}</span></li>`).join('')}</ul>`
       : vazio('Nenhuma fonte ligada a este assunto. Acrescente o slide, um vídeo com o minuto ou um PDF com a página.')}`;
 }
 
@@ -681,6 +682,7 @@ function ligar(el, m, cadeiraId, assunto) {
   });
 
   // Fontes
+  ligarCompartilhar(el, m);
   el.querySelectorAll('[data-fonte-nova]').forEach((b) => b.addEventListener('click', () => novoMaterial(m, { cadeiraId, assunto, tipo: b.dataset.fonteNova, sessaoId: st.sessaoId, aoSalvo: () => avisarMudanca() })));
   el.querySelectorAll('[data-ver-material]').forEach((b) => b.addEventListener('click', () => abrirMaterial(m, m.materiais.find((x) => x.id === b.dataset.verMaterial))));
   el.querySelectorAll('[data-citar]').forEach((b) => b.addEventListener('click', async () => {

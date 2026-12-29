@@ -2,6 +2,7 @@
 // usado pelas telas: tipos corretos, datas padronizadas, Config organizada.
 // Funções puras — fáceis de testar e iguais para JSON ou planilha.
 
+import { ehPrivado } from '../regras/compartilhar.js';
 import { normalizarData, normalizarHora, dataDoId } from '../util/datas.js';
 import { lista } from '../util/texto.js';
 import { GOOGLE } from '../config.js';
@@ -381,6 +382,7 @@ export function normalizar(abas, { modo = 'simulacao', hojeReal } = {}) {
         anotadoDe: txt(x.anotado_de),
         sessaoId: txt(x.sessao_id),
         conceitos: lista(x.conceitos),
+        privado: ehPrivado(x.compartilhar), // true = só a Catarina vê
         de: txt(x._de), // 'dona' = material da Catarina (visão da aluna)
       };
     })

@@ -18,6 +18,8 @@ import { paraISO, normalizarData } from '../util/datas.js';
 import { GOOGLE } from '../config.js';
 import * as google from './google.js';
 import { PortalAdapter, ErroLoginPortal, urlPortal } from './portal.js';
+import { papelAtual } from './arquivos.js';
+import { esconderPrivados } from '../regras/compartilhar.js';
 import { criarPeriodos } from './periodos.js';
 import { ideiasParaMarcar, lembrarMarcadas } from './ideiasFeitas.js';
 
@@ -91,6 +93,7 @@ export async function carregar() {
   modelo = normalizar(abas, { modo: adaptador.modo, hojeReal: paraISO(new Date()) });
   if (hojeUrl) modelo.hoje = hojeUrl;
   modelo.quem = adaptador === portal ? portal.quem : null;
+  if (adaptador !== json) esconderPrivados(modelo, papelAtual(modelo));
   modelo.convidadas = adaptador === planilha ? await lerAlunas(abas, modelo) : [];
   return modelo;
 }
