@@ -1,11 +1,12 @@
 // Modo aula: painel fixo para anotar várias dúvidas seguidas enquanto assiste
 // (dúvida e tentativa lado a lado). Ctrl/⌘ + Enter salva e já abre a próxima.
-// Convive com o visualizador (vídeo em cima, dúvidas embaixo) e continua
-// aberto ao trocar de tela.
+// Convive com o visualizador (dúvidas ao lado do vídeo ou embaixo, à escolha)
+// e continua aberto ao trocar de tela.
 
 import { esc } from '../util/texto.js';
 import { icone } from './icones.js';
 import { aviso } from './componentes.js';
+import { arrumarMesa, escolherMesa, ondeEstaOMaterial } from './visualizador.js';
 import { adicionar, novoId } from '../dados/dataSource.js';
 import { nomeCadeira } from '../dados/consultas.js';
 import { assuntosDaCadeira } from '../regras/dominio.js';
@@ -18,6 +19,9 @@ let sessao = null; // { m, cadeiraId, assunto, salvas: [{pergunta, tentativa, mo
  * ("Várias em sequência"): entra nos campos para terminar e salvar daqui.
  */
 export function abrirModoAula(m, { cadeiraId = '', assunto = '', rascunho = null } = {}) {
+  // Aberto pela tela Dúvidas com um vídeo na tela: usa a cadeira e o assunto dele
+  const material = ondeEstaOMaterial();
+  if (!cadeiraId && !sessao?.cadeiraId && material) ({ cadeiraId, assunto } = material);
   if (sessao) {
     // Já aberto: só atualiza o assunto (se veio de outra página)
     if (cadeiraId) Object.assign(sessao, { m, cadeiraId, assunto: assunto || sessao.assunto });
@@ -28,6 +32,8 @@ export function abrirModoAula(m, { cadeiraId = '', assunto = '', rascunho = null
   sessao.rascunho = rascunho;
   document.querySelector('.modo-aula')?.classList.remove('recolhido');
   desenhar();
+  // Vídeo aberto: as notas do material começam recolhidas, para sobrar altura
+  document.querySelector('.visualizador .vis-notas')?.removeAttribute('open');
   focarPergunta();
 }
 
@@ -47,6 +53,7 @@ function fechar() {
   sessao = null;
   p?.remove();
   document.body.classList.remove('com-modo-aula');
+  arrumarMesa();
 }
 
 function desenhar() {
@@ -70,6 +77,11 @@ function desenhar() {
   p.innerHTML = `
     <header class="ma-topo">
       <h2>${icone('duvidas', 'ic-mini')} Dúvidas da aula <small>${salvas.length ? `${salvas.length} salva${salvas.length > 1 ? 's' : ''}` : ''}</small></h2>
+      <span class="ma-mesa" role="group" aria-label="Onde ficam as dúvidas">
+        <button class="btn-icone" type="button" data-mesa="lado" title="Dúvidas ao lado do vídeo" aria-label="Dúvidas ao lado do vídeo">${icone('aoLado', 'ic-mini')}</button>
+        <button class="btn-icone" type="button" data-mesa="embaixo" title="Dúvidas embaixo do vídeo" aria-label="Dúvidas embaixo do vídeo">${icone('embaixo', 'ic-mini')}</button>
+        <button class="btn-icone" type="button" data-mesa="cheia" title="Só vídeo e dúvidas: esconde ou mostra a página" aria-label="Só vídeo e dúvidas na tela">${icone('foco', 'ic-mini')}</button>
+      </span>
       <button class="btn-icone" data-ma="recolher" title="Recolher / abrir" aria-label="Recolher o painel">${icone('proximo', 'ic-mini')}</button>
       <button class="btn-icone" data-ma="fechar" title="Fechar" aria-label="Fechar o modo aula">${icone('fechar', 'ic-mini')}</button>
     </header>
@@ -91,7 +103,15 @@ function desenhar() {
     </form>`;
 
   p.querySelector('[data-ma="fechar"]').addEventListener('click', fechar);
-  p.querySelector('[data-ma="recolher"]').addEventListener('click', () => p.classList.toggle('recolhido'));
+  p.querySelector('[data-ma="recolher"]').addEventListener('click', () => {
+    p.classList.toggle('recolhido');
+    arrumarMesa();
+  });
+  p.querySelectorAll('[data-mesa]').forEach((b) => b.addEventListener('click', () => {
+    p.classList.remove('recolhido');
+    escolherMesa(b.dataset.mesa);
+  }));
+  arrumarMesa();
   p.querySelector('[name="cadeira"]').addEventListener('change', (e) => {
     sessao.cadeiraId = e.target.value;
     sessao.assunto = '';

@@ -78,6 +78,9 @@ Site estático (HTML, CSS e JavaScript puros, sem build), publicado de graça no
 - **Gravar áudio** da aula (microfone no card Materiais ou "+ Registrar"): pílula flutuante com tempo, pausar e parar,
   continua enquanto você navega; salva no Drive como material "Gravação de aula".
 - **Modo aula**: painel fixo para várias dúvidas seguidas (dúvida e tentativa lado a lado, Ctrl/⌘+Enter), junto com o vídeo aberto.
+  Com um vídeo ou arquivo aberto, as dúvidas ficam **ao lado** (padrão) ou **embaixo**, e **Só vídeo e dúvidas** esconde a página.
+  Dá para arrastar a borda esquerda (largura), a alça embaixo do vídeo (altura) e a divisa entre vídeo e dúvidas; dois cliques
+  voltam ao padrão. Os tamanhos ficam lembrados no navegador (contas em `js/regras/mesa.js`).
 
 **Banco de questões (30/11):** questões de provas de residência da **Mediciner** (serviço contratado pela
 Catarina: R1, R3, ENARE/ENAMED e Revalida) para resolver dentro do Código M. Na página do assunto (ícone de livro
