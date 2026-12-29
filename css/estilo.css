@@ -563,7 +563,7 @@ a.t-forte:hover { color: var(--vermelho); }
 .cartao-extras { display: inline-flex; gap: 6px; align-items: center; }
 .coluna { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .grade-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-.cartao + .cartao, .grade-2 + .cartao, .kpis + .cartao, .filtros + .cartao, .cartao + .grade-2 { margin-top: 12px; }
+.cartao + .cartao, .grade-2 + .cartao, .kpis + .cartao, .filtros + .cartao, .cartao + .grade-2, .cartao + .grade-cadeira { margin-top: 12px; }
 .tag-ok { background: var(--verde-suave); color: var(--verde); }
 .tag-alerta { background: var(--vermelho-suave); color: var(--vermelho-escuro); }
 .tag-ruim { background: var(--vermelho); color: #fff; }
