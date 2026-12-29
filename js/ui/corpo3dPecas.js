@@ -352,9 +352,9 @@ const PECAS = {
   cranio: () => malhaDaForma((xs, y, z) => {
     const x = Math.abs(xs);
     let d = juntar(0.03, elipsoide(x, y, z, [0, 1.7, -0.006], [0.064, 0.07, 0.084]), elipsoide(x, y, z, [0, 1.642, 0.042], [0.042, 0.04, 0.036]));
-    d = juntar(0.008, d, capsula(x, y, z, [0.046, 1.63, 0.012], [0.014, 1.588, 0.066], 0.0095, 0.0105));
+    d = juntar(0.02, d, capsula(x, y, z, [0.043, 1.632, 0.016], [0.012, 1.594, 0.062], 0.0095, 0.0125));
     d = Math.max(d, 0.0165 - Math.hypot(x - 0.024, (y - 1.668) * 1.05, z - 0.078), 0.009 - Math.hypot(x * 1.4, (y - 1.64) * 0.75, z - 0.082));
-    return Math.max(d, 0.0035 - Math.max(Math.abs(y - 1.608), Math.abs(x) - 0.026, 0.05 - z));
+    return Math.max(d, 0.0035 - Math.max(Math.abs(y - 1.608), Math.abs(x) - 0.016, 0.05 - z));
   }, [-0.075, 1.565, -0.1], [0.075, 1.78, 0.095], 0.0036),
   coluna: () => {
     const eixo = (t) => [0, 1.585 - t * 0.625, -0.03 - 0.036 * Math.sin(Math.min(1, t * 1.25) * Math.PI) - 0.022 * t];
